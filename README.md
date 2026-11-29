@@ -343,6 +343,10 @@ Die Datei **`hitster_druckboegen.pdf`** bringst du zur Druckerei (siehe [Abschni
    python scripts/generate_print_sheets.py --fehlende-qr erzeugen --stil verlauf
    ```
 
+⚠️ **Vorsicht: Erzeugung der QR-Codes kann unzuverlässig sein!**
+- Empfohlen sind statische QR-Codes. Beispiel-Seite zum Generieren: https://www.jotform.com/de/qr-code-generator/static-qr/. 
+(Webseite benötigt E-Mail zum Starten, jedoch werden generierte Codes direkt in den Download-Ordner gesichert.)
+
 ---
 
 ## 8. In der Druckerei
