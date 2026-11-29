@@ -13,7 +13,7 @@ und ergänzt src/data/songs.json:
     gibt es einen Hinweis. Mit --aktualisieren werden solche Songs
     mit den Excel-Werten überschrieben.
 
-Zusätzlich entsteht pruefliste.csv mit unvollständigen oder verdächtigen Zeilen.
+Zusätzlich entsteht ausgabe/pruefung/pruefliste.csv mit unvollständigen oder verdächtigen Zeilen.
 
 Installation (einmalig):   pip install openpyxl
 Aufruf im Projektordner:
@@ -130,7 +130,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("xlsx")
     ap.add_argument("--out", default="src/data/songs.json")
-    ap.add_argument("--pruef", default="pruefliste.csv")
+    ap.add_argument("--pruef", default="ausgabe/pruefung/pruefliste.csv")
     ap.add_argument("--aktualisieren", action="store_true",
                     help="bestehende Songs mit geänderten Excel-Werten überschreiben")
     args = ap.parse_args()
@@ -166,6 +166,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    Path(args.pruef).parent.mkdir(parents=True, exist_ok=True)
     with open(args.pruef, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["Blatt", "No", "Song", "Hinweis"])

@@ -47,4 +47,5 @@ vorschau_stile.pdf
 pruefliste.csv
 fehlende_qr.txt
 __pycache__/
-
+ausgabe/
+gedruckt.json

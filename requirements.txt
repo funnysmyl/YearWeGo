@@ -1,4 +1,8 @@
 # Python-Pakete für die Druck-Skripte
-# Installation:  python -m pip install -r scripts/requirements.txt
+# Installation:  python -m pip install -r requirements.txt
+
 openpyxl>=3.1
 reportlab>=4.0
+
+# Optional: QR-Selbsttest in generate_print_sheets.py einschalten
+#   python -m pip install opencv-contrib-python-headless
