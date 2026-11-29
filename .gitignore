@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Hitster DIY – erzeugte Dateien
+hitster_druckboegen.pdf
+test_*.pdf
+vorschau_stile.pdf
+pruefliste.csv
+fehlende_qr.txt
+__pycache__/
+

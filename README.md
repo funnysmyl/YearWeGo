@@ -1,4 +1,4 @@
-# Hitster DIY 🎵
+# YearWeGo als Hitster DIY 🎵
 
 Ein selbstgebautes Musik-Quiz nach dem Vorbild von **Hitster**:
 Physische Karten mit QR-Code → mit dem Handy/Laptop scannen → Song läuft über
@@ -304,7 +304,7 @@ Die Datei **`hitster_druckboegen.pdf`** bringst du zur Druckerei (siehe [Abschni
 
 ---
 
-## 6. Neue Songs hinzufügen (Routine)
+## 6. Neue Songs hinzufügen
 
 1. **Excel:** neue Zeilen eintragen, mit einer **neuen, noch nie benutzten No** im passenden Nummernkreis. Speichern, schließen.
 2. **QR-Codes:** neue PNGs in `qr-codes/` legen (Namensregel beachten).
@@ -419,18 +419,6 @@ python scripts/generate_print_sheets.py --vorschau
 |---|---|
 | `Hitster.xlsx`, `qr-codes/`, `src/data/songs.json`, `gedruckt.json`, `.env.example` | `.env.local` (Zugangsdaten!), `node_modules/` |
 | alle Skripte und der App-Code | erzeugte Dateien: `*.pdf`, `pruefliste.csv`, `fehlende_qr.txt`, `__pycache__/` |
-
-Empfohlene Ergänzung für die Datei `.gitignore`:
-
-```
-# Hitster DIY – erzeugte Dateien
-hitster_druckboegen.pdf
-test_*.pdf
-vorschau_stile.pdf
-pruefliste.csv
-fehlende_qr.txt
-__pycache__/
-```
 
 ---
 
