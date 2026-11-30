@@ -3863,6 +3863,28 @@
     "category": "Rock & Techno"
   },
   {
+    "qrCodeId": "353",
+    "spotifyTrackUri": "spotify:track:7hm7YOaz4CHZYAiYBDbf4m",
+    "title": "SHALLOW",
+    "artist": "Magnolia Park",
+    "artists": [
+      "Magnolia Park"
+    ],
+    "year": 2025,
+    "category": "Rock & Techno"
+  },
+  {
+    "qrCodeId": "354",
+    "spotifyTrackUri": "spotify:track:5zwngdtBYzTqYJT9gXxAdF",
+    "title": "Mourning",
+    "artist": "Spiritbox",
+    "artists": [
+      "Spiritbox"
+    ],
+    "year": 2026,
+    "category": "Rock & Techno"
+  },
+  {
     "qrCodeId": "1001",
     "spotifyTrackUri": "spotify:track:23ihGIrYOSzNNGJ6STAxI4",
     "title": "7 Years",
@@ -4515,24 +4537,25 @@
   },
   {
     "qrCodeId": "1059",
-    "spotifyTrackUri": "spotify:track:7hm7YOaz4CHZYAiYBDbf4m",
-    "title": "SHALLOW",
-    "artist": "Magnolia Park",
+    "spotifyTrackUri": "spotify:track:6Vhbt2Ig0RvFD28l50WAg5",
+    "title": "Scheissegal",
+    "artist": "KAFFKIEZ",
     "artists": [
-      "Magnolia Park"
+      "KAFFKIEZ"
     ],
-    "year": 2025,
+    "year": 2022,
     "category": "Guilty & Random"
   },
   {
     "qrCodeId": "1060",
-    "spotifyTrackUri": "spotify:track:5zwngdtBYzTqYJT9gXxAdF",
-    "title": "Mourning",
-    "artist": "Spiritbox",
+    "spotifyTrackUri": "spotify:track:07OayKPWL9AcstRh4dt0YP",
+    "title": "Lass Das Licht An (feat.Deichkind)",
+    "artist": "Seeed, Deichkind",
     "artists": [
-      "Spiritbox"
+      "Seeed",
+      "Deichkind"
     ],
-    "year": 2026,
+    "year": 2019,
     "category": "Guilty & Random"
   },
   {
@@ -4622,29 +4645,6 @@
       "Manuel Straube"
     ],
     "year": 2007,
-    "category": "Guilty & Random"
-  },
-  {
-    "qrCodeId": "1069",
-    "spotifyTrackUri": "spotify:track:6Vhbt2Ig0RvFD28l50WAg5",
-    "title": "Scheissegal",
-    "artist": "KAFFKIEZ",
-    "artists": [
-      "KAFFKIEZ"
-    ],
-    "year": 2022,
-    "category": "Guilty & Random"
-  },
-  {
-    "qrCodeId": "1070",
-    "spotifyTrackUri": "spotify:track:07OayKPWL9AcstRh4dt0YP",
-    "title": "Lass Das Licht An (feat.Deichkind)",
-    "artist": "Seeed, Deichkind",
-    "artists": [
-      "Seeed",
-      "Deichkind"
-    ],
-    "year": 2019,
     "category": "Guilty & Random"
   },
   {
