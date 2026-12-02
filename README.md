@@ -50,7 +50,7 @@ hitster-diy/
 │  ├─ vorschau/                 ← Farb-/Stil-Übersicht
 │  ├─ pruefung/                 ← pruefliste.csv, fehlende_qr.txt
 │  └─ qr-bilder/                ← einzelne QR-PNGs (nur auf Wunsch)
-├─ .gitignore                   ← was NICHT ins Git kommt (siehe 11.5)
+├─ .gitignore                   ← was NICHT ins Git kommt (siehe 11.6)
 ├─ .env.example                 ← Vorlage für die Spotify-Zugangsdaten (ohne echte Werte, ins Git)
 ├─ .env.local                   ← deine echten Zugangsdaten (NICHT im Git!)
 ├─ scripts/
@@ -368,7 +368,7 @@ Das passiert automatisch, du musst nichts angeben. Die QR-Seite sieht bei allen 
 Die Zuordnung steht oben im Skript in der Liste `KATEGORIE_STIL` und lässt sich dort ändern.
 Bubbles und Verlauf sehen pro Karte unterschiedlich aus, aber bei jedem Nachdruck derselben Karte wieder gleich.
 
-Alle Stile in allen Jahresfarben ansehen (Seite 2 zeigt Beispiele für die Verläufe):
+Alle drei Stile in allen Jahresfarben auf **einer** Seite ansehen. Jede Zeile ist eine andere Beispielkarte, deshalb sieht man dort auch, wie unterschiedlich Verläufe und Bubbles ausfallen:
 
 ```
 python scripts/generate_print_sheets.py --vorschau
@@ -565,7 +565,21 @@ python scripts/generate_print_sheets.py --vorschau
 
 → `ausgabe/vorschau/<Datum>_Stile-Vorschau.pdf`. Farben ändern: Liste `PALETTE` oben in `scripts/generate_print_sheets.py`.
 
-### 11.4 Alle Optionen
+### 11.4 Schrift auf der Songseite
+
+Oben steht der Interpret (fett), in der Mitte groß das Jahr, unten der Titel.
+Größe und Höhe des Titels lassen sich oben in `scripts/generate_print_sheets.py` einstellen:
+
+| Einstellung | Bedeutung | Wert |
+|---|---|---|
+| `TITLE_SIZE` | Schriftgröße des Titels in pt (lange Titel werden automatisch kleiner) | `11.5` |
+| `TITLE_MIN_SIZE` | kleinste Schriftgröße für sehr lange Titel | `7.0` |
+| `TITLE_MAX_LINES` | höchstens so viele Zeilen | `3` |
+| `TITLE_BOTTOM` | Abstand der untersten Titelzeile über dem Sicherheitsrand in mm | `5.0` |
+
+Nach einer Änderung immer zuerst mit `--test` prüfen, ob lange Titel noch Abstand zum Jahr haben.
+
+### 11.5 Alle Optionen
 
 **`excel_to_songs.py`**
 
@@ -594,7 +608,7 @@ python scripts/generate_print_sheets.py --vorschau
 | `--protokoll pfad.json` | andere Merk-Datei | `gedruckt.json` |
 | `--vorschau` | Übersicht aller Farben × Stile in `ausgabe/vorschau/` | |
 
-### 11.5 Was gehört ins Git?
+### 11.6 Was gehört ins Git?
 
 | Ins Git ✅ | Nicht ins Git ❌ |
 |---|---|
@@ -629,7 +643,7 @@ git status --ignored
 | `ACHTUNG – … nicht (mehr) in der Excel` | Song steht in `songs.json`, aber nicht in der Excel. Wenn gewollt: Eintrag in `songs.json` löschen (den ganzen `{ … },`-Block) |
 | Karte hat „falschen“ Stil | Der Stil kommt vom Namen des Excel-Blatts (Abschnitt 7.2). Blatt umbenannt? Dann `KATEGORIE_STIL` im Skript anpassen |
 | `Keine Karten zum Drucken.` | Mit `--nur-neue` ist alles schon gedruckt, oder `songs.json` ist leer (Schritt 1 ausführen) |
-| Nach neuem Klonen fehlt `gedruckt.json` oder `.env.example` | Beide waren früher in der `.gitignore`. Datei auf dem alten Rechner ins Git übernehmen (Abschnitt 11.5) |
+| Nach neuem Klonen fehlt `gedruckt.json` oder `.env.example` | Beide waren früher in der `.gitignore`. Datei auf dem alten Rechner ins Git übernehmen (Abschnitt 11.6) |
 | Karte falsch gedruckt, soll neu | Ihre No aus `gedruckt.json` löschen, dann `--nur-neue --merken` |
 | Spotify: `INVALID_CLIENT: Invalid redirect URI` | Die Redirect URI muss im Spotify-Dashboard **exakt** so stehen wie in `.env.local` (lokal) bzw. in den Vercel-Umgebungsvariablen (online) |
 | Spotify-Login klappt, aber „State stimmt nicht überein“ | Lokal über **http://127.0.0.1:3000** öffnen, nicht über `localhost` |

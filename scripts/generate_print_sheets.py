@@ -36,7 +36,7 @@ Stile der Songseite: jeder Stil steht für ein Excel-Blatt (KATEGORIE_STIL):
 Ausgabe (nichts wird überschrieben, bei gleichem Namen _v2, _v3 …):
     ausgabe/druck/     2026-11-29_Druck_alle_444-Karten_23-Boegen_A3.pdf (+ _Inhalt.csv)
     ausgabe/test/      2026-11-29_Testbogen_20-Karten_1-Bogen_A3.pdf (+ _Inhalt.csv)
-    ausgabe/vorschau/  2026-11-29_Stile-Vorschau.pdf
+    ausgabe/vorschau/  2026-11-29_Stile-Vorschau.pdf (1 Seite: alle Farben × 3 Stile)
     ausgabe/pruefung/  fehlende_qr.txt (und pruefliste.csv aus Schritt 1)
     ausgabe/qr-bilder/ einzelne QR-PNGs (nur mit --qr-bilder)
 
@@ -98,6 +98,12 @@ SAFE = 4.0           # mm Sicherheitsabstand für Text innerhalb der Karte
 QR_SIZE_RATIO = 0.62 # QR-Kantenlänge relativ zur Karte
 # Fehlerkorrektur Q = bis ~25 % des Codes dürfen beschädigt/spiegelnd sein.
 QR_LEVEL = qrencoder.QRErrorCorrectLevel.Q
+
+# Songtitel unten auf der Songseite.
+TITLE_SIZE = 11.5        # pt Startgröße (wird bei langen Titeln verkleinert)
+TITLE_MIN_SIZE = 7.0     # pt kleinste Größe für sehr lange Titel
+TITLE_MAX_LINES = 3
+TITLE_BOTTOM = 5.0       # mm Abstand der untersten Titelzeile über dem Sicherheitsrand
 
 # Eine Farbe pro 5 Jahre (Startjahr des Abschnitts -> Farbe).
 # Alles dunkle, satte Töne, damit weiße Schrift gut lesbar ist.
@@ -582,8 +588,11 @@ def draw_back(c, x, y, card, song, fonts, style):
     shadow_text(c, cx, (y + card / 2) * mm - year_size * 0.35, str(song["year"]),
                 bold, year_size, shadow)
 
-    lines, size = fit_text(song["title"], regular, max_w, 3, 9)
-    bottom = (y + pad + 2) * mm
+    # Titel: größer und höher als früher (siehe TITLE_* oben bei den Einstellungen).
+    # Die unterste Zeile steht fest, längere Titel wachsen nach oben.
+    lines, size = fit_text(song["title"], regular, max_w, TITLE_MAX_LINES,
+                           TITLE_SIZE, TITLE_MIN_SIZE)
+    bottom = (y + pad + TITLE_BOTTOM) * mm
     n = len(lines)
     for i, line in enumerate(lines):
         shadow_text(c, cx, bottom + size * 1.1 * (n - 1 - i), line, regular, size, shadow)
@@ -624,12 +633,18 @@ def draw_label(c, text, fonts):
 
 
 def render_preview(path, fonts, card=65):
-    """Übersicht: alle Farben in allen Stilen, dazu Beispiele für den Farbverlauf."""
+    """Übersicht auf einer Seite: alle Jahresfarben in den drei Stilen.
+
+    Jede Zeile nutzt eine andere Beispielkarte, deshalb sieht man in der
+    Verlauf- und Bubbles-Spalte auch gleich, wie unterschiedlich die
+    einzelnen Karten ausfallen.
+    """
     gap, top_pad = 6, 22
     cols = len(STYLES)
     w = MIN_MARGIN * 2 + 40 + cols * (card + gap)
     h = MIN_MARGIN * 2 + top_pad + len(PALETTE) * (card + gap)
     c = canvas.Canvas(str(path), pagesize=(w * mm, h * mm))
+    c.setTitle("Hitster DIY – Stile-Vorschau")
     c.setFont(fonts[1], 14)
     c.drawString(MIN_MARGIN * mm, (h - MIN_MARGIN - 8) * mm, "Farbpalette (5 Jahre) × Stile")
     owner = {s: k for k, s in KATEGORIE_STIL.items()}
@@ -658,27 +673,6 @@ def render_preview(path, fonts, card=65):
             c.clipPath(p, stroke=0, fill=0)
             draw_back(c, x, y, card, song, fonts, style)
             c.restoreState()
-    c.showPage()
-
-    # Seite 2: 12 Karten im Verlauf-Stil – jede verläuft anders
-    h = MIN_MARGIN * 2 + top_pad + 4 * (card + gap)
-    c.setPageSize((w * mm, h * mm))
-    c.setFont(fonts[1], 14)
-    c.setFillColor(black)
-    c.drawString(MIN_MARGIN * mm, (h - MIN_MARGIN - 8) * mm,
-                 "Verlauf: jede Karte bekommt eine eigene Richtung/Form")
-    for k in range(12):
-        col, row = k % 3, k // 3
-        x = MIN_MARGIN + 40 + col * (card + gap)
-        y = h - MIN_MARGIN - top_pad - (row + 1) * (card + gap) + gap
-        song = {"qrCodeId": str(1001 + k), "artist": "Beispiel", "title": f"Karte {k + 1}",
-                "year": 1990 + 3 * k}
-        c.saveState()
-        p = c.beginPath()
-        p.rect(x * mm, y * mm, card * mm, card * mm)
-        c.clipPath(p, stroke=0, fill=0)
-        draw_back(c, x, y, card, song, fonts, "verlauf")
-        c.restoreState()
     c.save()
     print(f"Vorschau -> {path}")
 
