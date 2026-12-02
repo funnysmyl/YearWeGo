@@ -17,6 +17,12 @@ type QRScannerProps = {
   onError?: (error: string) => void;
 
   onClose?: () => void;
+
+  /**
+   * Wird aufgerufen, sobald das Kamerabild läuft.
+   * Ab dann hat der Scanner seine endgültige Größe.
+   */
+  onStarted?: () => void;
 };
 
 type ScannerStatus = "starting" | "scanning" | "error";
@@ -64,12 +70,19 @@ function getCameraErrorMessage(err: unknown): string {
  * QR-Code-Scanner, der die Kamera beim Erscheinen
  * automatisch startet und beim Verschwinden stoppt.
  */
-export default function QRScanner({ onScan, onError, onClose }: QRScannerProps) {
+export default function QRScanner({
+  onScan,
+  onError,
+  onClose,
+  onStarted,
+}: QRScannerProps) {
   const scannerRef = useRef<Html5Qrcode | null>(null);
 
   const onScanRef = useRef(onScan);
 
   const onErrorRef = useRef(onError);
+
+  const onStartedRef = useRef(onStarted);
 
   /**
    * Verhindert, dass eine angenommene Karte mehrfach gemeldet wird,
@@ -103,7 +116,8 @@ export default function QRScanner({ onScan, onError, onClose }: QRScannerProps) 
   useEffect(() => {
     onScanRef.current = onScan;
     onErrorRef.current = onError;
-  }, [onScan, onError]);
+    onStartedRef.current = onStarted;
+  }, [onScan, onError, onStarted]);
 
   /**
    * Hängt eine Aufgabe an die Warteschlange an.
@@ -192,6 +206,12 @@ export default function QRScanner({ onScan, onError, onClose }: QRScannerProps) 
       );
 
       setStatus("scanning");
+
+      /**
+       * Kamerabild läuft – Elternkomponente informieren,
+       * damit sie den Scanner neu zentrieren kann.
+       */
+      onStartedRef.current?.();
     } catch (err) {
       console.error("QR-Scanner Fehler:", err);
 
@@ -261,14 +281,12 @@ export default function QRScanner({ onScan, onError, onClose }: QRScannerProps) 
           In dieses Element fügt html5-qrcode das Kamerabild ein.
           Es darf deshalb keine React-Kindelemente enthalten.
 
-          aspect-square: Das Feld ist von Anfang an so groß wie das
-          spätere (quadratische) Kamerabild. So springt das Layout
-          beim Kamerastart nicht und die automatische Zentrierung
-          auf dem Bildschirm bleibt erhalten.
+          Keine feste Seitenverhältnis-Vorgabe: html5-qrcode richtet
+          den quadratischen Scan-Rahmen am echten Kamerabild aus.
         */}
         <div
           id={SCANNER_ELEMENT_ID}
-          className="px-slot aspect-square w-full overflow-hidden bg-black"
+          className="px-slot min-h-[280px] w-full overflow-hidden bg-black"
         />
 
         {status === "starting" && (

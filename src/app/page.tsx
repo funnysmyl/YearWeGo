@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
 
 import SpotifyAuth from "@/components/auth/SpotifyAuth";
 
@@ -40,6 +40,12 @@ const PLAYER_STATUS = {
  * in einer Fehlermeldung angezeigt wird.
  */
 const MAX_SHOWN_CODE_LENGTH = 80;
+
+/**
+ * Spielphasen, deren Bereich automatisch in die
+ * Bildschirmmitte gescrollt wird.
+ */
+const CENTERED_PHASES = ["scanning", "resolving", "round"] as const;
 
 /**
  * Kürzt den gelesenen QR-Inhalt für die Anzeige.
@@ -84,10 +90,10 @@ export default function Home() {
   const rejectedCodesRef = useRef<Map<string, string>>(new Map());
 
   /**
-   * Bereich mit dem QR-Scanner. Wird beim Öffnen
-   * automatisch in die Bildschirmmitte gescrollt.
+   * Der gerade aktive Spielbereich (Scanner, Kurzlink oder Runde).
+   * Es ist immer nur einer davon sichtbar, daher reicht eine Referenz.
    */
-  const scannerSectionRef = useRef<HTMLElement | null>(null);
+  const activeSectionRef = useRef<HTMLDivElement | null>(null);
 
   const currentPlayerStatus = PLAYER_STATUS[playerStatus];
 
@@ -103,30 +109,55 @@ export default function Home() {
   }, [auth.isAuthenticated, playerStatus, initializePlayer]);
 
   /**
-   * Scanner beim Öffnen mittig auf den Bildschirm holen,
-   * damit man nicht jedes Mal nach unten scrollen muss.
+   * Scrollt den aktiven Spielbereich in die Bildschirmmitte.
    *
-   * requestAnimationFrame wartet, bis der Scanner im Layout steht.
-   * Bei „Bewegung reduzieren“ wird ohne Animation gesprungen.
+   * - Zwei Frames warten, bis React und der Browser das
+   *   neue Layout vollständig berechnet haben.
+   * - visualViewport liefert auf dem iPhone die wirklich
+   *   sichtbare Höhe (ohne Safari-Leisten).
+   * - Ist der Bereich höher als der Bildschirm, wird er
+   *   oben bündig statt abgeschnitten angezeigt.
+   * - Bei „Bewegung reduzieren“ wird ohne Animation gesprungen.
    */
-  useEffect(() => {
-    if (game.phase !== "scanning") {
-      return;
-    }
+  const centerActiveSection = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const element = activeSectionRef.current;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+        if (!element) {
+          return;
+        }
 
-    const frame = window.requestAnimationFrame(() => {
-      scannerSectionRef.current?.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "center",
+        const prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        const viewportHeight =
+          window.visualViewport?.height ?? window.innerHeight;
+
+        const rect = element.getBoundingClientRect();
+
+        const offset = Math.max(16, (viewportHeight - rect.height) / 2);
+
+        const target = Math.max(0, window.scrollY + rect.top - offset);
+
+        window.scrollTo({
+          top: target,
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
       });
     });
+  }, []);
 
-    return () => window.cancelAnimationFrame(frame);
-  }, [game.phase]);
+  /**
+   * Bei jedem Wechsel in eine Spielphase den
+   * zugehörigen Bereich mittig anzeigen.
+   */
+  useEffect(() => {
+    if ((CENTERED_PHASES as readonly string[]).includes(game.phase)) {
+      centerActiveSection();
+    }
+  }, [game.phase, centerActiveSection]);
 
   /**
    * Code ablehnen und Meldung anzeigen.
@@ -332,43 +363,52 @@ export default function Home() {
           )}
 
           {auth.isAuthenticated && game.phase === "scanning" && (
-            <section ref={scannerSectionRef} className="flex flex-col gap-5">
+            <div ref={activeSectionRef} className="flex flex-col gap-5">
               {game.errorMessage && (
                 <div role="alert" className="px-alert p-4 text-sm break-all">
                   {game.errorMessage}
                 </div>
               )}
 
+              {/**
+               * onStarted: Sobald das Kamerabild läuft, hat der
+               * Scanner seine endgültige Höhe – dann erneut zentrieren.
+               */}
               <QRScanner
                 onScan={handleScan}
+                onStarted={centerActiveSection}
                 onClose={() => dispatch({ type: "CANCEL_SCAN" })}
               />
-            </section>
+            </div>
           )}
 
           {auth.isAuthenticated && game.phase === "resolving" && (
-            <section className="px-panel p-6 text-center">
-              <p className="px-heading text-lg">Spotify-Link wird geöffnet …</p>
+            <div ref={activeSectionRef}>
+              <section className="px-panel p-6 text-center">
+                <p className="px-heading text-lg">Spotify-Link wird geöffnet …</p>
 
-              <button
-                onClick={() => dispatch({ type: "CANCEL_SCAN" })}
-                className="px-btn px-btn-wood px-btn-small mt-6"
-              >
-                Abbrechen
-              </button>
-            </section>
+                <button
+                  onClick={() => dispatch({ type: "CANCEL_SCAN" })}
+                  className="px-btn px-btn-wood px-btn-small mt-6"
+                >
+                  Abbrechen
+                </button>
+              </section>
+            </div>
           )}
 
           {auth.isAuthenticated && game.phase === "round" && game.card && (
-            <GameScreen
-              key={game.round}
-              isPlaying={isPlaying}
-              errorMessage={playerError}
-              onPlay={() => playTrack(game.card!.spotifyTrackUri)}
-              onPause={pausePlayback}
-              onResume={resumePlayback}
-              onNextCard={handleNextCard}
-            />
+            <div ref={activeSectionRef}>
+              <GameScreen
+                key={game.round}
+                isPlaying={isPlaying}
+                errorMessage={playerError}
+                onPlay={() => playTrack(game.card!.spotifyTrackUri)}
+                onPause={pausePlayback}
+                onResume={resumePlayback}
+                onNextCard={handleNextCard}
+              />
+            </div>
           )}
         </div>
       </div>
