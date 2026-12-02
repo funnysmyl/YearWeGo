@@ -83,6 +83,12 @@ export default function Home() {
    */
   const rejectedCodesRef = useRef<Map<string, string>>(new Map());
 
+  /**
+   * Bereich mit dem QR-Scanner. Wird beim Öffnen
+   * automatisch in die Bildschirmmitte gescrollt.
+   */
+  const scannerSectionRef = useRef<HTMLElement | null>(null);
+
   const currentPlayerStatus = PLAYER_STATUS[playerStatus];
 
   const isPlayerReady = playerStatus === "ready";
@@ -95,6 +101,32 @@ export default function Home() {
       void initializePlayer();
     }
   }, [auth.isAuthenticated, playerStatus, initializePlayer]);
+
+  /**
+   * Scanner beim Öffnen mittig auf den Bildschirm holen,
+   * damit man nicht jedes Mal nach unten scrollen muss.
+   *
+   * requestAnimationFrame wartet, bis der Scanner im Layout steht.
+   * Bei „Bewegung reduzieren“ wird ohne Animation gesprungen.
+   */
+  useEffect(() => {
+    if (game.phase !== "scanning") {
+      return;
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const frame = window.requestAnimationFrame(() => {
+      scannerSectionRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "center",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [game.phase]);
 
   /**
    * Code ablehnen und Meldung anzeigen.
@@ -234,14 +266,24 @@ export default function Home() {
 
           {auth.isAuthenticated &&
             (isPlayerReady ? (
-              <div className="px-success flex items-center gap-3 p-4">
+              /**
+               * Schlanke Statuszeile ohne Kasten:
+               * grüner Punkt + grüner Text, zentriert
+               * direkt unter dem Spotify-Panel.
+               */
+              <div
+                role="status"
+                className="-mt-3 flex items-center justify-center gap-3"
+              >
                 <span
                   className="px-dot"
                   style={{ backgroundColor: currentPlayerStatus.color }}
                   aria-hidden="true"
                 />
 
-                <span className="font-semibold">Spotify-Player bereit</span>
+                <span className="font-semibold text-[#7fd36a] [text-shadow:2px_2px_0_var(--ink)]">
+                  Spotify-Player bereit
+                </span>
               </div>
             ) : (
               <section className="px-panel p-6">
@@ -290,7 +332,7 @@ export default function Home() {
           )}
 
           {auth.isAuthenticated && game.phase === "scanning" && (
-            <section className="flex flex-col gap-5">
+            <section ref={scannerSectionRef} className="flex flex-col gap-5">
               {game.errorMessage && (
                 <div role="alert" className="px-alert p-4 text-sm break-all">
                   {game.errorMessage}

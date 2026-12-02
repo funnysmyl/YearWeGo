@@ -260,10 +260,15 @@ export default function QRScanner({ onScan, onError, onClose }: QRScannerProps) 
         {/*
           In dieses Element fügt html5-qrcode das Kamerabild ein.
           Es darf deshalb keine React-Kindelemente enthalten.
+
+          aspect-square: Das Feld ist von Anfang an so groß wie das
+          spätere (quadratische) Kamerabild. So springt das Layout
+          beim Kamerastart nicht und die automatische Zentrierung
+          auf dem Bildschirm bleibt erhalten.
         */}
         <div
           id={SCANNER_ELEMENT_ID}
-          className="px-slot min-h-[280px] w-full overflow-hidden bg-black"
+          className="px-slot aspect-square w-full overflow-hidden bg-black"
         />
 
         {status === "starting" && (
