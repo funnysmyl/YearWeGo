@@ -1,14 +1,14 @@
-# YearWeGo als Hitster DIY 🎵
+# YearWeGo – Hitster DIY 🎵
 
 Ein selbstgebautes Musik-Quiz nach dem Vorbild von **Hitster**:
-Physische Karten mit QR-Code → mit dem Handy/Laptop scannen → Song läuft über
+Physische Karten mit QR-Code → mit dem Handy scannen → Song läuft sofort über
 Spotify → Jahr raten → Karte umdrehen (Interpret, Jahr, Titel).
 
 Das Projekt besteht aus **zwei Teilen**:
 
 | Teil | Wozu | Technik |
 |---|---|---|
-| **Web-App** | Karte scannen, Song über Spotify abspielen | Next.js 16, React 19, Spotify Web Playback SDK |
+| **Web-App „YearWeGo“** | Karte scannen, Song über Spotify abspielen, nächste Karte | Next.js 16, React 19, Tailwind CSS 4, Spotify Web Playback SDK, html5-qrcode, gehostet auf Vercel |
 | **Druck-Werkzeuge** | Songliste pflegen und druckfertige Karten (PDF) erzeugen | 2 Python-Skripte im Ordner `scripts/` |
 
 > **Kurz gesagt, wie alles zusammenhängt:**
@@ -22,15 +22,17 @@ Das Projekt besteht aus **zwei Teilen**:
 
 1. [Projektstruktur](#1-projektstruktur)
 2. [Neuer Rechner: einmalige Einrichtung](#2-einmalige-einrichtung)
-3. [Web-App starten](#3-web-app-starten)
-4. [Karten erstellen – Schritt 1: Excel → songs.json](#4-karten-erstellen--schritt-1-excel--songsjson)
-5. [Karten erstellen – Schritt 2: Druck-PDF](#5-karten-erstellen--schritt-2-druck-pdf)
-6. [Neue Songs hinzufügen (Routine)](#6-neue-songs-hinzufügen)
-7. [Für andere: das Spiel selbst nachbauen](#7-für-andere-das-spiel-selbst-nachbauen)
-8. [In der Druckerei](#8-in-der-druckerei)
-9. [Referenz: QR-Codes, Farben, Optionen](#9-referenz-qr-codes-farben-optionen)
-10. [Fehlerbehebung](#10-fehlerbehebung)
-11. [Projektstand & offene Punkte](#11-projektstand--offene-punkte)
+3. [Web-App lokal starten](#3-web-app-lokal-starten)
+4. [Web-App online & aufs Handy (Vercel)](#4-web-app-online--aufs-handy-vercel)
+5. [So funktioniert die App](#5-so-funktioniert-die-app)
+6. [Karten erstellen – Schritt 1: Excel → songs.json](#6-karten-erstellen--schritt-1-excel--songsjson)
+7. [Karten erstellen – Schritt 2: Druck-PDF](#7-karten-erstellen--schritt-2-druck-pdf)
+8. [Neue Songs hinzufügen (Routine)](#8-neue-songs-hinzufügen)
+9. [Für andere: das Spiel selbst nachbauen](#9-für-andere-das-spiel-selbst-nachbauen)
+10. [In der Druckerei](#10-in-der-druckerei)
+11. [Referenz: QR-Codes, Farben, Optionen](#11-referenz-qr-codes-farben-optionen)
+12. [Fehlerbehebung](#12-fehlerbehebung)
+13. [Projektstand & offene Punkte](#13-projektstand--offene-punkte)
 
 ---
 
@@ -40,24 +42,41 @@ Das Projekt besteht aus **zwei Teilen**:
 hitster-diy/
 ├─ Hitster.xlsx                 ← Songliste (Quelle der Wahrheit)
 ├─ gedruckt.json                ← welche Karten schon gedruckt wurden (automatisch, ins Git!)
+├─ requirements.txt             ← Python-Pakete für die Druck-Skripte
+├─ AGENTS.md                    ← Hinweise für KI-Assistenten (wird von `next dev` gepflegt)
 ├─ ausgabe/                     ← ALLES, was die Skripte erzeugen (darf jederzeit gelöscht werden)
 │  ├─ druck/                    ← PDFs für die Druckerei + Inhaltsliste (.csv) je PDF
 │  ├─ test/                     ← Testbögen
 │  ├─ vorschau/                 ← Farb-/Stil-Übersicht
 │  ├─ pruefung/                 ← pruefliste.csv, fehlende_qr.txt
 │  └─ qr-bilder/                ← einzelne QR-PNGs (nur auf Wunsch)
-├─ .env.example                 ← Vorlage für die Spotify-Zugangsdaten
+├─ .gitignore                   ← was NICHT ins Git kommt (siehe 11.5)
+├─ .env.example                 ← Vorlage für die Spotify-Zugangsdaten (ohne echte Werte, ins Git)
 ├─ .env.local                   ← deine echten Zugangsdaten (NICHT im Git!)
-├─ requirements.txt             ← Python-Pakete
 ├─ scripts/
 │  ├─ excel_to_songs.py         ← Schritt 1: Excel → songs.json
 │  └─ generate_print_sheets.py  ← Schritt 2: songs.json → Druck-PDF (inkl. QR-Codes)
 └─ src/
-   ├─ app/                      ← Seiten & API-Routen (Spotify-Login)
-   ├─ components/               ← Scanner, Player, Login-Button
+   ├─ app/
+   │  ├─ page.tsx               ← Startseite / Spielablauf
+   │  ├─ layout.tsx             ← Pixel-Schrift, Home-Bildschirm-Einstellungen (iPhone)
+   │  ├─ globals.css            ← Pixel-Look (Nachthimmel, Panels, Buttons)
+   │  └─ api/
+   │     ├─ auth/               ← Spotify-Login: login, callback, token, logout
+   │     └─ spotify/resolve/    ← löst Spotify-Kurzlinks (spotify.link/…) auf
+   ├─ components/
+   │  ├─ auth/SpotifyAuth.tsx   ← Spotify-Panel (Anmelden/Abmelden)
+   │  ├─ scanner/QRScanner.tsx  ← Kamera + QR-Erkennung
+   │  ├─ game/GameScreen.tsx    ← Rundenbildschirm (Play/Pause, Nächste Karte)
+   │  ├─ player/SpotifyPlayer.tsx
+   │  └─ ui/ReloadButton.tsx    ← Neuladen-Pfeil oben rechts
    ├─ data/songs.json           ← Song-Datenbank der App (von Schritt 1 erzeugt)
-   ├─ hooks/, lib/              ← Spotify-Logik
-   └─ types/song.ts             ← Aufbau eines Songs
+   ├─ hooks/                    ← useSpotifyAuth, useSpotifyPlayer
+   ├─ lib/
+   │  ├─ game/                  ← Spielzustand, Song-Suche
+   │  ├─ scanner/parseQR.ts     ← erkennt, was im QR-Code steht
+   │  └─ spotify/               ← OAuth, Web-API-Client, Player
+   └─ types/                    ← Typen (Song, Spiel, Spotify-Player)
 ```
 
 ### Aufbau der Excel (`Hitster.xlsx`)
@@ -71,7 +90,7 @@ Jedes Blatt (`Rock & Techno`, `Guilty & Random`, `Kurios`, …) hat ab Zeile 4 d
 - Die Skripte lesen nur **No, Interpret, Titel, Jahr und Link**. Die Status-Spalten pflegst du von Hand.
 - Die Spalte **QR-Code** brauchst du nicht mehr: Jeder Song mit gültigem Link bekommt seinen QR-Code automatisch.
 - Nummernkreise: `Rock & Techno` = 1…999, `Guilty & Random` = 1001…, `Kurios` = 2001…
-- Jedes Blatt hat seinen eigenen Kartenstil: `Rock & Techno` = **bubbles**, `Guilty & Random` = **verlauf**, `Kurios` = **leder** (siehe [5.2](#52-stil-der-songseite)). Der **Name des Blatts** entscheidet, also Blätter nicht umbenennen.
+- Jedes Blatt hat seinen eigenen Kartenstil: `Rock & Techno` = **bubbles**, `Guilty & Random` = **verlauf**, `Kurios` = **leder** (siehe [7.2](#72-stil-der-songseite)). Der **Name des Blatts** entscheidet, also Blätter nicht umbenennen.
 - ⚠️ **Eine einmal vergebene No niemals ändern oder neu vergeben**, sonst passen gedruckte Karten nicht mehr.
 
 ### Aufbau eines Songs in `songs.json`
@@ -152,7 +171,7 @@ Erwartet am Ende: `added … packages` (Warnungen „npm warn …“ sind normal
 Für die Druck-Skripte:
 
 ```
-python -m pip install -r scripts/requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 Erwartet: `Successfully installed openpyxl-… reportlab-…` oder `Requirement already satisfied`.
@@ -165,7 +184,7 @@ python -m pip install opencv-contrib-python-headless
 
 ---
 
-## 3. Web-App starten
+## 3. Web-App lokal starten
 
 ### 3.1 Spotify-App anlegen (einmalig)
 
@@ -173,16 +192,17 @@ Voraussetzungen von Spotify (Stand 2026):
 
 - Der Besitzer der Spotify-Entwickler-App braucht **Spotify Premium**.
 - Pro Entwickler gibt es **eine** App im „Development Mode“ mit **höchstens 5 freigeschalteten Nutzern**.
-- Als Rückleitungs-Adresse ist **`localhost` verboten**. Stattdessen muss **`127.0.0.1`** benutzt werden.
+- Als Rückleitungs-Adresse ist **`localhost` verboten**. Lokal muss **`127.0.0.1`** benutzt werden, online eine **`https://`**-Adresse.
 - Das Abspielen im Browser (Web Playback SDK) funktioniert nur mit einem **Premium-Konto**.
 
 Schritte:
 
 1. https://developer.spotify.com/dashboard öffnen und mit deinem Spotify-Konto anmelden.
 2. **„Create app“** klicken und ausfüllen:
-   - App name: `Hitster DIY`
+   - App name: `YearWeGo`
    - App description: `Privates Musikquiz`
    - Redirect URI: `http://127.0.0.1:3000/api/auth/callback` → **„Add“** klicken
+     (die Online-Adresse kommt in [Abschnitt 4](#4-web-app-online--aufs-handy-vercel) dazu)
    - Bei „Which API/SDKs are you planning to use?“: **Web API** und **Web Playback SDK** anhaken
    - Nutzungsbedingungen akzeptieren → **„Save“**
 3. In der App auf **„Settings“** gehen: **Client ID** kopieren, dann **„View client secret“** und das **Client Secret** kopieren.
@@ -191,6 +211,7 @@ Schritte:
 ### 3.2 Zugangsdaten eintragen
 
 1. Im VS-Code-Explorer (links) die Datei **`.env.example`** anklicken → Rechtsklick → **„Kopieren“** → Rechtsklick auf freie Fläche → **„Einfügen“**.
+   Gibt es `.env.example` nicht: Rechtsklick auf freie Fläche → **„Neue Datei…“** und direkt mit Schritt 2 weitermachen.
 2. Die Kopie umbenennen in **`.env.local`** (genau so, mit Punkt am Anfang).
 3. `.env.local` öffnen und die Platzhalter ersetzen:
 
@@ -211,16 +232,76 @@ npm run dev
 Erwartet: eine Meldung wie `▲ Next.js 16.x … Local: http://localhost:3000` und `✓ Ready`.
 
 Jetzt im Browser **http://127.0.0.1:3000** öffnen (**nicht** `localhost`, sonst schlägt der Spotify-Login fehl).
-
-1. **Mit Spotify anmelden** → Spotify fragt nach Erlaubnis → zurück zur App.
-2. **„Spotify Player initialisieren“** klicken → Status `ready`.
-3. **„Karte scannen“** → Kamera erlauben → QR-Code vor die Kamera halten.
+Der Ablauf in der App ist in [Abschnitt 5](#5-so-funktioniert-die-app) beschrieben.
 
 Beenden: im Terminal `Strg+C`.
 
+Vor dem Hochladen (Push) einmal prüfen, ob alles fehlerfrei baut:
+
+```
+npm run build
+```
+
 ---
 
-## 4. Karten erstellen – Schritt 1: Excel → songs.json
+## 4. Web-App online & aufs Handy (Vercel)
+
+Am Handy braucht die Kamera eine **`https://`**-Adresse. Deshalb läuft die App auf **Vercel**.
+
+### 4.1 Einrichten (einmalig)
+
+1. https://vercel.com öffnen, mit GitHub anmelden → **„Add New… → Project“** → das Repository `hitster-diy` importieren.
+2. Unter **„Environment Variables“** dieselben drei Werte wie in `.env.local` eintragen, aber mit der Vercel-Adresse:
+
+   ```
+   SPOTIFY_CLIENT_ID=hier_deine_client_id
+   SPOTIFY_CLIENT_SECRET=hier_dein_client_secret
+   SPOTIFY_REDIRECT_URI=https://<deine-app>.vercel.app/api/auth/callback
+   ```
+
+   (Versehentlich mitkopierte Leerzeichen am Anfang/Ende werden von der App automatisch entfernt.)
+3. **„Deploy“** klicken.
+4. Im **Spotify-Dashboard** (Settings → Redirect URIs) zusätzlich `https://<deine-app>.vercel.app/api/auth/callback` eintragen → **„Save“**. Die `127.0.0.1`-Adresse bleibt für die lokale Entwicklung drin.
+
+Danach wird bei jedem `git push` automatisch neu veröffentlicht.
+
+### 4.2 Auf den Home-Bildschirm legen (iPhone)
+
+1. Die Vercel-Adresse in **Safari** öffnen.
+2. **Teilen-Symbol → „Zum Home-Bildschirm“** → „Hinzufügen“.
+3. YearWeGo startet jetzt wie eine eigene App im Vollbild (ohne Safari-Leisten).
+
+Gut zu wissen:
+
+- In der Home-Bildschirm-App gibt es kein „Zum Aktualisieren ziehen“. Dafür ist oben rechts der **rote Pfeil im Kreis** (Neuladen-Button).
+- Nach einem Update zeigt iOS manchmal noch den alten Stand. Dann den Neuladen-Button tippen, oder die App ganz schließen und neu öffnen.
+- Kamera- und Spotify-Freigabe werden für die Home-Bildschirm-App separat abgefragt.
+
+---
+
+## 5. So funktioniert die App
+
+1. **Mit Spotify anmelden** → Spotify fragt nach Erlaubnis → zurück zur App. Die Anmeldung bleibt gespeichert (Tokens als sichere HttpOnly-Cookies).
+2. Der **Spotify-Player verbindet sich automatisch**. Ist er bereit, erscheint unter dem Spotify-Panel die grüne Zeile **„Spotify-Player bereit“**. Klappt es nicht, gibt es den Button **„Player neu verbinden“**.
+3. **„Karte scannen“** → Kamera erlauben → QR-Code vor die Kamera halten. Die Seite scrollt den Scanner automatisch in die Bildschirmmitte.
+4. Sobald der Code erkannt ist, **startet der Song sofort**. Im Rundenbildschirm gibt es Play/Pause und **„Nächste Karte“** (stoppt die Musik und öffnet direkt wieder die Kamera).
+
+**Welche QR-Inhalte die App versteht:**
+
+| Inhalt im QR-Code | Was passiert |
+|---|---|
+| Spotify-Track-Link (`https://open.spotify.com/track/<ID>`, auch `…/intl-de/track/<ID>`) | Song wird direkt abgespielt (Standard bei unseren gedruckten Karten) |
+| Spotify-Kurzlink (`https://spotify.link/…`) | wird über `/api/spotify/resolve` aufgelöst, dann abgespielt. Führt der Link zu einem Album/einer Playlist, kommt eine Fehlermeldung |
+| eigene Karten-ID (z. B. `hitster://song/001`) | Song wird über die No in `songs.json` gesucht |
+| alles andere | Fehlermeldung mit dem gelesenen Inhalt. Der Scanner sucht weiter |
+
+Ein abgelehnter Code wird gemerkt und nicht ständig neu gemeldet.
+
+**Design:** Pixel-Look im Stil eines Sandbox-Spiels: Pixel-Schrift (*Pixelify Sans*), Nachthimmel mit Sternen, blockige Buttons. Alle Farben und Bausteine (`px-panel`, `px-btn`, `px-reload` …) stehen in `src/app/globals.css`.
+
+---
+
+## 6. Karten erstellen – Schritt 1: Excel → songs.json
 
 Das Skript liest **alle Blätter** der Excel und ergänzt `src/data/songs.json`:
 
@@ -239,10 +320,10 @@ python scripts/excel_to_songs.py Hitster.xlsx
 Erwartete Ausgabe (Beispiel):
 
 ```
-Excel: 444 gültige Songs
+Excel: 500 gültige Songs
   neu hinzugefügt:   12
-  schon vorhanden:   432 (übersprungen)
-songs.json enthält jetzt 444 Songs -> src/data/songs.json
+  schon vorhanden:   488 (übersprungen)
+songs.json enthält jetzt 500 Songs -> src/data/songs.json
 11 Hinweise -> ausgabe/pruefung/pruefliste.csv
 ```
 
@@ -258,19 +339,21 @@ songs.json enthält jetzt 444 Songs -> src/data/songs.json
 python scripts/excel_to_songs.py Hitster.xlsx --aktualisieren
 ```
 
+> Nach Schritt 1 die geänderte `songs.json` ins Git pushen, damit auch die Online-App (Vercel) die neuen Songs kennt.
+
 ---
 
-## 5. Karten erstellen – Schritt 2: Druck-PDF
+## 7. Karten erstellen – Schritt 2: Druck-PDF
 
-### 5.1 QR-Codes – nichts zu tun
+### 7.1 QR-Codes – nichts zu tun
 
 Schritt 2 erzeugt für jeden Song den QR-Code **selbst** aus dem Spotify-Link der Excel.
 Du musst keine Webseite mehr benutzen, nichts herunterladen und nichts umbenennen.
 
 Die Codes sind **statisch**: Im Code steht direkt `https://open.spotify.com/track/<ID>`, ohne Umweg über einen fremden Dienst.
-Sie können also nie ablaufen und brauchen kein Konto (siehe [Abschnitt 9.1](#91-qr-codes-statisch-oder-dynamisch)).
+Sie können also nie ablaufen und brauchen kein Konto (siehe [Abschnitt 11.1](#111-qr-codes-statisch-oder-dynamisch)).
 
-### 5.2 Stil der Songseite
+### 7.2 Stil der Songseite
 
 Jeder Stil steht für ein Excel-Blatt. So erkennt man schon an der Rückseite, aus welcher Kategorie eine Karte ist:
 
@@ -295,22 +378,22 @@ python scripts/generate_print_sheets.py --vorschau
 
 Nur zum Ausprobieren alle Karten in **einem** Stil: `--stil leder` (bzw. `verlauf`, `bubbles`) anhängen. Der Dateiname endet dann auf `_nur-leder`.
 
-### 5.3 Testbogen erzeugen
+### 7.3 Testbogen erzeugen
 
 ```
 python scripts/generate_print_sheets.py --test
 ```
 
-Der Testbogen enthält **20 Karten aus allen Excel-Blättern gemischt** (also alle drei Stile).
+Der Testbogen enthält **einen vollen Bogen Karten aus allen Excel-Blättern gemischt** (also alle drei Stile). Bei A3 sind das 20 Karten, bei SRA3 24.
 
 Erwartete Ausgabe (Beispiel):
 
 ```
-ausgabe/test/2026-11-29_Testbogen_20-Karten_1-Bogen_A3.pdf
+ausgabe/test/2026-11-30_Testbogen_20-Karten_1-Bogen_A3.pdf
   1 Bögen A3 à 20 Karten, 20 Karten
   Stile: bubbles 7, verlauf 7, leder 6
   QR: 20 erzeugt, 0 aus PNG
-  Inhaltsliste: ausgabe/test/2026-11-29_Testbogen_20-Karten_1-Bogen_A3_Inhalt.csv
+  Inhaltsliste: ausgabe/test/2026-11-30_Testbogen_20-Karten_1-Bogen_A3_Inhalt.csv
 QR-Selbsttest: alle 20 erzeugten Codes gelesen und mit dem Spotify-Link verglichen – ok.
 ```
 
@@ -318,46 +401,54 @@ Steht dort `QR-Selbsttest übersprungen`, ist das optionale Paket aus [Abschnitt
 
 Das PDF öffnen: **Seite 1 = QR-Seite, Seite 2 = Songseite.** Ein paar Codes vom Bildschirm mit der App scannen (Spalte **Test** in der Excel).
 
-### 5.4 Endgültige Druckdatei erzeugen
+### 7.4 Endgültige Druckdatei erzeugen
 
 ```
 python scripts/generate_print_sheets.py --merken
 ```
 
-Erwartet (Beispiel):
+Erwartet (Beispiel mit dem aktuellen Stand von 500 Karten):
 
 ```
-ausgabe/druck/2026-11-29_Druck_alle_444-Karten_23-Boegen_A3.pdf
-  23 Bögen A3 à 20 Karten, 444 Karten
-  Stile: bubbles 313, verlauf 56, leder 75
+ausgabe/druck/2026-11-30_Druck_alle_500-Karten_25-Boegen_A3.pdf
+  25 Bögen A3 à 20 Karten, 500 Karten
   …
-444 No in gedruckt.json gemerkt.
+500 No in gedruckt.json gemerkt.
 ```
+
+Für SRA3 (24 Karten pro Bogen, weniger Bögen):
+
+```
+python scripts/generate_print_sheets.py --sheet SRA3 --merken
+```
+
+→ `ausgabe/druck/2026-11-30_Druck_alle_500-Karten_21-Boegen_SRA3.pdf`
 
 `--merken` trägt alle gedruckten Karten in `gedruckt.json` ein. So weiß das Skript beim nächsten Mal, was schon gedruckt ist.
 
-Die **PDF-Datei aus `ausgabe/druck/`** bringst du zur Druckerei (siehe [Abschnitt 8](#8-in-der-druckerei)).
+Die **PDF-Datei aus `ausgabe/druck/`** bringst du zur Druckerei (siehe [Abschnitt 10](#10-in-der-druckerei)).
 Daneben liegt eine gleichnamige **`_Inhalt.csv`**: Sie zeigt für jeden Bogen, welche Karte (No, Song, Stil) wo liegt. Praktisch zum Kontrollieren und für Nachdrucke.
 
-### 5.5 Dateinamen und Ordner
+### 7.5 Dateinamen und Ordner
 
 Alles Erzeugte landet in `ausgabe/`. **Nichts wird überschrieben:** Gibt es den Namen schon, hängt das Skript `_v2`, `_v3` … an.
 
 | Datei | Bedeutung |
 |---|---|
-| `druck/2026-11-29_Druck_alle_444-Karten_23-Boegen_A3.pdf` | alle Songs |
+| `druck/2026-11-30_Druck_alle_500-Karten_25-Boegen_A3.pdf` | alle Songs (A3) |
+| `druck/2026-11-30_Druck_alle_500-Karten_21-Boegen_SRA3.pdf` | alle Songs (SRA3) |
 | `druck/2026-12-14_Druck_neue_20-Karten_1-Bogen_A3.pdf` | nur neue Songs (`--nur-neue`) |
 | `druck/2026-12-14_Druck_Kurios_75-Karten_4-Boegen_A3.pdf` | nur ein Blatt (`--kategorie Kurios`) |
 | `…_Inhalt.csv` | Inhaltsliste zum gleichnamigen PDF |
-| `test/2026-11-29_Testbogen_20-Karten_1-Bogen_A3.pdf` | Testbogen |
-| `vorschau/2026-11-29_Stile-Vorschau.pdf` | Farb-/Stil-Übersicht |
+| `test/2026-11-30_Testbogen_20-Karten_1-Bogen_A3.pdf` | Testbogen |
+| `vorschau/2026-11-30_Stile-Vorschau.pdf` | Farb-/Stil-Übersicht |
 | `pruefung/pruefliste.csv` | Hinweise aus Schritt 1 (wird jedes Mal neu geschrieben) |
 
 Unten auf jedem Bogen steht klein der Dateiname. So weißt du auch beim ausgedruckten Bogen, aus welcher Datei er stammt.
 
 Den Ordner `ausgabe/` darfst du jederzeit ganz löschen. Wichtig ist nur `gedruckt.json` im Hauptordner.
 
-### 5.6 QR-Codes zusätzlich als Bilder (optional)
+### 7.6 QR-Codes zusätzlich als Bilder (optional)
 
 ```
 python scripts/generate_print_sheets.py --test --qr-bilder
@@ -367,7 +458,7 @@ python scripts/generate_print_sheets.py --test --qr-bilder
 
 ---
 
-## 6. Neue Songs hinzufügen
+## 8. Neue Songs hinzufügen
 
 1. **Excel:** neue Zeilen eintragen (mit Spotify-Link), mit einer **neuen, noch nie benutzten No** im passenden Nummernkreis. Speichern, schließen.
 2. **Schritt 1:**
@@ -389,9 +480,9 @@ python scripts/generate_print_sheets.py --test --qr-bilder
    python scripts/generate_print_sheets.py --nur-neue --merken
    ```
 
-   Die Stile kommen automatisch aus dem Excel-Blatt. Weniger als 20 neue Karten → der Bogen ist nicht voll, die übrigen Plätze bleiben weiß.
+   Die Stile kommen automatisch aus dem Excel-Blatt. Ist der Bogen nicht voll, bleiben die übrigen Plätze weiß.
 
-4. **Speichern ins Git** (damit der neue Stand nicht verloren geht):
+4. **Speichern ins Git** (damit der neue Stand nicht verloren geht und Vercel neu veröffentlicht):
 
    ```
    git add .
@@ -401,30 +492,31 @@ python scripts/generate_print_sheets.py --test --qr-bilder
 
 ---
 
-## 7. Für andere: das Spiel selbst nachbauen
+## 9. Für andere: das Spiel selbst nachbauen
 
 1. Einrichtung wie in [Abschnitt 2](#2-einmalige-einrichtung).
-2. Eigene Spotify-App wie in [Abschnitt 3](#3-web-app-starten) (jeder braucht seine eigene Client ID).
-3. Eigene Songliste: `Hitster.xlsx` übernehmen oder mit gleichem Aufbau neu anlegen ([Abschnitt 1](#aufbau-der-excel-hitsterxlsx)).
-4. Damit die eigene Liste eingelesen wird, `src/data/songs.json` einmal leeren. Dafür den Inhalt komplett durch `[]` ersetzen.
-5. Schritt 1 und Schritt 2 wie oben ausführen. QR-Codes entstehen automatisch.
+2. Eigene Spotify-App wie in [Abschnitt 3](#3-web-app-lokal-starten) (jeder braucht seine eigene Client ID).
+3. Für die Nutzung am Handy: eigenes Vercel-Projekt wie in [Abschnitt 4](#4-web-app-online--aufs-handy-vercel).
+4. Eigene Songliste: `Hitster.xlsx` übernehmen oder mit gleichem Aufbau neu anlegen ([Abschnitt 1](#aufbau-der-excel-hitsterxlsx)).
+5. Damit die eigene Liste eingelesen wird, `src/data/songs.json` einmal leeren. Dafür den Inhalt komplett durch `[]` ersetzen. Ebenso `gedruckt.json` durch `[]` ersetzen.
+6. Schritt 1 und Schritt 2 wie oben ausführen. QR-Codes entstehen automatisch.
 
 ---
 
-## 8. In der Druckerei
+## 10. In der Druckerei
 
-- **Beidseitiger Digitaldruck**, Format **A3** (oder SRA3 → dann `--sheet SRA3` verwenden, 24 statt 20 Karten pro Bogen)
+- **Beidseitiger Digitaldruck**, Format **A3** (20 Karten pro Bogen) oder **SRA3** (24 Karten pro Bogen → `--sheet SRA3`)
 - **Karton 300–350 g/m²**, am besten **matt laminiert**, denn Glanz spiegelt beim Scannen
 - **„Wenden über die lange Kante“** und **„in Originalgröße drucken, nicht skalieren“**
 - **Schneiden nach den Schnittmarken** (oder selbst mit einem Hebelschneider)
-- ⚠️ **Zuerst einen einzelnen Testbogen drucken lassen** und alle 20 Karten mit der App scannen
+- ⚠️ **Zuerst einen einzelnen Testbogen drucken lassen** und alle Karten darauf mit der App scannen
 - Kartengröße 65 × 65 mm, 3 mm Beschnitt, Rückseiten automatisch gespiegelt
 
 ---
 
-## 9. Referenz: QR-Codes, Farben, Optionen
+## 11. Referenz: QR-Codes, Farben, Optionen
 
-### 9.1 QR-Codes: statisch oder dynamisch?
+### 11.1 QR-Codes: statisch oder dynamisch?
 
 | | Statisch | Dynamisch |
 |---|---|---|
@@ -433,12 +525,11 @@ python scripts/generate_print_sheets.py --test --qr-bilder
 | Unser Skript | ✅ erzeugt immer statische Codes | – |
 
 Ein statischer QR-Code ist nur eine andere Schreibweise für den Text darin. Egal ob Jotform oder unser Skript: Der Inhalt ist derselbe Spotify-Link.
-Die älteren Jotform-PNGs enthalten `https://open.spotify.com/intl-de/track/<ID>`, das Skript `https://open.spotify.com/track/<ID>`. Beide öffnen denselben Song, und die App muss beide Schreibweisen akzeptieren.
+Die älteren Jotform-PNGs enthalten `https://open.spotify.com/intl-de/track/<ID>`, das Skript `https://open.spotify.com/track/<ID>`. Beide öffnen denselben Song, und die App akzeptiert beide Schreibweisen.
 
 Technik: Fehlerkorrektur-Stufe **Q** (bis ca. 25 % des Codes dürfen verdeckt oder spiegelnd sein), Größe ca. 36 × 36 mm, als Vektorgrafik gedruckt (gestochen scharf), mit breitem weißem Rand.
-Getestet: alle 444 Songs der Excel, aus dem fertigen Druck-PDF gelesen, auch bei simulierter Handyaufnahme (unscharf, gedreht, verrauscht).
 
-### 9.2 Alter Ablauf mit eigenen PNGs (optional)
+### 11.2 Alter Ablauf mit eigenen PNGs (optional)
 
 Wer doch eigene PNGs verwenden will (`--qr auto` oder `--qr png`), legt sie in `qr-codes/`, **streng** benannt:
 
@@ -451,7 +542,7 @@ Interpret1_Interpret2_Titel_Jahr.png      (bei mehreren Interpreten)
 - Egal sind: Groß-/Kleinschreibung, Leerzeichen, Sonderzeichen, Akzente. Beim Titel darf `(feat. …)` fehlen.
 - `--qr auto`: PNG nehmen, wenn vorhanden, sonst erzeugen. `--qr png`: Songs ohne PNG überspringen (Liste in `ausgabe/pruefung/fehlende_qr.txt`).
 
-### 9.3 Farben der Songseite (eine Farbe pro 5 Jahre)
+### 11.3 Farben der Songseite (eine Farbe pro 5 Jahre)
 
 | Jahre | Farbe | | Jahre | Farbe |
 |---|---|---|---|---|
@@ -474,7 +565,7 @@ python scripts/generate_print_sheets.py --vorschau
 
 → `ausgabe/vorschau/<Datum>_Stile-Vorschau.pdf`. Farben ändern: Liste `PALETTE` oben in `scripts/generate_print_sheets.py`.
 
-### 9.4 Alle Optionen
+### 11.4 Alle Optionen
 
 **`excel_to_songs.py`**
 
@@ -489,62 +580,85 @@ python scripts/generate_print_sheets.py --vorschau
 |---|---|---|
 | `--stil verlauf\|leder\|bubbles` | alle Karten in diesem Stil (nur zum Ausprobieren) | Stil nach Excel-Blatt |
 | `--test` | 1 Testbogen mit Karten aus allen Blättern | |
-| `--merken` | gedruckte No in `gedruckt.json` eintragen | |
+| `--merken` | gedruckte No in `gedruckt.json` eintragen (wirkt nicht mit `--test`) | |
 | `--nur-neue` | Karten aus `gedruckt.json` weglassen | |
 | `--kategorie "Kurios"` | nur ein Excel-Blatt (mehrfach möglich) | alle |
-| `--qr erzeugen\|auto\|png` | Herkunft der QR-Codes (siehe 9.1/9.2) | `erzeugen` |
+| `--qr erzeugen\|auto\|png` | Herkunft der QR-Codes (siehe 11.1/11.2) | `erzeugen` |
+| `--qr-ordner ORDNER` | Ordner mit eigenen QR-PNGs | `qr-codes` |
 | `--qr-bilder [ORDNER]` | QR-Codes zusätzlich als PNGs speichern | `ausgabe/qr-bilder` |
 | `--out datei.pdf` | eigener Dateiname statt automatischer Benennung | |
 | `--sheet A4\|A3\|SRA3` | Bogengröße | `A3` |
 | `--card 63.5` | Kartengröße in mm | `65` |
+| `--gutter 6` | Abstand zwischen den Karten in mm | `6` (2 × Beschnitt) |
+| `--songs pfad.json` | andere Song-Datei | `src/data/songs.json` |
+| `--protokoll pfad.json` | andere Merk-Datei | `gedruckt.json` |
 | `--vorschau` | Übersicht aller Farben × Stile in `ausgabe/vorschau/` | |
 
-### 9.5 Was gehört ins Git?
+### 11.5 Was gehört ins Git?
 
 | Ins Git ✅ | Nicht ins Git ❌ |
 |---|---|
-| `Hitster.xlsx`, `src/data/songs.json`, `gedruckt.json`, `.env.example` | `.env.local` (Zugangsdaten!), `node_modules/` |
-| alle Skripte und der App-Code | den ganzen Ordner `ausgabe/`, `__pycache__/` |
+| `Hitster.xlsx`, `src/data/songs.json`, `gedruckt.json` | `.env.local` und alle anderen `.env*`-Dateien (Zugangsdaten!) |
+| `.env.example` (nur Platzhalter, keine echten Werte) | `node_modules/`, `.next/`, `out/`, `build/`, `coverage/` |
+| alle Skripte und der App-Code, `requirements.txt`, `.gitignore` | `.vercel/`, `*.tsbuildinfo`, `next-env.d.ts` (werden automatisch erzeugt) |
+| `README.md`, `AGENTS.md` | den ganzen Ordner `ausgabe/`, `__pycache__/`, `*.pem`, Debug-Logs |
 
-Damit Git `ausgabe/` ignoriert, muss in der Datei **`.gitignore`** (Hauptordner) eine Zeile `ausgabe/` stehen.
+Das alles regelt die Datei **`.gitignore`** im Hauptordner. Zwei Zeilen darin sind wichtig:
+
+- `!.env.example` direkt unter `.env*`: Die Regel `.env*` würde sonst auch die harmlose Vorlage ausschließen. Dann fehlt sie nach einem neuen Klonen.
+- `gedruckt.json` darf **nicht** in der `.gitignore` stehen. Sonst geht auf einem anderen Rechner verloren, welche Karten schon gedruckt sind, und `--nur-neue` würde alles noch einmal drucken.
+
+Prüfen, was Git gerade ignoriert bzw. übernimmt:
+
+```
+git status --ignored
+```
 
 ---
 
-## 10. Fehlerbehebung
+## 12. Fehlerbehebung
 
 | Problem / Meldung | Lösung |
 |---|---|
 | `python` / `node` / `git` „wird nicht erkannt“ | Programm installieren (Abschnitt 2.1), **VS Code neu starten**. Windows: `py` statt `python` probieren |
-| `No module named 'openpyxl'` / `'reportlab'` | `python -m pip install -r scripts/requirements.txt` |
+| `No module named 'openpyxl'` / `'reportlab'` | `python -m pip install -r requirements.txt` |
 | `No such file or directory: 'Hitster.xlsx'` | Terminal ist im falschen Ordner → `ls` prüfen, ggf. `cd hitster-diy` |
 | `PermissionError` | Excel oder PDF ist noch geöffnet → schließen, Befehl wiederholen |
 | `QR-Selbsttest übersprungen` | Kein Fehler. Optional `python -m pip install opencv-contrib-python-headless` |
 | `ACHTUNG – … QR-Codes ließen sich nicht korrekt lesen` | Spotify-Link des Songs in der Excel prüfen, dann Schritt 1 mit `--aktualisieren` |
 | `ACHTUNG – … nicht (mehr) in der Excel` | Song steht in `songs.json`, aber nicht in der Excel. Wenn gewollt: Eintrag in `songs.json` löschen (den ganzen `{ … },`-Block) |
-| Druck-PDF nicht im Hauptordner | Liegt jetzt in `ausgabe/druck/` (Testbögen in `ausgabe/test/`) |
-| Karte hat „falschen“ Stil | Der Stil kommt vom Namen des Excel-Blatts (Abschnitt 5.2). Blatt umbenannt? Dann `KATEGORIE_STIL` im Skript anpassen |
+| Karte hat „falschen“ Stil | Der Stil kommt vom Namen des Excel-Blatts (Abschnitt 7.2). Blatt umbenannt? Dann `KATEGORIE_STIL` im Skript anpassen |
 | `Keine Karten zum Drucken.` | Mit `--nur-neue` ist alles schon gedruckt, oder `songs.json` ist leer (Schritt 1 ausführen) |
+| Nach neuem Klonen fehlt `gedruckt.json` oder `.env.example` | Beide waren früher in der `.gitignore`. Datei auf dem alten Rechner ins Git übernehmen (Abschnitt 11.5) |
 | Karte falsch gedruckt, soll neu | Ihre No aus `gedruckt.json` löschen, dann `--nur-neue --merken` |
-| Spotify: `INVALID_CLIENT: Invalid redirect URI` | Redirect URI im Spotify-Dashboard und in `.env.local` müssen **exakt** `http://127.0.0.1:3000/api/auth/callback` sein |
-| Spotify-Login klappt, aber „State stimmt nicht überein“ | App über **http://127.0.0.1:3000** öffnen, nicht über `localhost` |
-| `Spotify-Konfiguration unvollständig. Bitte .env.local überprüfen.` | `.env.local` fehlt oder ist unvollständig (Abschnitt 3.2), danach `npm run dev` neu starten |
+| Spotify: `INVALID_CLIENT: Invalid redirect URI` | Die Redirect URI muss im Spotify-Dashboard **exakt** so stehen wie in `.env.local` (lokal) bzw. in den Vercel-Umgebungsvariablen (online) |
+| Spotify-Login klappt, aber „State stimmt nicht überein“ | Lokal über **http://127.0.0.1:3000** öffnen, nicht über `localhost` |
+| `Spotify-Konfiguration unvollständig. Fehlende Umgebungsvariablen: …` | Die genannten Variablen fehlen in `.env.local` (lokal, danach `npm run dev` neu starten) bzw. bei Vercel (danach neu deployen) |
 | Mitspieler kann sich nicht anmelden | Im Spotify-Dashboard unter „User Management“ eintragen (max. 5) |
-| Player startet nicht / spielt nichts | Spotify-Konto braucht **Premium** |
-| Kamera geht nicht | Browser-Berechtigung erlauben; die Kamera funktioniert nur über `127.0.0.1` oder `https://` |
+| Player startet nicht / spielt nichts | Spotify-Konto braucht **Premium**. Sonst „Player neu verbinden“ tippen |
+| Song startet nach dem Scan nicht von selbst | Einmal Play im Rundenbildschirm tippen. iOS erlaubt Ton nur nach einem Tipp |
+| Karte gescannt → „ist nicht in der Songliste“ | Die Karten-ID fehlt in `songs.json` → Schritt 1 ausführen und pushen |
+| Kurzlink → „führt nicht zu einem einzelnen Song“ | Der `spotify.link` zeigt auf ein Album/eine Playlist. Track-Link verwenden |
+| Kamera geht nicht | Browser-Berechtigung erlauben (iPhone: Einstellungen → Apps → Safari → Kamera). Die Kamera funktioniert nur über `127.0.0.1` oder `https://` |
+| Home-Bildschirm-App zeigt alten Stand | Neuladen-Button oben rechts tippen oder App ganz schließen und neu öffnen |
 | `npm run dev` meckert über die Node-Version | Node.js LTS neu installieren (mind. 20.9) |
+| Vercel-Deploy schlägt fehl | Lokal `npm run build` ausführen. Die Fehlermeldung zeigt die Datei und Zeile |
 
 ---
 
-## 11. Projektstand & offene Punkte
+## 13. Projektstand & offene Punkte
 
 **Fertig**
 
-- Spotify-Login (OAuth, Tokens als HttpOnly-Cookies), Player-Initialisierung
-- QR-Scanner in der App (zeigt den gescannten Inhalt an)
+- Spotify-Login (OAuth, Tokens als HttpOnly-Cookies), Player verbindet sich automatisch
+- QR-Scanner: Spotify-Track-Links (auch `intl-xx`), Spotify-Kurzlinks, eigene Karten-IDs; verständliche Fehlermeldungen
+- Spielablauf: Scan → Song startet sofort → Play/Pause → „Nächste Karte“ öffnet direkt die Kamera
+- Online auf Vercel, als Home-Bildschirm-App auf dem iPhone nutzbar (Neuladen-Button, Safe-Area für Notch/Dynamic Island, ruhiger Hintergrund beim Scrollen)
+- Automatisches Zentrieren von Scanner und Rundenbildschirm
 - Songdatenbank-Pflege aus Excel (Schritt 1), Druck-PDF mit 3 Stilen und automatisch erzeugten, geprüften QR-Codes (Schritt 2)
+- Druckdateien für alle 500 Karten (A3: 25 Bögen, SRA3: 21 Bögen)
 
-**Offen**
+**Offen / Ideen**
 
-- Gescannten Spotify-Link abspielen und danach Titel/Interpret/Jahr aus `songs.json` anzeigen (`src/lib/scanner/parseQR.ts`, `src/components/game/GameScreen.tsx`, `src/lib/game/gameState.ts` sind noch leer).
-  `parseQR` muss beide Link-Formen erkennen (`…/track/<ID>` und `…/intl-de/track/<ID>`, ggf. mit Zeilenumbruch am Ende) und die 22-stellige Track-ID herausziehen.
-- Nutzung am Handy über das Heimnetz: Die Kamera braucht dort `https://`. Dafür wäre z. B. ein Hosting nötig (die neue Adresse muss dann als zweite Redirect URI bei Spotify eingetragen werden).
+- Gedruckte Karten vollständig mit der App testen (Spalte „Test Karte“ in der Excel)
+- Spotify erlaubt im Development Mode höchstens 5 Nutzer. Für mehr Mitspieler muss die Spotify-App erweitert werden (Antrag bei Spotify) oder Workflow mit Create App von Spielern
