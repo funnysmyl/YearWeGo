@@ -29,13 +29,20 @@
   --color-ink: #0b0b14;
 }
 
+/**
+ * overscroll-behavior verhindert das Nachfedern über den
+ * Seitenrand hinaus. Sonst blitzt oben/unten der einfarbige
+ * Grundton als Streifen unter dem Himmelsverlauf hervor.
+ */
 html {
   background: var(--sky-top);
+  overscroll-behavior-y: none;
 }
 
 body {
   color: #ffffff;
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
 }
 
 /**
@@ -44,12 +51,24 @@ body {
  * Als fixiertes Pseudo-Element umgesetzt, weil
  * "background-attachment: fixed" auf iOS nicht
  * zuverlässig funktioniert.
+ *
+ * Die Höhe ist fest auf die größtmögliche Viewport-Höhe
+ * (100lvh) gesetzt. Dadurch muss der Verlauf nicht neu
+ * berechnet werden, wenn die Safari-Leiste beim Scrollen
+ * ein- und ausfährt, und reicht immer bis hinter die Leiste.
+ * translateZ(0) legt ihn auf eine eigene GPU-Ebene.
  */
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
+  pointer-events: none;
+  transform: translateZ(0);
   background:
     linear-gradient(#f4f1d0, #f4f1d0) 86% 7% / 20px 20px no-repeat,
     linear-gradient(#ffffff, #ffffff) 8% 6% / 3px 3px no-repeat,
@@ -67,6 +86,15 @@ body::before {
       var(--sky-mid) 50%,
       var(--sky-bottom) 100%
     );
+}
+
+/**
+ * Dreh-Animation des Neuladen-Pfeils in Pixel-Schritten.
+ */
+@keyframes px-reload-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @layer components {
@@ -228,5 +256,57 @@ body::before {
   .px-btn-small {
     padding: 0.55rem 0.9rem;
     font-size: 0.9rem;
+  }
+
+  /**
+   * Neuladen-Button oben rechts.
+   * Respektiert Notch / Dynamic Island über die Safe-Area.
+   */
+  .px-reload {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 0.75rem);
+    right: calc(env(safe-area-inset-right) + 1rem);
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.45));
+    transition:
+      transform 60ms steps(1),
+      filter 60ms steps(1);
+  }
+
+  .px-reload:hover {
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.45)) brightness(1.1);
+  }
+
+  .px-reload:active {
+    transform: translate(2px, 2px);
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.45));
+  }
+
+  .px-reload:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  .px-reload-icon {
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .px-reload-spinning {
+    animation: px-reload-spin 0.6s steps(8) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .px-reload-spinning {
+      animation: none;
+    }
   }
 }

@@ -8,6 +8,8 @@ import GameScreen from "@/components/game/GameScreen";
 
 import QRScanner from "@/components/scanner/QRScanner";
 
+import ReloadButton from "@/components/ui/ReloadButton";
+
 import { useSpotifyAuth } from "@/hooks/useSpotifyAuth";
 
 import { useSpotifyPlayer } from "@/hooks/useSpotifyPlayer";
@@ -214,7 +216,14 @@ export default function Home() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center px-4 pt-[max(3.5rem,env(safe-area-inset-top))] pb-[max(3rem,env(safe-area-inset-bottom))]">
+    <main className="relative flex min-h-screen flex-col items-center px-4 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[max(3rem,env(safe-area-inset-bottom))]">
+      {/**
+       * Neuladen-Button oben rechts.
+       * Ersetzt in der Home-Bildschirm-App das fehlende
+       * „Zum Aktualisieren ziehen“.
+       */}
+      <ReloadButton />
+
       <div className="w-full max-w-md">
         <header className="mb-10 text-center">
           <h1 className="px-title text-5xl sm:text-6xl">YearWeGo</h1>
