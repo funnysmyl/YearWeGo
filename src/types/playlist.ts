@@ -59,6 +59,11 @@ export type PlaylistPage = {
   snapshotId: string;
 
   /**
+   * Name der Playlist (auch category der Songs).
+   */
+  name: string;
+
+  /**
    * Anzahl der Einträge dieser Seite, die nicht übernommen
    * wurden (Podcasts, lokale Dateien, ungültige Daten).
    */
@@ -181,4 +186,3 @@ export type SpotifyPlaylistListPageRaw = {
   total: number;
   next: string | null;
 };
-
