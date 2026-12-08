@@ -1,4 +1,6 @@
-import { randomBytes } from "crypto";
+import { createHash, randomBytes, randomInt } from "crypto";
+
+import type { NextRequest } from "next/server";
 
 /**
  * Spotify OAuth-Konfiguration.
@@ -22,6 +24,68 @@ export const SPOTIFY_CONFIG = {
     "user-modify-playback-state",
     "user-read-playback-state",
   ],
+};
+
+/**
+ * Name des HttpOnly-Cookies mit der eigenen Client ID
+ * einer Person (Zugangsstufe 2).
+ */
+export const CLIENT_ID_COOKIE = "yearwego_client_id";
+
+/**
+ * Format einer Spotify Client ID:
+ * genau 32 Zeichen, nur Ziffern und Kleinbuchstaben a-f.
+ */
+const CLIENT_ID_PATTERN = /^[0-9a-f]{32}$/;
+
+/**
+ * Erlaubte Zeichen für den PKCE Code Verifier (RFC 7636).
+ */
+const CODE_VERIFIER_CHARSET =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+
+/**
+ * Länge des erzeugten Code Verifiers.
+ * Erlaubt sind 43 bis 128 Zeichen.
+ */
+const CODE_VERIFIER_LENGTH = 64;
+
+/**
+ * Format eines gültigen Code Verifiers.
+ */
+const CODE_VERIFIER_PATTERN = /^[A-Za-z0-9\-._~]{43,128}$/;
+
+/**
+ * Art der Anmeldung bei Spotify.
+ *
+ * secret = App von YearWeGo mit Client Secret (Server)
+ * pkce   = eigene App der Person, ohne Secret über PKCE
+ */
+export type SpotifyAuthMode = "secret" | "pkce";
+
+/**
+ * Client ID und Anmeldeart für eine Anfrage.
+ */
+export type SpotifyClientConfig = {
+  clientId: string;
+  mode: SpotifyAuthMode;
+};
+
+/**
+ * Optionen für die Anmelde-URL.
+ */
+export type SpotifyAuthorizationOptions = {
+  /**
+   * Abweichende Client ID, z. B. die eigene App einer Person.
+   * Ohne Angabe wird SPOTIFY_CLIENT_ID verwendet.
+   */
+  clientId?: string;
+
+  /**
+   * PKCE Code Challenge. Ist sie gesetzt, werden
+   * code_challenge_method=S256 und code_challenge angehängt.
+   */
+  codeChallenge?: string;
 };
 
 /**
@@ -80,12 +144,76 @@ export function validateSpotifyConfig(): void {
 }
 
 /**
+ * Prüft, ob ein Wert das Format einer Spotify Client ID hat.
+ */
+export function isValidClientId(value: unknown): value is string {
+  return typeof value === "string" && CLIENT_ID_PATTERN.test(value);
+}
+
+/**
+ * Ermittelt Client ID und Anmeldeart für eine Anfrage.
+ *
+ * Gültige eigene Client ID im Cookie -> "pkce" mit dieser ID.
+ * Sonst -> "secret" mit SPOTIFY_CLIENT_ID aus der Umgebung.
+ *
+ * Wirft einen SpotifyConfigError, wenn im Modus "secret"
+ * die Umgebungsvariablen unvollständig sind.
+ */
+export function getClientConfig(request: NextRequest): SpotifyClientConfig {
+  const customClientId = request.cookies.get(CLIENT_ID_COOKIE)?.value;
+
+  if (isValidClientId(customClientId)) {
+    return {
+      clientId: customClientId,
+      mode: "pkce",
+    };
+  }
+
+  validateSpotifyConfig();
+
+  return {
+    clientId: SPOTIFY_CONFIG.clientId!,
+    mode: "secret",
+  };
+}
+
+/**
  * Erstellt einen kryptografisch sicheren Zufallswert.
  *
  * Wird für den OAuth-State verwendet.
  */
 export function generateState(): string {
   return randomBytes(32).toString("hex");
+}
+
+/**
+ * Erstellt einen PKCE Code Verifier.
+ *
+ * 64 Zeichen aus dem erlaubten Zeichensatz, jedes Zeichen
+ * gleichverteilt und kryptografisch zufällig gewählt.
+ */
+export function generateCodeVerifier(): string {
+  let verifier = "";
+
+  for (let i = 0; i < CODE_VERIFIER_LENGTH; i += 1) {
+    verifier += CODE_VERIFIER_CHARSET[randomInt(CODE_VERIFIER_CHARSET.length)];
+  }
+
+  return verifier;
+}
+
+/**
+ * Erstellt die PKCE Code Challenge zu einem Code Verifier.
+ *
+ * SHA-256 des Verifiers, Base64url-kodiert ohne "=".
+ * Wirft einen Fehler, wenn der Verifier ungültig ist.
+ */
+export function createCodeChallenge(verifier: string): string {
+  if (!CODE_VERIFIER_PATTERN.test(verifier)) {
+    throw new Error("Ungültiger PKCE Code Verifier.");
+  }
+
+  return createHash("sha256").update(verifier).digest("base64url");
 }
 
 /**
@@ -103,17 +231,37 @@ export function getSpotifyAuthorizationHeader(): string {
 
 /**
  * Erstellt eine URL für die Spotify-Anmeldung.
+ *
+ * Ohne Optionen: App von YearWeGo, wie bisher.
+ * Mit clientId: Anmeldung über diese Client ID.
+ * Mit codeChallenge: PKCE-Anmeldung (S256).
+ *
+ * Die Redirect URI ist immer SPOTIFY_REDIRECT_URI.
  */
-export function createSpotifyAuthorizationUrl(state: string): string {
+export function createSpotifyAuthorizationUrl(
+  state: string,
+  options: SpotifyAuthorizationOptions = {},
+): string {
   validateSpotifyConfig();
+
+  const { clientId, codeChallenge } = options;
+
+  if (clientId !== undefined && !isValidClientId(clientId)) {
+    throw new Error("Ungültige Spotify Client ID.");
+  }
 
   const params = new URLSearchParams({
     response_type: "code",
-    client_id: SPOTIFY_CONFIG.clientId!,
+    client_id: clientId ?? SPOTIFY_CONFIG.clientId!,
     redirect_uri: SPOTIFY_CONFIG.redirectUri!,
     scope: SPOTIFY_CONFIG.scopes.join(" "),
     state,
   });
+
+  if (codeChallenge !== undefined) {
+    params.set("code_challenge_method", "S256");
+    params.set("code_challenge", codeChallenge);
+  }
 
   return `${SPOTIFY_CONFIG.authorizeUrl}?${params.toString()}`;
 }
