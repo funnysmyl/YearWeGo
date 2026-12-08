@@ -26,6 +26,12 @@ type SideMenuProps = {
   children: ReactNode;
 
   /**
+   * Optional: kleine Zeile unter der Überschrift,
+   * z. B. die aktuelle Zugangsstufe.
+   */
+  headerNote?: string;
+
+  /**
    * Optional: Element, das beim Schließen den Fokus zurückbekommt,
    * in der Regel der Menü-Button. Ohne Angabe wird das Element
    * fokussiert, das vor dem Öffnen den Fokus hatte.
@@ -48,6 +54,7 @@ export default function SideMenu({
   isOpen,
   onClose,
   children,
+  headerNote,
   returnFocusRef,
 }: SideMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -179,9 +186,15 @@ export default function SideMenu({
         }
       >
         <div className="mb-6 flex items-center justify-between gap-4">
-          <h2 id={titleId} className="px-heading text-2xl">
-            Menü
-          </h2>
+          <div>
+            <h2 id={titleId} className="px-heading text-2xl">
+              Menü
+            </h2>
+
+            {headerNote && (
+              <p className="mt-1 text-xs text-mist">{headerNote}</p>
+            )}
+          </div>
 
           <button
             type="button"

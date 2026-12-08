@@ -17,3 +17,18 @@ export type AuthStatusResponse = {
   authenticated: boolean;
   clientSource: "default" | "custom";
 };
+
+/**
+ * Ansichten der Startseite, erreichbar über das Seitenmenü.
+ */
+export type AppView =
+  | "home"
+  | "setup"
+  | "friends"
+  | "playlists"
+  | "yearReview"
+  | "digital"
+  | "help"
+  | "privacy";
+
+  

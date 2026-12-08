@@ -14,6 +14,16 @@ import ReloadButton from "@/components/ui/ReloadButton";
 
 import SideMenu from "@/components/ui/SideMenu";
 
+import {
+  ACCESS_LEVEL_LABELS,
+  MENU_SECTIONS,
+  getViewLabel,
+  getViewMinLevel,
+  getVisibleMenuItems,
+} from "@/components/ui/menuItems";
+
+import { useAccessLevel } from "@/hooks/useAccessLevel";
+
 import { useSpotifyAuth } from "@/hooks/useSpotifyAuth";
 
 import { useSpotifyPlayer } from "@/hooks/useSpotifyPlayer";
@@ -25,6 +35,8 @@ import { findSongByCardId } from "@/lib/game/songDatabase";
 import { parseQRCode } from "@/lib/scanner/parseQR";
 
 import { SpotifyApiError, resolveShortLink } from "@/lib/spotify/client";
+
+import type { AppView } from "@/types/access";
 
 import type { SpotifyTrackUri } from "@/types/song";
 
@@ -38,17 +50,6 @@ const PLAYER_STATUS = {
   not_ready: { label: "Offline", color: "#e08a35" },
   error: { label: "Fehler", color: "#c43c35" },
 } as const;
-
-/**
- * Bereiche des Seitenmenüs.
- * Vorerst nur Überschriften als Platzhalter.
- */
-const MENU_SECTIONS = [
-  "Spiel-Modi",
-  "Playlists",
-  "Nutzung & Rechte",
-  "Hilfe",
-] as const;
 
 /**
  * Maximale Länge, mit der ein gelesener QR-Inhalt
@@ -83,6 +84,11 @@ export default function Home() {
    */
   const auth = useSpotifyAuth();
 
+  /**
+   * Zugangsstufe dieses Geräts (0 = Gast, 1 = Basis, 2 = eigener Zugang).
+   */
+  const accessLevel = useAccessLevel(auth.isAuthenticated);
+
   const {
     status: playerStatus,
     error: playerError,
@@ -101,6 +107,11 @@ export default function Home() {
    * Seitenmenü offen oder geschlossen.
    */
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  /**
+   * Aktuell gewählte Ansicht.
+   */
+  const [view, setView] = useState<AppView>("home");
 
   /**
    * Menü-Button, der beim Schließen des Menüs
@@ -126,6 +137,20 @@ export default function Home() {
   const isPlayerReady = playerStatus === "ready";
 
   /**
+   * Ansicht, die tatsächlich angezeigt wird.
+   * Reicht die Stufe für die gewählte Ansicht nicht
+   * (mehr) aus, z. B. nach dem Abmelden, gilt "home".
+   */
+  const currentView: AppView =
+    getViewMinLevel(view) <= accessLevel.level ? view : "home";
+
+  const visibleMenuItems = getVisibleMenuItems(accessLevel.level);
+
+  const menuHeaderNote = accessLevel.isLoading
+    ? "Zugang wird geprüft …"
+    : `Zugang: ${ACCESS_LEVEL_LABELS[accessLevel.level]}`;
+
+  /**
    * Menü öffnen bzw. schließen.
    */
   const toggleMenu = useCallback(() => {
@@ -133,6 +158,15 @@ export default function Home() {
   }, []);
 
   const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+  }, []);
+
+  /**
+   * Menüpunkt gewählt: Ansicht wechseln und Menü schließen.
+   * Eine laufende Runde wird dabei weder pausiert noch beendet.
+   */
+  const openView = useCallback((nextView: AppView) => {
+    setView(nextView);
     setIsMenuOpen(false);
   }, []);
 
@@ -335,19 +369,54 @@ export default function Home() {
       <ReloadButton />
 
       {/**
-       * Seitenmenü, vorerst nur mit Platzhalter-Überschriften.
+       * Seitenmenü mit den Menüpunkten der aktuellen Zugangsstufe.
+       * Bereiche ohne sichtbare Punkte werden ausgeblendet.
        */}
       <SideMenu
         isOpen={isMenuOpen}
         onClose={closeMenu}
+        headerNote={menuHeaderNote}
         returnFocusRef={menuButtonRef}
       >
         <nav aria-label="Bereiche" className="flex flex-col gap-4">
-          {MENU_SECTIONS.map((title) => (
-            <section key={title} className="px-slot p-4">
-              <h3 className="px-heading text-lg">{title}</h3>
-            </section>
-          ))}
+          {MENU_SECTIONS.map((section) => {
+            const items = visibleMenuItems.filter(
+              (item) => item.section === section,
+            );
+
+            if (items.length === 0) {
+              return null;
+            }
+
+            return (
+              <section key={section} className="px-slot p-4">
+                <h3 className="px-heading mb-4 text-lg">{section}</h3>
+
+                <ul className="flex flex-col gap-4">
+                  {items.map((item) => {
+                    const isActive = item.view === currentView;
+
+                    return (
+                      <li key={item.view}>
+                        <button
+                          type="button"
+                          onClick={() => openView(item.view)}
+                          aria-current={isActive ? "page" : undefined}
+                          className={
+                            isActive
+                              ? "px-btn px-btn-mana px-btn-small"
+                              : "px-btn px-btn-wood px-btn-small"
+                          }
+                        >
+                          {item.label}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
         </nav>
       </SideMenu>
 
@@ -356,124 +425,150 @@ export default function Home() {
           <h1 className="px-title text-5xl sm:text-6xl">YearWeGo</h1>
         </header>
 
-        <div className="flex flex-col gap-8">
-          <SpotifyAuth auth={auth} />
+        {/**
+         * Platzhalter für alle Ansichten außer "home".
+         */}
+        {currentView !== "home" && (
+          <section className="px-panel p-6 text-center">
+            <h2 className="px-heading text-xl">{getViewLabel(currentView)}</h2>
 
-          {auth.isAuthenticated &&
-            (isPlayerReady ? (
-              /**
-               * Schlanke Statuszeile ohne Kasten:
-               * grüner Punkt + grüner Text, zentriert
-               * direkt unter dem Spotify-Panel.
-               */
-              <div
-                role="status"
-                className="-mt-3 flex items-center justify-center gap-3"
-              >
-                <span
-                  className="px-dot"
-                  style={{ backgroundColor: currentPlayerStatus.color }}
-                  aria-hidden="true"
-                />
+            <p className="mt-3 text-mist">Kommt bald.</p>
 
-                <span className="font-semibold text-[#7fd36a] [text-shadow:2px_2px_0_var(--ink)]">
-                  Spotify-Player bereit
-                </span>
-              </div>
-            ) : (
-              <section className="px-panel p-6">
-                <h2 className="px-heading mb-4 text-xl">Spotify-Player</h2>
+            <button
+              type="button"
+              onClick={() => setView("home")}
+              className="px-btn px-btn-wood px-btn-small mt-6"
+            >
+              Zurück
+            </button>
+          </section>
+        )}
 
-                <div className="px-slot flex items-center gap-3 p-4">
+        {/**
+         * Spielbereich bleibt immer eingebunden und wird in anderen
+         * Ansichten nur versteckt. So läuft eine Runde weiter und
+         * startet beim Zurückkehren nicht neu.
+         */}
+        <div hidden={currentView !== "home"}>
+          <div className="flex flex-col gap-8">
+            <SpotifyAuth auth={auth} />
+
+            {auth.isAuthenticated &&
+              (isPlayerReady ? (
+                /**
+                 * Schlanke Statuszeile ohne Kasten:
+                 * grüner Punkt + grüner Text, zentriert
+                 * direkt unter dem Spotify-Panel.
+                 */
+                <div
+                  role="status"
+                  className="-mt-3 flex items-center justify-center gap-3"
+                >
                   <span
                     className="px-dot"
                     style={{ backgroundColor: currentPlayerStatus.color }}
                     aria-hidden="true"
                   />
 
-                  <p className="text-mist">
-                    Status:{" "}
-                    <span className="font-semibold text-white">
-                      {currentPlayerStatus.label}
-                    </span>
-                  </p>
+                  <span className="font-semibold text-[#7fd36a] [text-shadow:2px_2px_0_var(--ink)]">
+                    Spotify-Player bereit
+                  </span>
                 </div>
+              ) : (
+                <section className="px-panel p-6">
+                  <h2 className="px-heading mb-4 text-xl">Spotify-Player</h2>
 
-                {playerError && game.phase !== "round" && (
-                  <p role="alert" className="px-alert mt-5 p-4 text-sm">
-                    {playerError}
-                  </p>
+                  <div className="px-slot flex items-center gap-3 p-4">
+                    <span
+                      className="px-dot"
+                      style={{ backgroundColor: currentPlayerStatus.color }}
+                      aria-hidden="true"
+                    />
+
+                    <p className="text-mist">
+                      Status:{" "}
+                      <span className="font-semibold text-white">
+                        {currentPlayerStatus.label}
+                      </span>
+                    </p>
+                  </div>
+
+                  {playerError && game.phase !== "round" && (
+                    <p role="alert" className="px-alert mt-5 p-4 text-sm">
+                      {playerError}
+                    </p>
+                  )}
+
+                  {(playerStatus === "error" || playerStatus === "not_ready") && (
+                    <button
+                      onClick={disconnectPlayer}
+                      className="px-btn px-btn-grass mt-6"
+                    >
+                      Player neu verbinden
+                    </button>
+                  )}
+                </section>
+              ))}
+
+            {auth.isAuthenticated && game.phase === "idle" && (
+              <button
+                onClick={handleStartScan}
+                disabled={!isPlayerReady}
+                className="px-btn px-btn-mana py-5 text-xl"
+              >
+                {isPlayerReady ? "Karte scannen" : "Player verbindet …"}
+              </button>
+            )}
+
+            {auth.isAuthenticated && game.phase === "scanning" && (
+              <div ref={activeSectionRef} className="flex flex-col gap-5">
+                {game.errorMessage && (
+                  <div role="alert" className="px-alert p-4 text-sm break-all">
+                    {game.errorMessage}
+                  </div>
                 )}
 
-                {(playerStatus === "error" || playerStatus === "not_ready") && (
+                {/**
+                 * onStarted: Sobald das Kamerabild läuft, hat der
+                 * Scanner seine endgültige Höhe – dann erneut zentrieren.
+                 */}
+                <QRScanner
+                  onScan={handleScan}
+                  onStarted={centerActiveSection}
+                  onClose={() => dispatch({ type: "CANCEL_SCAN" })}
+                />
+              </div>
+            )}
+
+            {auth.isAuthenticated && game.phase === "resolving" && (
+              <div ref={activeSectionRef}>
+                <section className="px-panel p-6 text-center">
+                  <p className="px-heading text-lg">Spotify-Link wird geöffnet …</p>
+
                   <button
-                    onClick={disconnectPlayer}
-                    className="px-btn px-btn-grass mt-6"
+                    onClick={() => dispatch({ type: "CANCEL_SCAN" })}
+                    className="px-btn px-btn-wood px-btn-small mt-6"
                   >
-                    Player neu verbinden
+                    Abbrechen
                   </button>
-                )}
-              </section>
-            ))}
+                </section>
+              </div>
+            )}
 
-          {auth.isAuthenticated && game.phase === "idle" && (
-            <button
-              onClick={handleStartScan}
-              disabled={!isPlayerReady}
-              className="px-btn px-btn-mana py-5 text-xl"
-            >
-              {isPlayerReady ? "Karte scannen" : "Player verbindet …"}
-            </button>
-          )}
-
-          {auth.isAuthenticated && game.phase === "scanning" && (
-            <div ref={activeSectionRef} className="flex flex-col gap-5">
-              {game.errorMessage && (
-                <div role="alert" className="px-alert p-4 text-sm break-all">
-                  {game.errorMessage}
-                </div>
-              )}
-
-              {/**
-               * onStarted: Sobald das Kamerabild läuft, hat der
-               * Scanner seine endgültige Höhe – dann erneut zentrieren.
-               */}
-              <QRScanner
-                onScan={handleScan}
-                onStarted={centerActiveSection}
-                onClose={() => dispatch({ type: "CANCEL_SCAN" })}
-              />
-            </div>
-          )}
-
-          {auth.isAuthenticated && game.phase === "resolving" && (
-            <div ref={activeSectionRef}>
-              <section className="px-panel p-6 text-center">
-                <p className="px-heading text-lg">Spotify-Link wird geöffnet …</p>
-
-                <button
-                  onClick={() => dispatch({ type: "CANCEL_SCAN" })}
-                  className="px-btn px-btn-wood px-btn-small mt-6"
-                >
-                  Abbrechen
-                </button>
-              </section>
-            </div>
-          )}
-
-          {auth.isAuthenticated && game.phase === "round" && game.card && (
-            <div ref={activeSectionRef}>
-              <GameScreen
-                key={game.round}
-                isPlaying={isPlaying}
-                errorMessage={playerError}
-                onPlay={() => playTrack(game.card!.spotifyTrackUri)}
-                onPause={pausePlayback}
-                onResume={resumePlayback}
-                onNextCard={handleNextCard}
-              />
-            </div>
-          )}
+            {auth.isAuthenticated && game.phase === "round" && game.card && (
+              <div ref={activeSectionRef}>
+                <GameScreen
+                  key={game.round}
+                  isPlaying={isPlaying}
+                  errorMessage={playerError}
+                  onPlay={() => playTrack(game.card!.spotifyTrackUri)}
+                  onPause={pausePlayback}
+                  onResume={resumePlayback}
+                  onNextCard={handleNextCard}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </main>
