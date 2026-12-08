@@ -12,10 +12,15 @@ export type AccessLevel = 0 | 1 | 2;
  *
  * Enthält bewusst keine Tokens und keine Client ID,
  * sondern nur Ja/Nein-Informationen für die Oberfläche.
+ *
+ * redirectUri ist der Wert aus SPOTIFY_REDIRECT_URI, damit
+ * er im Spotify-Dashboard exakt so eingetragen werden kann.
+ * null, falls die Umgebungsvariable fehlt.
  */
 export type AuthStatusResponse = {
   authenticated: boolean;
   clientSource: "default" | "custom";
+  redirectUri: string | null;
 };
 
 /**
