@@ -23,8 +23,25 @@ export const SPOTIFY_CONFIG = {
     "user-read-private",
     "user-modify-playback-state",
     "user-read-playback-state",
+    "playlist-read-private",
+    "playlist-read-collaborative",
   ],
 };
+
+/**
+ * Name des HttpOnly-Cookies mit dem von Spotify gemeldeten
+ * scope (leerzeichengetrennte Liste der erteilten Rechte).
+ */
+export const SCOPE_COOKIE = "spotify_scope";
+
+/**
+ * Rechte, die zum Lesen eigener und gemeinsamer Playlists
+ * nötig sind (Phase 3).
+ */
+export const PLAYLIST_SCOPES = [
+  "playlist-read-private",
+  "playlist-read-collaborative",
+] as const;
 
 /**
  * Name des HttpOnly-Cookies mit der eigenen Client ID
@@ -154,6 +171,21 @@ export function validateSpotifyConfig(): void {
  */
 export function isValidClientId(value: unknown): value is string {
   return typeof value === "string" && CLIENT_ID_PATTERN.test(value);
+}
+
+/**
+ * Prüft, ob ein scope-Wert alle Playlist-Rechte enthält.
+ *
+ * Fehlt der Wert (z. B. Anmeldung vor Phase 3), gilt false.
+ */
+export function hasPlaylistScopes(scope: string | null | undefined): boolean {
+  if (!scope) {
+    return false;
+  }
+
+  const granted = new Set(scope.split(/\s+/).filter(Boolean));
+
+  return PLAYLIST_SCOPES.every((name) => granted.has(name));
 }
 
 /**

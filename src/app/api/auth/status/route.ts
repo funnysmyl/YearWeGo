@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { SPOTIFY_CONFIG } from "@/lib/spotify/auth";
+import {
+  SCOPE_COOKIE,
+  SPOTIFY_CONFIG,
+  hasPlaylistScopes,
+} from "@/lib/spotify/auth";
 
 import type { AuthStatusResponse } from "@/types/access";
 
@@ -50,8 +54,17 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   const authenticated = Boolean(refreshToken) || hasValidAccessToken;
 
+  /**
+   * Playlists sind nur lesbar, wenn die Anmeldung beide
+   * Playlist-Rechte erhalten hat. Bei einer Anmeldung vor
+   * Phase 3 fehlt das Cookie oder die Rechte -> false.
+   */
+  const canReadPlaylists =
+    authenticated && hasPlaylistScopes(request.cookies.get(SCOPE_COOKIE)?.value);
+
   const body: AuthStatusResponse = {
     authenticated,
+    canReadPlaylists,
     clientSource,
     redirectUri: SPOTIFY_CONFIG.redirectUri || null,
   };

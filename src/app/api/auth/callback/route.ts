@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import {
   PKCE_VERIFIER_COOKIE,
+  SCOPE_COOKIE,
   SPOTIFY_CONFIG,
   SpotifyConfigError,
   getClientConfig,
@@ -440,6 +441,17 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       cookieOptions(365 * 24 * 60 * 60),
     );
 
+    /**
+     * Von Spotify tatsächlich erteilte Rechte merken.
+     * /api/auth/status leitet daraus canReadPlaylists ab.
+     * Gleiche Laufzeit wie der Refresh Token.
+     */
+    response.cookies.set(
+      SCOPE_COOKIE,
+      typeof tokens.scope === "string" ? tokens.scope : "",
+      cookieOptions(365 * 24 * 60 * 60),
+    );
+
     response.cookies.set(
       "spotify_token_expires_at",
       String(expiresAt),
@@ -455,4 +467,3 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return redirectWithAuthError(request, "server_error", returnTo);
   }
 }
-

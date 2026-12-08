@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import {
+  SCOPE_COOKIE,
   SPOTIFY_CONFIG,
   SpotifyConfigError,
   getClientConfig,
@@ -194,9 +195,19 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         401,
       );
 
-      response.cookies.delete("spotify_access_token");
-      response.cookies.delete("spotify_refresh_token");
-      response.cookies.delete("spotify_token_expires_at");
+      /**
+       * Löschen mit denselben Optionen wie beim Setzen
+       * (path "/"). cookies.delete(name) ohne Pfad würde
+       * nur Cookies unter /api/auth treffen.
+       */
+      for (const name of [
+        "spotify_access_token",
+        "spotify_refresh_token",
+        "spotify_token_expires_at",
+        SCOPE_COOKIE,
+      ]) {
+        response.cookies.set(name, "", cookieOptions(0));
+      }
 
       return response;
     }
@@ -238,6 +249,23 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       response.cookies.set(
         "spotify_refresh_token",
         tokens.refresh_token,
+        cookieOptions(365 * 24 * 60 * 60),
+      );
+    }
+
+    /**
+     * Spotify meldet beim Refresh in der Regel den scope der
+     * ursprünglichen Anmeldung mit. Falls ja, Cookie auffrischen
+     * (gleiche Laufzeit wie der Refresh Token); falls nicht,
+     * bleibt der bisherige Wert erhalten.
+     *
+     * Neue Rechte entstehen dadurch nicht: Dafür ist eine
+     * erneute Anmeldung nötig.
+     */
+    if (typeof tokens.scope === "string") {
+      response.cookies.set(
+        SCOPE_COOKIE,
+        tokens.scope,
         cookieOptions(365 * 24 * 60 * 60),
       );
     }

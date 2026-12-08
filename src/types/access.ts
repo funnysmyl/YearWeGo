@@ -16,9 +16,14 @@ export type AccessLevel = 0 | 1 | 2;
  * redirectUri ist der Wert aus SPOTIFY_REDIRECT_URI, damit
  * er im Spotify-Dashboard exakt so eingetragen werden kann.
  * null, falls die Umgebungsvariable fehlt.
+ *
+ * canReadPlaylists ist true, wenn die aktuelle Anmeldung die
+ * Rechte playlist-read-private und playlist-read-collaborative
+ * erhalten hat. Sonst ist eine erneute Anmeldung nötig.
  */
 export type AuthStatusResponse = {
   authenticated: boolean;
+  canReadPlaylists: boolean;
   clientSource: "default" | "custom";
   redirectUri: string | null;
 };

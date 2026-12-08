@@ -1,6 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import type { UseSpotifyAuthReturn } from "@/hooks/useSpotifyAuth";
+
+import type { AuthStatusResponse } from "@/types/access";
 
 type SpotifyAuthProps = {
   /**
@@ -11,11 +15,76 @@ type SpotifyAuthProps = {
   auth: UseSpotifyAuthReturn;
 };
 
+/**
+ * Fragt /api/auth/status ab, ob die aktuelle Anmeldung
+ * Playlists lesen darf.
+ *
+ * Wirft nie: Bei Netzwerk-, Server- oder Formatfehlern kommt
+ * null zurück, dann wird kein Hinweis angezeigt.
+ */
+async function fetchCanReadPlaylists(): Promise<boolean | null> {
+  try {
+    const response = await fetch("/api/auth/status", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data = (await response.json()) as Partial<AuthStatusResponse>;
+
+    return typeof data.canReadPlaylists === "boolean"
+      ? data.canReadPlaylists
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function SpotifyAuth({ auth }: SpotifyAuthProps) {
   const { isAuthenticated, isLoading, error, logout } = auth;
 
   /**
+   * true/false laut /api/auth/status, null solange unbekannt.
+   */
+  const [canReadPlaylists, setCanReadPlaylists] = useState<boolean | null>(
+    null,
+  );
+
+  /**
+   * Nach der Anmeldung prüfen, ob die Playlist-Rechte vorliegen.
+   * Der Zustand wird erst im Callback gesetzt, nicht synchron
+   * im Effekt.
+   */
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+
+    let isCurrent = true;
+
+    void fetchCanReadPlaylists().then((value) => {
+      if (isCurrent) {
+        setCanReadPlaylists(value);
+      }
+    });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [isAuthenticated]);
+
+  /**
+   * Hinweis nur, wenn angemeldet und die Rechte sicher fehlen.
+   */
+  const needsPlaylistRelogin = isAuthenticated && canReadPlaylists === false;
+
+  /**
    * Anmeldung über die Spotify-Login-Route.
+   * Wird auch für die erneute Anmeldung mit Playlist-Rechten genutzt.
    */
   const handleLogin = () => {
     window.location.href = "/api/auth/login";
@@ -63,6 +132,18 @@ export default function SpotifyAuth({ auth }: SpotifyAuthProps) {
             <span className="font-semibold">Spotify verbunden</span>
           </div>
 
+          {needsPlaylistRelogin && (
+            <div className="px-slot space-y-4 p-4">
+              <p className="text-center text-sm text-mist">
+                Für Playlists bitte einmal neu anmelden.
+              </p>
+
+              <button onClick={handleLogin} className="px-btn px-btn-grass">
+                Neu anmelden
+              </button>
+            </div>
+          )}
+
           <button
             onClick={handleLogout}
             className="px-btn px-btn-life px-btn-small"
@@ -92,3 +173,4 @@ export default function SpotifyAuth({ auth }: SpotifyAuthProps) {
     </div>
   );
 }
+
