@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { SPOTIFY_CONFIG } from "@/lib/spotify/auth";
+
 import type { AuthStatusResponse } from "@/types/access";
 
 /**
@@ -17,6 +19,10 @@ const CLIENT_ID_PATTERN = /^[0-9a-f]{32}$/;
  * meldet ihm deshalb nur, ob eine Spotify-Sitzung besteht und
  * ob eine eigene Client ID hinterlegt ist. Tokens und die
  * Client ID selbst werden niemals zurückgegeben.
+ *
+ * Zusätzlich wird die Redirect URI des Servers geliefert,
+ * damit der Einrichtungs-Assistent sie zum Kopieren anzeigen
+ * kann. Sie ist ohnehin in jeder Anmelde-Adresse sichtbar.
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const customClientId = request.cookies.get("yearwego_client_id")?.value;
@@ -47,6 +53,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const body: AuthStatusResponse = {
     authenticated,
     clientSource,
+    redirectUri: SPOTIFY_CONFIG.redirectUri || null,
   };
 
   const response = NextResponse.json(body);

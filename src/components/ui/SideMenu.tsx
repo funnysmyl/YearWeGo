@@ -87,6 +87,12 @@ export default function SideMenu({
         : null;
 
     /**
+     * Ziel für die Fokus-Rückgabe schon beim Öffnen merken.
+     * Der Menü-Button bleibt währenddessen dasselbe Element.
+     */
+    const focusTarget = returnFocusRef?.current ?? previouslyFocused;
+
+    /**
      * Scrollen der Seite dahinter sperren.
      */
     const html = document.documentElement;
@@ -155,8 +161,6 @@ export default function SideMenu({
 
       html.style.overflow = previousHtmlOverflow;
       body.style.overflow = previousBodyOverflow;
-
-      const focusTarget = returnFocusRef?.current ?? previouslyFocused;
 
       focusTarget?.focus({ preventScroll: true });
     };
