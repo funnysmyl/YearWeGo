@@ -2,6 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+import ClientIdField, { checkClientId } from "@/components/setup/ClientIdField";
+
+import {
+  LOGIN_WITH_RETURN_PATH,
+  clearPendingLogin,
+  markPendingLogin,
+  readPendingLogin,
+  saveClientIdAndLogin,
+} from "@/components/setup/setupLogin";
+
 /**
  * Gesamtzahl der Schritte des Assistenten.
  */
@@ -15,11 +25,6 @@ export type WizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 const SPOTIFY_DASHBOARD_URL = "https://developer.spotify.com/dashboard";
 
 /**
- * Anmeldung mit Rückkehr in den Assistenten.
- */
-const LOGIN_WITH_RETURN_PATH = "/api/auth/login?returnTo=setup";
-
-/**
  * Vorgaben zum Kopieren für "Create app".
  */
 const APP_NAME = "YearWeGo";
@@ -29,25 +34,6 @@ const APP_DESCRIPTION = "Privates Musikquiz";
  * Wie lange "Kopiert" angezeigt wird.
  */
 const COPIED_RESET_MS = 2000;
-
-/**
- * Format einer Spotify Client ID:
- * genau 32 Zeichen, nur Ziffern und Kleinbuchstaben a-f.
- */
-const CLIENT_ID_LENGTH = 32;
-const CLIENT_ID_PATTERN = /^[0-9a-f]{32}$/;
-
-/**
- * Schlüssel im sessionStorage: Zeitpunkt, zu dem der Assistent
- * die Anmeldung bei Spotify gestartet hat.
- */
-const PENDING_LOGIN_KEY = "yearwego_setup_login_pending";
-
-/**
- * Nach 10 Minuten gilt eine gestartete Anmeldung als verfallen,
- * wie die temporären Anmelde-Cookies.
- */
-const PENDING_LOGIN_MAX_AGE_MS = 10 * 60 * 1000;
 
 /**
  * Fehlercodes aus der Anmeldung und der Schritt, in dem
@@ -123,14 +109,6 @@ type SetupWizardProps = {
 type CopyState = "idle" | "copied" | "failed";
 
 /**
- * Ergebnis der Sofortprüfung der Client ID.
- */
-type ClientIdCheck = {
-  isValid: boolean;
-  message: string;
-};
-
-/**
  * Hinweis nach einer fehlgeschlagenen Anmeldung.
  *
  * auth_error = Spotify hat mit einem Fehler zurückgeleitet.
@@ -142,42 +120,6 @@ type SetupNotice =
   | { kind: "no_return"; step: WizardStep };
 
 /**
- * Entfernt Leerzeichen und Zeilenumbrüche und wandelt in
- * Kleinbuchstaben um, z. B. nach dem Einfügen.
- */
-function normalizeClientId(value: string): string {
-  return value.replace(/\s+/g, "").toLowerCase();
-}
-
-/**
- * Prüft die Client ID und liefert einen passenden Hinweis.
- */
-function checkClientId(value: string): ClientIdCheck {
-  if (value.length === 0) {
-    return {
-      isValid: false,
-      message: "Füge hier die Client ID deiner App ein.",
-    };
-  }
-
-  if (/[^0-9a-f]/.test(value)) {
-    return {
-      isValid: false,
-      message: "Erlaubt sind nur die Ziffern 0–9 und die Buchstaben a–f.",
-    };
-  }
-
-  if (!CLIENT_ID_PATTERN.test(value)) {
-    return {
-      isValid: false,
-      message: `${value.length} von ${CLIENT_ID_LENGTH} Zeichen.`,
-    };
-  }
-
-  return { isValid: true, message: "Das Format passt." };
-}
-
-/**
  * true, wenn die Seite gerade nach der Anmeldung über
  * "?view=setup" in den Assistenten zurückgeleitet wurde.
  */
@@ -187,68 +129,6 @@ function isReturnFromLogin(): boolean {
   }
 
   return new URLSearchParams(window.location.search).get("view") === "setup";
-}
-
-/**
- * Merkt sich, dass die Anmeldung bei Spotify gestartet wird.
- */
-function markPendingLogin(): void {
-  try {
-    window.sessionStorage.setItem(PENDING_LOGIN_KEY, String(Date.now()));
-  } catch {
-    // sessionStorage nicht verfügbar: ohne Erkennung weiter.
-  }
-}
-
-/**
- * Entfernt die Markierung der gestarteten Anmeldung.
- */
-function clearPendingLogin(): void {
-  try {
-    window.sessionStorage.removeItem(PENDING_LOGIN_KEY);
-  } catch {
-    // sessionStorage nicht verfügbar: nichts zu tun.
-  }
-}
-
-/**
- * true, wenn eine Anmeldung gestartet wurde, die noch nicht
- * abgeschlossen und nicht verfallen ist.
- */
-function readPendingLogin(): boolean {
-  if (typeof window === "undefined") {
-    return false;
-  }
-
-  try {
-    const value = window.sessionStorage.getItem(PENDING_LOGIN_KEY);
-
-    if (!value) {
-      return false;
-    }
-
-    const startedAt = Number(value);
-
-    return (
-      Number.isFinite(startedAt) &&
-      Date.now() - startedAt < PENDING_LOGIN_MAX_AGE_MS
-    );
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Liest die Fehlermeldung aus einer JSON-Antwort der API.
- */
-function readErrorMessage(data: unknown): string | null {
-  if (typeof data !== "object" || data === null) {
-    return null;
-  }
-
-  const error = (data as Record<string, unknown>).error;
-
-  return typeof error === "string" ? error : null;
 }
 
 /**
@@ -472,10 +352,6 @@ export default function SetupWizard({
 
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const clientIdInputId = useId();
-
-  const clientIdStatusId = useId();
-
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const isFirstRenderRef = useRef(true);
@@ -614,34 +490,10 @@ export default function SetupWizard({
     setIsSaving(true);
     setSaveError(null);
 
-    try {
-      const response = await fetch("/api/auth/client-id", {
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId }),
-      });
+    const error = await saveClientIdAndLogin(clientId);
 
-      if (!response.ok) {
-        const data: unknown = await response.json().catch(() => null);
-
-        setSaveError(
-          readErrorMessage(data) ??
-            `Speichern fehlgeschlagen (HTTP ${response.status}).`,
-        );
-        setIsSaving(false);
-
-        return;
-      }
-
-      markPendingLogin();
-
-      window.location.assign(
-        new URL(LOGIN_WITH_RETURN_PATH, window.location.origin).toString(),
-      );
-    } catch {
-      setSaveError("Keine Verbindung zum Server. Prüfe deine Internetverbindung.");
+    if (error) {
+      setSaveError(error);
       setIsSaving(false);
     }
   };
@@ -861,42 +713,7 @@ export default function SetupWizard({
             </li>
           </ol>
 
-          <label
-            htmlFor={clientIdInputId}
-            className="mb-2 block text-sm font-semibold"
-          >
-            Client ID
-          </label>
-
-          <input
-            id={clientIdInputId}
-            type="text"
-            value={clientId}
-            onChange={(event) =>
-              setClientId(normalizeClientId(event.target.value))
-            }
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-invalid={clientId.length > 0 && !clientIdCheck.isValid}
-            aria-describedby={clientIdStatusId}
-            className="px-input"
-          />
-
-          <p
-            id={clientIdStatusId}
-            role="status"
-            className={
-              clientIdCheck.isValid
-                ? "mt-2 text-xs font-semibold text-[#7fd36a]"
-                : clientId.length > 0
-                  ? "mt-2 text-xs text-[#ffb4aa]"
-                  : "mt-2 text-xs text-mist"
-            }
-          >
-            {clientIdCheck.message}
-          </p>
+          <ClientIdField value={clientId} onChange={setClientId} />
 
           <button
             type="button"

@@ -13,35 +13,80 @@ export const MENU_SECTIONS = [
 export type MenuSection = (typeof MENU_SECTIONS)[number];
 
 /**
- * Ein Eintrag im Seitenmenü.
+ * Aktionen, die ein Menüpunkt statt einer Ansicht auslösen kann.
  */
-export type MenuItem = {
+export type MenuAction = "resetAccess";
+
+/**
+ * Gemeinsame Felder aller Menüpunkte.
+ */
+type MenuItemBase = {
   section: MenuSection;
   label: string;
-  view: AppView;
   minLevel: AccessLevel;
 };
 
 /**
- * Alle Menüpunkte gemäß Tabelle „Burger-Menü“ im Gesamtkonzept.
+ * Menüpunkt, der eine Ansicht öffnet.
+ */
+export type MenuViewItem = MenuItemBase & {
+  kind: "view";
+  view: AppView;
+};
+
+/**
+ * Menüpunkt, der eine Aktion auslöst.
+ *
+ * view ist hier immer undefined, damit item.view auf allen
+ * Einträgen lesbar bleibt (z. B. in useAppView).
+ */
+export type MenuActionItem = MenuItemBase & {
+  kind: "action";
+  action: MenuAction;
+  view?: undefined;
+};
+
+/**
+ * Ein Eintrag im Seitenmenü.
+ */
+export type MenuItem = MenuViewItem | MenuActionItem;
+
+/**
+ * Alle Menüpunkte gemäß Tabelle „Burger-Menü“ im Gesamtkonzept,
+ * ergänzt um „Client ID eines Freundes eingeben“.
  */
 export const MENU_ITEMS: readonly MenuItem[] = [
-  { section: "Spiel-Modi", label: "Karten scannen", view: "home", minLevel: 0 },
-  { section: "Spiel-Modi", label: "Digital mit Playlist", view: "digital", minLevel: 2 },
+  { kind: "view", section: "Spiel-Modi", label: "Karten scannen", view: "home", minLevel: 0 },
+  { kind: "view", section: "Spiel-Modi", label: "Digital mit Playlist", view: "digital", minLevel: 2 },
 
-  { section: "Playlists", label: "Playlists auswählen", view: "playlists", minLevel: 2 },
-  { section: "Playlists", label: "Jahre prüfen", view: "yearReview", minLevel: 2 },
+  { kind: "view", section: "Playlists", label: "Playlists auswählen", view: "playlists", minLevel: 2 },
+  { kind: "view", section: "Playlists", label: "Jahre prüfen", view: "yearReview", minLevel: 2 },
 
   {
+    kind: "view",
     section: "Nutzung & Rechte",
     label: "Eigenen Spotify-Zugang einrichten",
     view: "setup",
     minLevel: 0,
   },
-  { section: "Nutzung & Rechte", label: "Freunde freischalten", view: "friends", minLevel: 2 },
+  {
+    kind: "view",
+    section: "Nutzung & Rechte",
+    label: "Client ID eines Freundes eingeben",
+    view: "friendAccess",
+    minLevel: 0,
+  },
+  { kind: "view", section: "Nutzung & Rechte", label: "Freunde freischalten", view: "friends", minLevel: 2 },
+  {
+    kind: "action",
+    section: "Nutzung & Rechte",
+    label: "Zugang zurücksetzen",
+    action: "resetAccess",
+    minLevel: 1,
+  },
 
-  { section: "Hilfe", label: "Hilfe", view: "help", minLevel: 0 },
-  { section: "Hilfe", label: "Datenschutz", view: "privacy", minLevel: 0 },
+  { kind: "view", section: "Hilfe", label: "Hilfe", view: "help", minLevel: 0 },
+  { kind: "view", section: "Hilfe", label: "Datenschutz", view: "privacy", minLevel: 0 },
 ];
 
 /**
@@ -73,3 +118,4 @@ export function getViewMinLevel(view: AppView): AccessLevel {
 export function getViewLabel(view: AppView): string {
   return MENU_ITEMS.find((item) => item.view === view)?.label ?? "";
 }
+

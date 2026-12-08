@@ -25,10 +25,13 @@ export type AuthStatusResponse = {
 
 /**
  * Ansichten der Startseite, erreichbar über das Seitenmenü.
+ *
+ * friendAccess = Client ID eines Freundes eingeben (ohne Assistent)
  */
 export type AppView =
   | "home"
   | "setup"
+  | "friendAccess"
   | "friends"
   | "playlists"
   | "yearReview"
@@ -36,4 +39,3 @@ export type AppView =
   | "help"
   | "privacy";
 
-  

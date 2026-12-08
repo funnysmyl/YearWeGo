@@ -8,7 +8,15 @@ import GameScreen from "@/components/game/GameScreen";
 
 import QRScanner from "@/components/scanner/QRScanner";
 
+import FriendAccess from "@/components/setup/FriendAccess";
+
+import FriendsGuide from "@/components/setup/FriendsGuide";
+
 import SetupWizard from "@/components/setup/SetupWizard";
+
+import { readApiErrorMessage } from "@/components/setup/setupLogin";
+
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 import MenuButton from "@/components/ui/MenuButton";
 
@@ -22,6 +30,7 @@ import {
   getViewLabel,
   getViewMinLevel,
   getVisibleMenuItems,
+  type MenuAction,
 } from "@/components/ui/menuItems";
 
 import { useAccessLevel } from "@/hooks/useAccessLevel";
@@ -68,6 +77,17 @@ const MAX_SHOWN_CODE_LENGTH = 80;
 const CENTERED_PHASES = ["scanning", "resolving", "round"] as const;
 
 /**
+ * Ansichten mit eigener Oberfläche. Alle übrigen außer
+ * "home" zeigen den Platzhalter „Kommt bald“.
+ */
+const IMPLEMENTED_VIEWS: readonly AppView[] = [
+  "home",
+  "setup",
+  "friendAccess",
+  "friends",
+];
+
+/**
  * Kürzt den gelesenen QR-Inhalt für die Anzeige.
  */
 function shortenScannedText(text: string): string {
@@ -111,6 +131,15 @@ export default function Home() {
    * Seitenmenü offen oder geschlossen.
    */
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  /**
+   * Bestätigungsdialog „Zugang zurücksetzen“.
+   */
+  const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
+
+  const [isResetting, setIsResetting] = useState(false);
+
+  const [resetError, setResetError] = useState<string | null>(null);
 
   /**
    * Aktuell gewählte Ansicht. Steht im Anker der Adresse
@@ -186,6 +215,69 @@ export default function Home() {
     },
     [setView],
   );
+
+  /**
+   * Menüpunkt mit Aktion gewählt: Menü schließen und Aktion starten.
+   */
+  const runMenuAction = useCallback((action: MenuAction) => {
+    setIsMenuOpen(false);
+
+    if (action === "resetAccess") {
+      setResetError(null);
+      setIsResetDialogOpen(true);
+    }
+  }, []);
+
+  /**
+   * Zugang zurücksetzen: Client ID und Tokens auf dem Server
+   * löschen, danach Anmeldung und Stufe neu laden, den Player
+   * trennen und zur Startseite wechseln.
+   */
+  const handleResetAccess = async () => {
+    if (isResetting) {
+      return;
+    }
+
+    setIsResetting(true);
+    setResetError(null);
+
+    try {
+      const response = await fetch("/api/auth/client-id", {
+        method: "DELETE",
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        const data: unknown = await response.json().catch(() => null);
+
+        setResetError(
+          readApiErrorMessage(data) ??
+            `Zurücksetzen fehlgeschlagen (HTTP ${response.status}).`,
+        );
+        setIsResetting(false);
+
+        return;
+      }
+
+      /**
+       * Erst die Anmeldung neu laden, damit der Player nach dem
+       * Trennen nicht mit dem alten Token neu verbunden wird.
+       */
+      await auth.refreshToken();
+
+      disconnectPlayer();
+
+      await accessLevel.reload();
+
+      setView("home");
+      setIsResetDialogOpen(false);
+      setIsResetting(false);
+    } catch {
+      setResetError("Keine Verbindung zum Server. Prüfe deine Internetverbindung.");
+      setIsResetting(false);
+    }
+  };
 
   /**
    * Player nach der Anmeldung automatisch verbinden.
@@ -411,6 +503,20 @@ export default function Home() {
 
                 <ul className="flex flex-col gap-4">
                   {items.map((item) => {
+                    if (item.kind === "action") {
+                      return (
+                        <li key={item.action}>
+                          <button
+                            type="button"
+                            onClick={() => runMenuAction(item.action)}
+                            className="px-btn px-btn-wood px-btn-small"
+                          >
+                            {item.label}
+                          </button>
+                        </li>
+                      );
+                    }
+
                     const isActive = item.view === currentView;
 
                     return (
@@ -460,9 +566,27 @@ export default function Home() {
         )}
 
         {/**
-         * Platzhalter für alle übrigen Ansichten außer "home".
+         * Client ID eines Freundes eingeben (ohne Assistent).
          */}
-        {currentView !== "home" && currentView !== "setup" && (
+        {currentView === "friendAccess" && (
+          <FriendAccess onExit={() => setView("home")} />
+        )}
+
+        {/**
+         * Anleitung „Freunde freischalten“.
+         */}
+        {currentView === "friends" && (
+          <FriendsGuide
+            redirectUri={accessLevel.redirectUri}
+            isStatusLoading={accessLevel.isLoading}
+            onExit={() => setView("home")}
+          />
+        )}
+
+        {/**
+         * Platzhalter für alle noch nicht umgesetzten Ansichten.
+         */}
+        {!IMPLEMENTED_VIEWS.includes(currentView) && (
           <section className="px-panel p-6 text-center">
             <h2 className="px-heading text-xl">{getViewLabel(currentView)}</h2>
 
@@ -605,6 +729,29 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      {/**
+       * Bestätigung vor dem Zurücksetzen des Zugangs.
+       */}
+      <ConfirmDialog
+        open={isResetDialogOpen}
+        title="Zugang zurücksetzen?"
+        confirmLabel="Zurücksetzen"
+        isBusy={isResetting}
+        error={resetError}
+        onConfirm={() => void handleResetAccess()}
+        onCancel={() => setIsResetDialogOpen(false)}
+      >
+        <p>
+          Die gespeicherte Client ID und die Spotify-Anmeldung werden auf
+          diesem Gerät gelöscht. Danach bist du wieder Gast.
+        </p>
+
+        <p className="mt-3">
+          Deine Spotify-App im Dashboard bleibt bestehen. Du kannst sie über
+          „Eigenen Spotify-Zugang einrichten“ jederzeit wieder eintragen.
+        </p>
+      </ConfirmDialog>
     </main>
   );
 }
