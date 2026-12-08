@@ -9,6 +9,7 @@ type ClientSource = AuthStatusResponse["clientSource"];
 export type UseAccessLevelReturn = {
   level: AccessLevel;
   clientSource: ClientSource;
+  redirectUri: string | null;
   isLoading: boolean;
   reload: () => Promise<void>;
 };
@@ -19,6 +20,7 @@ export type UseAccessLevelReturn = {
 type AccessStatus = {
   level: AccessLevel;
   clientSource: ClientSource;
+  redirectUri: string | null;
 };
 
 /**
@@ -35,6 +37,7 @@ type AccessResult = AccessStatus & {
 const FALLBACK_STATUS: AccessStatus = {
   level: 0,
   clientSource: "default",
+  redirectUri: null,
 };
 
 /**
@@ -51,7 +54,9 @@ function isAuthStatusResponse(data: unknown): data is AuthStatusResponse {
   return (
     typeof candidate.authenticated === "boolean" &&
     (candidate.clientSource === "default" ||
-      candidate.clientSource === "custom")
+      candidate.clientSource === "custom") &&
+    (typeof candidate.redirectUri === "string" ||
+      candidate.redirectUri === null)
   );
 }
 
@@ -108,6 +113,7 @@ async function fetchAccessStatus(): Promise<AccessStatus> {
     return {
       level: toAccessLevel(data),
       clientSource: data.clientSource,
+      redirectUri: data.redirectUri,
     };
   } catch {
     /**
@@ -196,6 +202,7 @@ export function useAccessLevel(isAuthenticated: boolean): UseAccessLevelReturn {
   return {
     level: result?.level ?? 0,
     clientSource: result?.clientSource ?? "default",
+    redirectUri: result?.redirectUri ?? null,
     isLoading: isStale || isReloading,
     reload,
   };

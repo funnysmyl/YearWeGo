@@ -8,6 +8,8 @@ import GameScreen from "@/components/game/GameScreen";
 
 import QRScanner from "@/components/scanner/QRScanner";
 
+import SetupWizard from "@/components/setup/SetupWizard";
+
 import MenuButton from "@/components/ui/MenuButton";
 
 import ReloadButton from "@/components/ui/ReloadButton";
@@ -426,9 +428,21 @@ export default function Home() {
         </header>
 
         {/**
-         * Platzhalter für alle Ansichten außer "home".
+         * Assistent für den eigenen Spotify-Zugang.
          */}
-        {currentView !== "home" && (
+        {currentView === "setup" && (
+          <SetupWizard
+            redirectUri={accessLevel.redirectUri}
+            isStatusLoading={accessLevel.isLoading}
+            onReloadStatus={() => void accessLevel.reload()}
+            onExit={() => setView("home")}
+          />
+        )}
+
+        {/**
+         * Platzhalter für alle übrigen Ansichten außer "home".
+         */}
+        {currentView !== "home" && currentView !== "setup" && (
           <section className="px-panel p-6 text-center">
             <h2 className="px-heading text-xl">{getViewLabel(currentView)}</h2>
 

@@ -259,6 +259,32 @@ body::before {
   }
 
   /**
+   * Eingabefeld im Slot-Look.
+   *
+   * font-size 16px verhindert, dass Safari auf dem iPhone
+   * beim Antippen automatisch in die Seite hineinzoomt.
+   */
+  .px-input {
+    display: block;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-radius: 0;
+    background: rgba(16, 24, 66, 0.9);
+    color: #ffffff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 16px;
+    box-shadow:
+      inset 0 0 0 3px #0d1233,
+      inset 0 4px 0 3px rgba(0, 0, 0, 0.3);
+  }
+
+  .px-input:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  /**
    * Neuladen-Button oben rechts.
    * Respektiert Notch / Dynamic Island über die Safe-Area.
    */
