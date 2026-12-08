@@ -26,6 +26,8 @@ import {
 
 import { useAccessLevel } from "@/hooks/useAccessLevel";
 
+import { useAppView } from "@/hooks/useAppView";
+
 import { useSpotifyAuth } from "@/hooks/useSpotifyAuth";
 
 import { useSpotifyPlayer } from "@/hooks/useSpotifyPlayer";
@@ -111,9 +113,10 @@ export default function Home() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   /**
-   * Aktuell gewählte Ansicht.
+   * Aktuell gewählte Ansicht. Steht im Anker der Adresse
+   * (z. B. "#setup") und bleibt so beim Neuladen erhalten.
    */
-  const [view, setView] = useState<AppView>("home");
+  const [view, setView] = useAppView();
 
   /**
    * Menü-Button, der beim Schließen des Menüs
@@ -146,6 +149,13 @@ export default function Home() {
   const currentView: AppView =
     getViewMinLevel(view) <= accessLevel.level ? view : "home";
 
+  /**
+   * Nach dem Neuladen ist die Stufe kurz noch unbekannt.
+   * Solange eine höhere Ansicht gewählt ist, wird nichts
+   * angezeigt, statt kurz die Startseite aufblitzen zu lassen.
+   */
+  const isViewPending = view !== currentView && accessLevel.isLoading;
+
   const visibleMenuItems = getVisibleMenuItems(accessLevel.level);
 
   const menuHeaderNote = accessLevel.isLoading
@@ -167,10 +177,13 @@ export default function Home() {
    * Menüpunkt gewählt: Ansicht wechseln und Menü schließen.
    * Eine laufende Runde wird dabei weder pausiert noch beendet.
    */
-  const openView = useCallback((nextView: AppView) => {
-    setView(nextView);
-    setIsMenuOpen(false);
-  }, []);
+  const openView = useCallback(
+    (nextView: AppView) => {
+      setView(nextView);
+      setIsMenuOpen(false);
+    },
+    [setView],
+  );
 
   /**
    * Player nach der Anmeldung automatisch verbinden.
@@ -463,7 +476,7 @@ export default function Home() {
          * Ansichten nur versteckt. So läuft eine Runde weiter und
          * startet beim Zurückkehren nicht neu.
          */}
-        <div hidden={currentView !== "home"}>
+        <div hidden={currentView !== "home" || isViewPending}>
           <div className="flex flex-col gap-8">
             <SpotifyAuth auth={auth} />
 
