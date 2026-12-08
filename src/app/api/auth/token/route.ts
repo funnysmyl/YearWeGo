@@ -2,8 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 
 import {
   SPOTIFY_CONFIG,
-  getMissingSpotifyConfig,
+  SpotifyConfigError,
+  getClientConfig,
   getSpotifyAuthorizationHeader,
+  type SpotifyClientConfig,
 } from "@/lib/spotify/auth";
 
 /**
@@ -47,6 +49,41 @@ function jsonNoStore(
 }
 
 /**
+ * Fordert mit dem Refresh Token einen neuen Access Token an.
+ *
+ * mode "secret": App von YearWeGo, Authentifizierung über
+ *                den Authorization-Header mit Client Secret.
+ * mode "pkce":   eigene App der Person, ohne Secret. Dafür
+ *                steht client_id im Body.
+ */
+function refreshAccessToken(
+  refreshToken: string,
+  clientConfig: SpotifyClientConfig,
+): Promise<Response> {
+  const body = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: refreshToken,
+  });
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/x-www-form-urlencoded",
+  };
+
+  if (clientConfig.mode === "pkce") {
+    body.set("client_id", clientConfig.clientId);
+  } else {
+    headers.Authorization = getSpotifyAuthorizationHeader();
+  }
+
+  return fetch(SPOTIFY_CONFIG.tokenUrl, {
+    method: "POST",
+    headers,
+    body,
+    cache: "no-store",
+  });
+}
+
+/**
  * Gibt einen gültigen Access Token zurück.
  *
  * GET /api/auth/token
@@ -55,24 +92,43 @@ function jsonNoStore(
  * wird automatisch ein neuer angefordert.
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  let clientConfig: SpotifyClientConfig;
+
   /**
    * Konfiguration zuerst prüfen, damit eine fehlende
    * Umgebungsvariable klar benannt wird.
+   *
+   * Gilt nur für mode "secret": getClientConfig wirft dann
+   * einen SpotifyConfigError. Im Modus "pkce" werden die
+   * Umgebungsvariablen hier nicht gebraucht.
    */
-  const missing = getMissingSpotifyConfig();
+  try {
+    clientConfig = getClientConfig(request);
+  } catch (error) {
+    if (error instanceof SpotifyConfigError) {
+      console.error(
+        "Spotify-Konfiguration unvollständig. Fehlend:",
+        error.missing.join(", "),
+      );
 
-  if (missing.length > 0) {
-    console.error(
-      "Spotify-Konfiguration unvollständig. Fehlend:",
-      missing.join(", "),
-    );
+      return jsonNoStore(
+        {
+          code: "config_missing",
+          error: `Server-Konfiguration unvollständig. Fehlende Umgebungsvariablen: ${error.missing.join(", ")}`,
+        },
+        500,
+      );
+    }
+
+    console.error("Spotify Token Route Fehler:", error);
 
     return jsonNoStore(
       {
-        code: "config_missing",
-        error: `Server-Konfiguration unvollständig. Fehlende Umgebungsvariablen: ${missing.join(", ")}`,
+        code: "server_error",
+        error:
+          "Spotify ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
       },
-      500,
+      502,
     );
   }
 
@@ -117,25 +173,15 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     /**
      * Neuen Access Token über den Refresh Token anfordern.
      */
-    const refreshResponse = await fetch(SPOTIFY_CONFIG.tokenUrl, {
-      method: "POST",
-
-      headers: {
-        Authorization: getSpotifyAuthorizationHeader(),
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-
-      body: new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: refreshToken,
-      }),
-
-      cache: "no-store",
-    });
+    const refreshResponse = await refreshAccessToken(
+      refreshToken,
+      clientConfig,
+    );
 
     if (!refreshResponse.ok) {
       console.error(
         "Spotify Token Refresh fehlgeschlagen:",
+        clientConfig.mode,
         refreshResponse.status,
       );
 
@@ -183,6 +229,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     /**
      * Spotify kann einen neuen Refresh Token mitschicken.
      * Falls nicht, bleibt der bisherige erhalten.
+     *
+     * Bei PKCE ist das meist der Fall, und der alte Refresh
+     * Token wird dabei ungültig. Deshalb muss der neue
+     * unbedingt gespeichert werden.
      */
     if (tokens.refresh_token) {
       response.cookies.set(
