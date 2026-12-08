@@ -1,6 +1,30 @@
-import type { SpotifyTrackUri } from "@/types/song";
+import type { PlaylistPage, PlaylistSummary } from "@/types/playlist";
+
+import type { Song, SpotifyTrackUri } from "@/types/song";
 
 const SPOTIFY_API_URL = "https://api.spotify.com/v1";
+
+/**
+ * Format einer Spotify-ID (Track oder Playlist): 22 Zeichen Base62.
+ */
+const SPOTIFY_ID_PATTERN = /^[A-Za-z0-9]{22}$/;
+
+/**
+ * Playlist-URI: spotify:playlist:<id>
+ */
+const PLAYLIST_URI_PATTERN = /^spotify:playlist:([A-Za-z0-9]{22})$/;
+
+/**
+ * Pfad eines Playlist-Links auf open.spotify.com,
+ * optional mit Sprachteil (z. B. /intl-de/ oder /intl-pt-br/).
+ */
+const PLAYLIST_PATH_PATTERN =
+  /^\/(?:intl-[A-Za-z]{2}(?:-[A-Za-z]{2})?\/)?playlist\/([A-Za-z0-9]{22})\/?$/;
+
+/**
+ * Größter erlaubter Offset für /api/spotify/playlist/{id}.
+ */
+const MAX_PLAYLIST_OFFSET = 10_000;
 
 /**
  * Fehler bei der Kommunikation mit Spotify.
@@ -9,16 +33,44 @@ const SPOTIFY_API_URL = "https://api.spotify.com/v1";
 export class SpotifyApiError extends Error {
   readonly status: number;
 
-  constructor(status: number, message: string) {
+  /**
+   * Wartezeit in Sekunden bei zu vielen Anfragen (429), sonst null.
+   */
+  readonly retryAfter: number | null;
+
+  constructor(status: number, message: string, retryAfter: number | null = null) {
     super(message);
 
     this.name = "SpotifyApiError";
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
+/**
+ * Funktion, die einen neuen Access Token holt, z. B.
+ * refreshToken aus useSpotifyAuth. null = nicht angemeldet.
+ */
+export type RefreshTokenFn = () => Promise<string | null>;
+
+/**
+ * Fehlerantwort der eigenen API-Routen.
+ */
+type OwnApiError = {
+  code: string | null;
+  error: string | null;
+  retryAfter: number | null;
+};
+
 function wait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+/**
+ * Prüft, ob ein Wert ein einfaches Objekt ist.
+ */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -257,3 +309,286 @@ export async function resolveShortLink(shortUrl: string): Promise<SpotifyTrackUr
 
   return `spotify:track:${data.trackId}`;
 }
+
+/*
+ * Playlists
+ *
+ * Diese Funktionen rufen nur die eigenen Routen unter
+ * /api/spotify auf. Der Access Token bleibt im HttpOnly-Cookie.
+ */
+
+/**
+ * Liest eine Wartezeit in Sekunden (ganze Zahl >= 0).
+ */
+function toRetryAfter(value: unknown): number | null {
+  const seconds =
+    typeof value === "string" && /^\d{1,6}$/.test(value.trim())
+      ? Number(value.trim())
+      : value;
+
+  return typeof seconds === "number" && Number.isInteger(seconds) && seconds >= 0
+    ? seconds
+    : null;
+}
+
+/**
+ * Liest code, error und retryAfter aus einer Fehlerantwort
+ * der eigenen Routen. Retry-After aus dem Header hat Vorrang.
+ */
+async function readOwnApiError(response: Response): Promise<OwnApiError> {
+  const data: unknown = await response.json().catch(() => null);
+
+  const record = isRecord(data) ? data : {};
+
+  return {
+    code: typeof record.code === "string" ? record.code : null,
+    error: typeof record.error === "string" ? record.error : null,
+    retryAfter:
+      toRetryAfter(response.headers.get("Retry-After")) ??
+      toRetryAfter(record.retryAfter),
+  };
+}
+
+/**
+ * Baut aus einer Fehlerantwort einen SpotifyApiError
+ * mit verständlicher Meldung.
+ */
+function toOwnApiError(status: number, apiError: OwnApiError): SpotifyApiError {
+  if (status === 429) {
+    const message =
+      apiError.retryAfter !== null
+        ? `Zu viele Anfragen an Spotify. Bitte warte ${apiError.retryAfter} Sekunden und versuche es dann erneut.`
+        : "Zu viele Anfragen an Spotify. Bitte warte kurz und versuche es dann erneut.";
+
+    return new SpotifyApiError(429, message, apiError.retryAfter);
+  }
+
+  if (status === 401) {
+    return new SpotifyApiError(
+      401,
+      "Spotify-Sitzung abgelaufen. Bitte melde dich erneut an.",
+    );
+  }
+
+  return new SpotifyApiError(
+    status,
+    apiError.error ??
+      "Spotify ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
+  );
+}
+
+/**
+ * Ruft eine eigene Route auf. Netzwerkfehler werden zu
+ * einer verständlichen Meldung.
+ */
+async function fetchOwnRoute(url: string): Promise<Response> {
+  try {
+    return await fetch(url, {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+  } catch {
+    throw new SpotifyApiError(
+      0,
+      "Keine Verbindung zum Server. Prüfe deine Internetverbindung.",
+    );
+  }
+}
+
+/**
+ * Ruft eine eigene Route auf und liefert die JSON-Antwort.
+ *
+ * Bei 401 "token_expired" wird genau einmal refreshToken()
+ * aufgerufen und die Anfrage wiederholt. Bei 429 wird nicht
+ * automatisch wiederholt, sondern ein Fehler mit Wartezeit
+ * (retryAfter) geworfen.
+ */
+async function requestOwnApi(
+  url: string,
+  refreshToken: RefreshTokenFn,
+): Promise<unknown> {
+  let response = await fetchOwnRoute(url);
+
+  if (response.status === 401) {
+    const apiError = await readOwnApiError(response);
+
+    if (apiError.code !== "token_expired") {
+      throw toOwnApiError(401, apiError);
+    }
+
+    const token = await refreshToken();
+
+    if (!token) {
+      throw toOwnApiError(401, apiError);
+    }
+
+    response = await fetchOwnRoute(url);
+  }
+
+  if (!response.ok) {
+    throw toOwnApiError(response.status, await readOwnApiError(response));
+  }
+
+  try {
+    return (await response.json()) as unknown;
+  } catch {
+    throw new SpotifyApiError(
+      502,
+      "Der Server hat eine unerwartete Antwort geschickt.",
+    );
+  }
+}
+
+/**
+ * Fehler für eine Antwort im falschen Format.
+ */
+function unexpectedFormat(): SpotifyApiError {
+  return new SpotifyApiError(
+    502,
+    "Der Server hat eine unerwartete Antwort geschickt.",
+  );
+}
+
+/**
+ * Prüft, ob ein Wert eine ganze Zahl >= 0 ist.
+ */
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+/**
+ * Prüft das Format einer PlaylistSummary.
+ */
+function isPlaylistSummary(value: unknown): value is PlaylistSummary {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    SPOTIFY_ID_PATTERN.test(value.id) &&
+    typeof value.name === "string" &&
+    (value.imageUrl === null ||
+      (typeof value.imageUrl === "string" &&
+        value.imageUrl.startsWith("https://"))) &&
+    isCount(value.trackCount) &&
+    typeof value.ownedOrCollaborative === "boolean"
+  );
+}
+
+/**
+ * Prüft die Pflichtfelder eines Songs aus einer Playlist.
+ */
+function isPlaylistSong(value: unknown): value is Song {
+  return (
+    isRecord(value) &&
+    typeof value.qrCodeId === "string" &&
+    typeof value.spotifyTrackUri === "string" &&
+    /^spotify:track:[A-Za-z0-9]{22}$/.test(value.spotifyTrackUri) &&
+    typeof value.title === "string" &&
+    typeof value.artist === "string" &&
+    typeof value.year === "number" &&
+    Number.isInteger(value.year)
+  );
+}
+
+/**
+ * Lädt die Playlists der angemeldeten Person.
+ *
+ * GET /api/spotify/playlists
+ */
+export async function fetchPlaylists(
+  refreshToken: RefreshTokenFn,
+): Promise<PlaylistSummary[]> {
+  const data = await requestOwnApi("/api/spotify/playlists", refreshToken);
+
+  if (!isRecord(data) || !Array.isArray(data.playlists)) {
+    throw unexpectedFormat();
+  }
+
+  return data.playlists.filter(isPlaylistSummary);
+}
+
+/**
+ * Lädt eine Seite Songs aus einer Playlist.
+ *
+ * GET /api/spotify/playlist/{id}?offset=…
+ *
+ * Bei einer fremden Playlist wirft die Funktion einen
+ * SpotifyApiError mit status 403 und der Erklärung des Servers.
+ */
+export async function fetchPlaylistPage(
+  id: string,
+  offset: number,
+  refreshToken: RefreshTokenFn,
+): Promise<PlaylistPage> {
+  if (!SPOTIFY_ID_PATTERN.test(id)) {
+    throw new SpotifyApiError(400, "Ungültige Playlist-ID.");
+  }
+
+  if (!Number.isInteger(offset) || offset < 0 || offset > MAX_PLAYLIST_OFFSET) {
+    throw new SpotifyApiError(400, "Ungültige Position in der Playlist.");
+  }
+
+  const data = await requestOwnApi(
+    `/api/spotify/playlist/${encodeURIComponent(id)}?offset=${offset}`,
+    refreshToken,
+  );
+
+  if (
+    !isRecord(data) ||
+    !Array.isArray(data.items) ||
+    !(data.nextOffset === null || isCount(data.nextOffset)) ||
+    !isCount(data.total) ||
+    typeof data.snapshotId !== "string" ||
+    typeof data.name !== "string" ||
+    !isCount(data.skipped)
+  ) {
+    throw unexpectedFormat();
+  }
+
+  return {
+    items: data.items.filter(isPlaylistSong),
+    nextOffset: data.nextOffset,
+    total: data.total,
+    snapshotId: data.snapshotId,
+    name: data.name,
+    skipped: data.skipped,
+  };
+}
+
+/**
+ * Liest die Playlist-ID aus einem Link oder einer URI.
+ *
+ * Akzeptiert:
+ * - https://open.spotify.com/playlist/<id>
+ * - https://open.spotify.com/intl-de/playlist/<id>
+ *   (auch mit ?si=… oder anderen Parametern)
+ * - spotify:playlist:<id>
+ *
+ * Liefert die ID oder null.
+ */
+export function parsePlaylistLink(text: string): string | null {
+  const value = text.trim();
+
+  const uriMatch = PLAYLIST_URI_PATTERN.exec(value);
+
+  if (uriMatch) {
+    return uriMatch[1];
+  }
+
+  let url: URL;
+
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+
+  if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "open.spotify.com") {
+    return null;
+  }
+
+  const pathMatch = PLAYLIST_PATH_PATTERN.exec(url.pathname);
+
+  return pathMatch ? pathMatch[1] : null;
+}
+
