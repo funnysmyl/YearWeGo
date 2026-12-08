@@ -104,14 +104,15 @@ hitster-diy/
 
 ### Aufbau der Excel (`Hitster.xlsx`)
 
-Jedes Blatt (`Rock & Techno`, `Guilty & Random`, `Kurios`, …) hat ab Zeile 4 diese Spalten:
+Jedes Blatt (`Rock & Techno`, `Guilty & Random`, `Kurios`, …) hat genau diese fünf Spalten:
 
-| No | Interpret | Titel | Jahr | Link | QR-Code | Test | Karte | Test Karte |
-|---|---|---|---|---|---|---|---|---|
-| eindeutige Kartennummer | mehrere mit Komma: `Kayzo, Bad Omens` | | 4-stellig | Spotify-Track-Link | (entfällt – wird automatisch erzeugt) | ✔️ wenn QR mit App getestet | 🟨 druckbereit / ✔️ fertig / ✖️ Fehler | ✔️ wenn gedruckte Karte getestet |
+| No | Interpret | Titel | Jahr | Link |
+|---|---|---|---|---|
+| eindeutige Kartennummer | mehrere mit Komma: `Kayzo, Bad Omens` | | 4-stellig | Spotify-Track-Link |
 
-- Die Skripte lesen nur **No, Interpret, Titel, Jahr und Link**. Die Status-Spalten pflegst du von Hand.
-- Die Spalte **QR-Code** brauchst du nicht mehr: Jeder Song mit gültigem Link bekommt seinen QR-Code automatisch.
+- Die Überschriftenzeile muss genau diese fünf Namen enthalten und in den ersten 20 Zeilen stehen. Die Reihenfolge und weitere Spalten sind egal. Fehlt eine der fünf Spalten, wird das ganze Blatt übersprungen und in `ausgabe/pruefung/pruefliste.csv` gemeldet.
+- Status-Spalten (QR-Code, Test, Karte, Test Karte) und die Legende gibt es nicht mehr. Welche Karten gedruckt sind, steht automatisch in `gedruckt.json`. Den QR-Code erzeugt Schritt 2 selbst aus dem Link.
+- Zeilen ohne Link (vorbereitete Songs) werden von Schritt 1 als „unvollständig“ gemeldet und erst übernommen, wenn der Link eingetragen ist.
 - Nummernkreise: `Rock & Techno` = 1…999, `Guilty & Random` = 1001…, `Kurios` = 2001…
 - Jedes Blatt hat seinen eigenen Kartenstil: `Rock & Techno` = **bubbles**, `Guilty & Random` = **verlauf**, `Kurios` = **leder** (siehe [7.2](#72-stil-der-songseite)). Der **Name des Blatts** entscheidet, also Blätter nicht umbenennen.
 - ⚠️ **Eine einmal vergebene No niemals ändern oder neu vergeben**, sonst passen gedruckte Karten nicht mehr.
@@ -562,7 +563,7 @@ QR-Selbsttest: alle 20 erzeugten Codes gelesen und mit dem Spotify-Link verglich
 
 Steht dort `QR-Selbsttest übersprungen`, ist das optionale Paket aus [Abschnitt 2.4](#24-pakete-installieren) nicht installiert. Das PDF ist trotzdem in Ordnung.
 
-Das PDF öffnen: **Seite 1 = QR-Seite, Seite 2 = Songseite.** Ein paar Codes vom Bildschirm mit der App scannen (Spalte **Test** in der Excel).
+Das PDF öffnen: **Seite 1 = QR-Seite, Seite 2 = Songseite.** Ein paar Codes vom Bildschirm mit der App scannen.
 
 ### 7.4 Endgültige Druckdatei erzeugen
 
@@ -879,7 +880,8 @@ Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale)
 - Online auf Vercel, als Home-Bildschirm-App auf dem iPhone nutzbar (Neuladen-Button, Safe-Area für Notch/Dynamic Island, ruhiger Hintergrund beim Scrollen)
 - Automatisches Zentrieren von Scanner und Rundenbildschirm
 - Songdatenbank-Pflege aus Excel (Schritt 1), Druck-PDF mit 3 Stilen und automatisch erzeugten, geprüften QR-Codes (Schritt 2)
-- Druckdateien für alle 500 Karten (A3: 25 Bögen, SRA3: 21 Bögen)
+- Die ersten 500 Karten (alle Songs mit Link) sind gedruckt und mit der App getestet, alle stehen in `gedruckt.json`. Neue Karten gibt es ab jetzt mit `--nur-neue` ([Abschnitt 8](#8-neue-songs-hinzufügen))
+- Excel aufgeräumt: Jedes Blatt hat nur noch die Spalten No, Interpret, Titel, Jahr und Link
 - **Phase 1:** Seitenmenü mit vier Bereichen, Zugangsstufen 0/1/2 (`useAccessLevel`), Menüpunkte je Stufe, Ansicht im Adress-Anker, Tastaturbedienung, Escape, Fokusfalle, Safe-Area
 - **Phase 2:** PKCE in `auth.ts`, Client ID pro Anfrage; `login`, `callback`, `token` für beide Wege; Route `api/auth/client-id`; Assistent mit 7 Schritten, Kopier-Buttons und Sprung zum passenden Schritt bei Fehlern; Kontoprüfung nach der Anmeldung (403); „Client ID eines Freundes eingeben“; Anleitung „Freunde freischalten“; „Zugang zurücksetzen“ mit Bestätigung
 
