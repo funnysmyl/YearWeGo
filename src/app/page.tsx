@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import SpotifyAuth from "@/components/auth/SpotifyAuth";
 
@@ -8,7 +8,11 @@ import GameScreen from "@/components/game/GameScreen";
 
 import QRScanner from "@/components/scanner/QRScanner";
 
+import MenuButton from "@/components/ui/MenuButton";
+
 import ReloadButton from "@/components/ui/ReloadButton";
+
+import SideMenu from "@/components/ui/SideMenu";
 
 import { useSpotifyAuth } from "@/hooks/useSpotifyAuth";
 
@@ -34,6 +38,17 @@ const PLAYER_STATUS = {
   not_ready: { label: "Offline", color: "#e08a35" },
   error: { label: "Fehler", color: "#c43c35" },
 } as const;
+
+/**
+ * Bereiche des Seitenmenüs.
+ * Vorerst nur Überschriften als Platzhalter.
+ */
+const MENU_SECTIONS = [
+  "Spiel-Modi",
+  "Playlists",
+  "Nutzung & Rechte",
+  "Hilfe",
+] as const;
 
 /**
  * Maximale Länge, mit der ein gelesener QR-Inhalt
@@ -83,6 +98,17 @@ export default function Home() {
   const [game, dispatch] = useReducer(gameReducer, initialGameState);
 
   /**
+   * Seitenmenü offen oder geschlossen.
+   */
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  /**
+   * Menü-Button, der beim Schließen des Menüs
+   * den Fokus zurückbekommt.
+   */
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  /**
    * Bereits abgelehnte QR-Inhalte samt Fehlermeldung.
    * Verhindert, dass derselbe ungültige Code erneut
    * ausgewertet oder ein Kurzlink mehrfach aufgelöst wird.
@@ -98,6 +124,17 @@ export default function Home() {
   const currentPlayerStatus = PLAYER_STATUS[playerStatus];
 
   const isPlayerReady = playerStatus === "ready";
+
+  /**
+   * Menü öffnen bzw. schließen.
+   */
+  const toggleMenu = useCallback(() => {
+    setIsMenuOpen((open) => !open);
+  }, []);
+
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+  }, []);
 
   /**
    * Player nach der Anmeldung automatisch verbinden.
@@ -281,11 +318,38 @@ export default function Home() {
   return (
     <main className="relative flex min-h-screen flex-col items-center px-4 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[max(3rem,env(safe-area-inset-bottom))]">
       {/**
+       * Menü-Button oben links.
+       * Liegt fixiert über dem Seitenmenü und schließt es auch wieder.
+       */}
+      <MenuButton
+        ref={menuButtonRef}
+        isOpen={isMenuOpen}
+        onClick={toggleMenu}
+      />
+
+      {/**
        * Neuladen-Button oben rechts.
        * Ersetzt in der Home-Bildschirm-App das fehlende
        * „Zum Aktualisieren ziehen“.
        */}
       <ReloadButton />
+
+      {/**
+       * Seitenmenü, vorerst nur mit Platzhalter-Überschriften.
+       */}
+      <SideMenu
+        isOpen={isMenuOpen}
+        onClose={closeMenu}
+        returnFocusRef={menuButtonRef}
+      >
+        <nav aria-label="Bereiche" className="flex flex-col gap-4">
+          {MENU_SECTIONS.map((title) => (
+            <section key={title} className="px-slot p-4">
+              <h3 className="px-heading text-lg">{title}</h3>
+            </section>
+          ))}
+        </nav>
+      </SideMenu>
 
       <div className="w-full max-w-md">
         <header className="mb-10 text-center">
