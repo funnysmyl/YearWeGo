@@ -1,66 +1,98 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import {
-  createSpotifyAuthorizationUrl,
-  generateState,
-  getMissingSpotifyConfig,
-} from "@/lib/spotify/auth";
+const isProduction = process.env.NODE_ENV === "production";
 
 /**
- * Leitet mit einem Fehlercode zurück zur Startseite.
- * Die Startseite übersetzt den Code in eine lesbare Meldung.
+ * Namen aller Auth-Cookies, die /api/auth/callback setzt.
  */
-function redirectWithAuthError(
-  request: NextRequest,
-  code: string,
-): NextResponse {
-  return NextResponse.redirect(
-    new URL(`/?authError=${encodeURIComponent(code)}`, request.url),
-  );
+const AUTH_COOKIE_NAMES = [
+  "spotify_access_token",
+  "spotify_refresh_token",
+  "spotify_token_expires_at",
+] as const;
+
+/**
+ * Antwort der Logout-Route.
+ */
+type LogoutResponse = {
+  ok: true;
+};
+
+/**
+ * Fehlerantwort bei nicht erlaubter HTTP-Methode.
+ */
+type MethodNotAllowedResponse = {
+  error: string;
+};
+
+/**
+ * Optionen zum Löschen eines Auth-Cookies.
+ *
+ * Wichtig: Pfad, sameSite und secure müssen exakt den
+ * Optionen beim Setzen in callback/route.ts entsprechen
+ * (path "/"), sonst löscht der Browser das Cookie nicht.
+ */
+function expiredCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: 0,
+  };
 }
 
 /**
- * Startet die Spotify-Authentifizierung.
+ * Beendet die Spotify-Sitzung, indem alle Auth-Cookies
+ * gelöscht werden.
  *
- * GET /api/auth/login
+ * POST /api/auth/logout
  */
-export async function GET(request: NextRequest): Promise<NextResponse> {
-  const missing = getMissingSpotifyConfig();
+export async function POST(): Promise<NextResponse<LogoutResponse>> {
+  const response = NextResponse.json<LogoutResponse>(
+    { ok: true },
+    {
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    },
+  );
 
-  if (missing.length > 0) {
-    console.error(
-      "Spotify Login nicht möglich. Fehlende Umgebungsvariablen:",
-      missing.join(", "),
-    );
-
-    return redirectWithAuthError(request, "config_missing");
+  for (const name of AUTH_COOKIE_NAMES) {
+    response.cookies.set(name, "", expiredCookieOptions());
   }
 
-  try {
-    const state = generateState();
+  return response;
+}
 
-    const authorizationUrl = createSpotifyAuthorizationUrl(state);
+/**
+ * Einheitliche Antwort für alle anderen Methoden.
+ */
+function methodNotAllowed(): NextResponse<MethodNotAllowedResponse> {
+  return NextResponse.json<MethodNotAllowedResponse>(
+    { error: "Methode nicht erlaubt. Bitte POST verwenden." },
+    {
+      status: 405,
+      headers: {
+        Allow: "POST",
+        "Cache-Control": "no-store",
+      },
+    },
+  );
+}
 
-    const response = NextResponse.redirect(authorizationUrl);
+export async function GET(): Promise<NextResponse<MethodNotAllowedResponse>> {
+  return methodNotAllowed();
+}
 
-    /**
-     * State wird temporär in einem HttpOnly-Cookie gespeichert.
-     *
-     * Bei der Rückkehr von Spotify wird geprüft,
-     * ob der zurückgegebene State übereinstimmt.
-     */
-    response.cookies.set("spotify_auth_state", state, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/api/auth",
-      maxAge: 600,
-    });
+export async function PUT(): Promise<NextResponse<MethodNotAllowedResponse>> {
+  return methodNotAllowed();
+}
 
-    return response;
-  } catch (error) {
-    console.error("Spotify Login Fehler:", error);
+export async function PATCH(): Promise<NextResponse<MethodNotAllowedResponse>> {
+  return methodNotAllowed();
+}
 
-    return redirectWithAuthError(request, "server_error");
-  }
+export async function DELETE(): Promise<NextResponse<MethodNotAllowedResponse>> {
+  return methodNotAllowed();
 }
