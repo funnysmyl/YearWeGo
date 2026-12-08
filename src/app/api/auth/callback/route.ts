@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import {
+  PKCE_VERIFIER_COOKIE,
   SPOTIFY_CONFIG,
-  getMissingSpotifyConfig,
+  SpotifyConfigError,
+  getClientConfig,
   getSpotifyAuthorizationHeader,
+  type SpotifyClientConfig,
 } from "@/lib/spotify/auth";
 
 /**
@@ -57,20 +60,23 @@ function getAppOrigin(request: NextRequest): string {
 }
 
 /**
- * Entfernt den temporären OAuth-State.
+ * Entfernt die temporären Anmelde-Cookies (State und
+ * PKCE Verifier).
  *
  * Wichtig: Der Pfad muss exakt dem Pfad beim Setzen
  * entsprechen ("/api/auth"), sonst wird das Cookie
  * nicht gelöscht.
  */
-function clearStateCookie(response: NextResponse): void {
-  response.cookies.set("spotify_auth_state", "", {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: "lax",
-    path: "/api/auth",
-    maxAge: 0,
-  });
+function clearTempCookies(response: NextResponse): void {
+  for (const name of ["spotify_auth_state", PKCE_VERIFIER_COOKIE]) {
+    response.cookies.set(name, "", {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: "lax",
+      path: "/api/auth",
+      maxAge: 0,
+    });
+  }
 }
 
 /**
@@ -87,9 +93,47 @@ function redirectWithAuthError(
     ),
   );
 
-  clearStateCookie(response);
+  clearTempCookies(response);
 
   return response;
+}
+
+/**
+ * Tauscht den Authorization Code gegen Tokens.
+ *
+ * mode "secret": App von YearWeGo, Authentifizierung über
+ *                den Authorization-Header mit Client Secret.
+ * mode "pkce":   eigene App der Person, ohne Secret. Dafür
+ *                stehen client_id und code_verifier im Body.
+ */
+function exchangeCode(
+  code: string,
+  clientConfig: SpotifyClientConfig,
+  codeVerifier: string | null,
+): Promise<Response> {
+  const body = new URLSearchParams({
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: SPOTIFY_CONFIG.redirectUri!,
+  });
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/x-www-form-urlencoded",
+  };
+
+  if (clientConfig.mode === "pkce") {
+    body.set("client_id", clientConfig.clientId);
+    body.set("code_verifier", codeVerifier ?? "");
+  } else {
+    headers.Authorization = getSpotifyAuthorizationHeader();
+  }
+
+  return fetch(SPOTIFY_CONFIG.tokenUrl, {
+    method: "POST",
+    headers,
+    body,
+    cache: "no-store",
+  });
 }
 
 /**
@@ -98,7 +142,38 @@ function redirectWithAuthError(
  * GET /api/auth/callback
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  if (getMissingSpotifyConfig().length > 0) {
+  let clientConfig: SpotifyClientConfig;
+
+  /**
+   * Im Modus "secret" prüft getClientConfig alle drei
+   * Umgebungsvariablen und wirft, falls etwas fehlt.
+   */
+  try {
+    clientConfig = getClientConfig(request);
+  } catch (error) {
+    if (error instanceof SpotifyConfigError) {
+      console.error(
+        "Spotify Callback nicht möglich. Fehlende Umgebungsvariablen:",
+        error.missing.join(", "),
+      );
+
+      return redirectWithAuthError(request, "config_missing");
+    }
+
+    console.error("Spotify Callback Fehler:", error);
+
+    return redirectWithAuthError(request, "server_error");
+  }
+
+  /**
+   * Im Modus "pkce" wird nur die Redirect URI gebraucht.
+   */
+  if (clientConfig.mode === "pkce" && !SPOTIFY_CONFIG.redirectUri) {
+    console.error(
+      "Spotify Callback nicht möglich. Fehlende Umgebungsvariablen:",
+      "SPOTIFY_REDIRECT_URI",
+    );
+
     return redirectWithAuthError(request, "config_missing");
   }
 
@@ -110,6 +185,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const spotifyError = searchParams.get("error");
 
     const savedState = request.cookies.get("spotify_auth_state")?.value;
+
+    const codeVerifier =
+      request.cookies.get(PKCE_VERIFIER_COOKIE)?.value ?? null;
 
     /**
      * Spotify hat einen Fehler zurückgegeben,
@@ -135,30 +213,24 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
 
     /**
+     * PKCE: Ohne Verifier ist kein Token-Tausch möglich,
+     * z. B. wenn das Cookie nach 10 Minuten abgelaufen ist.
+     */
+    if (clientConfig.mode === "pkce" && !codeVerifier) {
+      return redirectWithAuthError(request, "invalid_callback");
+    }
+
+    /**
      * Authorization Code gegen Access Token tauschen.
      */
-    const tokenResponse = await fetch(SPOTIFY_CONFIG.tokenUrl, {
-      method: "POST",
-
-      headers: {
-        Authorization: getSpotifyAuthorizationHeader(),
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-
-      body: new URLSearchParams({
-        grant_type: "authorization_code",
-        code,
-        redirect_uri: SPOTIFY_CONFIG.redirectUri!,
-      }),
-
-      cache: "no-store",
-    });
+    const tokenResponse = await exchangeCode(code, clientConfig, codeVerifier);
 
     if (!tokenResponse.ok) {
       const errorText = await tokenResponse.text();
 
       console.error(
         "Spotify Token Exchange fehlgeschlagen:",
+        clientConfig.mode,
         tokenResponse.status,
         errorText,
       );
@@ -196,7 +268,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       cookieOptions(tokens.expires_in),
     );
 
-    clearStateCookie(response);
+    clearTempCookies(response);
 
     return response;
   } catch (error) {
