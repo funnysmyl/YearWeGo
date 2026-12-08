@@ -38,6 +38,28 @@ const CLIENT_ID_LENGTH = 32;
 const CLIENT_ID_PATTERN = /^[0-9a-f]{32}$/;
 
 /**
+ * Schlüssel im sessionStorage: Zeitpunkt, zu dem der Assistent
+ * die Anmeldung bei Spotify gestartet hat.
+ */
+const PENDING_LOGIN_KEY = "yearwego_setup_login_pending";
+
+/**
+ * Nach 10 Minuten gilt eine gestartete Anmeldung als verfallen,
+ * wie die temporären Anmelde-Cookies.
+ */
+const PENDING_LOGIN_MAX_AGE_MS = 10 * 60 * 1000;
+
+/**
+ * Fehlercodes aus der Anmeldung und der Schritt, in dem
+ * sich die Ursache beheben lässt. Alle übrigen: Schritt 6.
+ */
+const AUTH_ERROR_STEPS: Partial<Record<string, WizardStep>> = {
+  custom_redirect_uri: 3,
+  custom_invalid_client: 4,
+  custom_user_not_allowed: 6,
+};
+
+/**
  * Pixel-Grafik des Hakens (8 × 8). X = Pixel, . = transparent.
  */
 const CHECK_PIXELS = [
@@ -78,6 +100,21 @@ type SetupWizardProps = {
   isCheckingConnection: boolean;
 
   /**
+   * Fehlercode aus der Anmeldung, null ohne Fehler.
+   */
+  authErrorCode: string | null;
+
+  /**
+   * Lesbare Meldung zum Fehlercode.
+   */
+  authErrorMessage: string | null;
+
+  /**
+   * Meldet, dass der Assistent den Fehler übernommen hat.
+   */
+  onAuthErrorHandled: () => void;
+
+  /**
    * Assistent verlassen (zurück zur Startseite).
    */
   onExit: () => void;
@@ -92,6 +129,17 @@ type ClientIdCheck = {
   isValid: boolean;
   message: string;
 };
+
+/**
+ * Hinweis nach einer fehlgeschlagenen Anmeldung.
+ *
+ * auth_error = Spotify hat mit einem Fehler zurückgeleitet.
+ * no_return  = Anmeldung gestartet, aber Spotify hat nicht
+ *              zurückgeleitet (z. B. Seite „INVALID_CLIENT“).
+ */
+type SetupNotice =
+  | { kind: "auth_error"; code: string; message: string; step: WizardStep }
+  | { kind: "no_return"; step: WizardStep };
 
 /**
  * Entfernt Leerzeichen und Zeilenumbrüche und wandelt in
@@ -139,6 +187,55 @@ function isReturnFromLogin(): boolean {
   }
 
   return new URLSearchParams(window.location.search).get("view") === "setup";
+}
+
+/**
+ * Merkt sich, dass die Anmeldung bei Spotify gestartet wird.
+ */
+function markPendingLogin(): void {
+  try {
+    window.sessionStorage.setItem(PENDING_LOGIN_KEY, String(Date.now()));
+  } catch {
+    // sessionStorage nicht verfügbar: ohne Erkennung weiter.
+  }
+}
+
+/**
+ * Entfernt die Markierung der gestarteten Anmeldung.
+ */
+function clearPendingLogin(): void {
+  try {
+    window.sessionStorage.removeItem(PENDING_LOGIN_KEY);
+  } catch {
+    // sessionStorage nicht verfügbar: nichts zu tun.
+  }
+}
+
+/**
+ * true, wenn eine Anmeldung gestartet wurde, die noch nicht
+ * abgeschlossen und nicht verfallen ist.
+ */
+function readPendingLogin(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  try {
+    const value = window.sessionStorage.getItem(PENDING_LOGIN_KEY);
+
+    if (!value) {
+      return false;
+    }
+
+    const startedAt = Number(value);
+
+    return (
+      Number.isFinite(startedAt) &&
+      Date.now() - startedAt < PENDING_LOGIN_MAX_AGE_MS
+    );
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -319,6 +416,9 @@ function CopyField({ label, value, hint }: CopyFieldProps) {
  * 5. Speichern und Verbindung testen
  * 6. Verbindung prüfen (nach Rückkehr von Spotify)
  * 7. Fertig
+ *
+ * Bei Fehlern aus der Anmeldung springt der Assistent direkt
+ * zu dem Schritt, in dem sich die Ursache beheben lässt.
  */
 export default function SetupWizard({
   redirectUri,
@@ -326,6 +426,9 @@ export default function SetupWizard({
   onReloadStatus,
   isConnected,
   isCheckingConnection,
+  authErrorCode,
+  authErrorMessage,
+  onAuthErrorHandled,
   onExit,
 }: SetupWizardProps) {
   /**
@@ -336,7 +439,30 @@ export default function SetupWizard({
    */
   const [returnedFromLogin] = useState(isReturnFromLogin);
 
-  const [step, setStep] = useState<WizardStep>(returnedFromLogin ? 6 : 1);
+  /**
+   * Anmeldung gestartet, aber Spotify hat nicht zurückgeleitet,
+   * z. B. weil Spotify die Seite „INVALID_CLIENT“ gezeigt hat
+   * und die Person die App neu geöffnet hat.
+   */
+  const [missedReturn] = useState(
+    () => !returnedFromLogin && readPendingLogin(),
+  );
+
+  const [step, setStep] = useState<WizardStep>(
+    returnedFromLogin || missedReturn ? 6 : 1,
+  );
+
+  const [notice, setNotice] = useState<SetupNotice | null>(
+    missedReturn ? { kind: "no_return", step: 6 } : null,
+  );
+
+  /**
+   * Zuletzt übernommener Fehlercode, damit derselbe Code
+   * nicht mehrfach ausgewertet wird.
+   */
+  const [handledErrorCode, setHandledErrorCode] = useState<string | null>(
+    null,
+  );
 
   const [hasPremium, setHasPremium] = useState<boolean | null>(null);
 
@@ -355,6 +481,78 @@ export default function SetupWizard({
   const isFirstRenderRef = useRef(true);
 
   const clientIdCheck = checkClientId(clientId);
+
+  /**
+   * Fehler aus der Anmeldung übernehmen: Meldung merken und
+   * zum passenden Schritt springen. Nur direkt nach der
+   * Rückkehr in den Assistenten, nicht bei alten Fehlern.
+   */
+  if (
+    returnedFromLogin &&
+    authErrorCode !== null &&
+    authErrorCode !== handledErrorCode
+  ) {
+    const targetStep = AUTH_ERROR_STEPS[authErrorCode] ?? 6;
+
+    setHandledErrorCode(authErrorCode);
+    setNotice({
+      kind: "auth_error",
+      code: authErrorCode,
+      message:
+        authErrorMessage ?? "Die Anmeldung bei Spotify ist fehlgeschlagen.",
+      step: targetStep,
+    });
+    setStep(targetStep);
+  }
+
+  /**
+   * Hinweis nur in dem Schritt anzeigen, für den er gilt.
+   */
+  const activeNotice = notice !== null && notice.step === step ? notice : null;
+
+  /**
+   * Übernommenen Fehler im Auth-Hook zurücksetzen, damit er
+   * nicht zusätzlich auf der Startseite erscheint.
+   */
+  useEffect(() => {
+    if (returnedFromLogin && authErrorCode !== null) {
+      onAuthErrorHandled();
+    }
+  }, [returnedFromLogin, authErrorCode, onAuthErrorHandled]);
+
+  /**
+   * Nach der Rückkehr (mit oder ohne Ergebnis) ist die
+   * gestartete Anmeldung erledigt.
+   */
+  useEffect(() => {
+    if (returnedFromLogin || missedReturn) {
+      clearPendingLogin();
+    }
+  }, [returnedFromLogin, missedReturn]);
+
+  /**
+   * Zurück-Taste von der Spotify-Fehlerseite: Safari stellt die
+   * Seite oft aus dem Zwischenspeicher wieder her, ohne neu zu
+   * laden. Dann den Hinweis hier anzeigen.
+   */
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted || !readPendingLogin()) {
+        return;
+      }
+
+      clearPendingLogin();
+      setIsSaving(false);
+      setNotice({ kind: "no_return", step: 6 });
+      setStep(6);
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+    };
+  }, []);
 
   /**
    * Nach der Rückkehr den Parameter "?view=setup" aus der
@@ -436,6 +634,8 @@ export default function SetupWizard({
 
         return;
       }
+
+      markPendingLogin();
 
       window.location.assign(
         new URL(LOGIN_WITH_RETURN_PATH, window.location.origin).toString(),
@@ -550,6 +750,25 @@ export default function SetupWizard({
             App anlegen
           </h2>
 
+          {activeNotice?.kind === "auth_error" && (
+            <div role="alert" className="px-alert mb-5 p-4 text-sm">
+              <p>{activeNotice.message}</p>
+
+              <p className="mt-3">
+                Hast du die Redirect URI korrigiert und gespeichert, kannst du
+                dich direkt erneut anmelden.
+              </p>
+
+              <a
+                href={LOGIN_WITH_RETURN_PATH}
+                onClick={markPendingLogin}
+                className="px-btn px-btn-grass px-btn-small mt-4"
+              >
+                Erneut anmelden
+              </a>
+            </div>
+          )}
+
           <p className="mb-5 text-sm text-mist">
             Fülle das Formular „Create app“ mit diesen Werten aus. „Website“
             kannst du leer lassen.
@@ -622,6 +841,12 @@ export default function SetupWizard({
           >
             Client ID eintragen
           </h2>
+
+          {activeNotice?.kind === "auth_error" && (
+            <div role="alert" className="px-alert mb-5 p-4 text-sm">
+              {activeNotice.message}
+            </div>
+          )}
 
           <ol className="mb-5 list-decimal space-y-2 pl-5 text-sm text-mist">
             <li>Öffne im Spotify-Dashboard deine neue App „YearWeGo“.</li>
@@ -742,6 +967,100 @@ export default function SetupWizard({
             <div role="status" className="px-slot p-4 text-sm text-mist">
               Verbindung wird geprüft …
             </div>
+          ) : activeNotice?.kind === "no_return" ? (
+            <div>
+              <div role="alert" className="px-alert p-4 text-sm">
+                <p className="font-semibold">
+                  Spotify hat nicht zu YearWeGo zurückgeleitet.
+                </p>
+
+                <p className="mt-3">
+                  Meist zeigt Spotify dann eine Seite mit „INVALID_CLIENT“:
+                </p>
+
+                <ul className="mt-3 list-disc space-y-1 pl-5">
+                  <li>
+                    „Invalid redirect URI“: Die Redirect URI fehlt im
+                    Dashboard oder weicht ab. Weiter mit Schritt 3.
+                  </li>
+                  <li>
+                    „Invalid client“: Die Client ID stimmt nicht oder die App
+                    wurde gelöscht. Weiter mit Schritt 4.
+                  </li>
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                className="px-btn px-btn-mana mt-6"
+              >
+                Zu Schritt 3: Redirect URI
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setStep(4)}
+                className="px-btn px-btn-stone mt-6"
+              >
+                Zu Schritt 4: Client ID
+              </button>
+
+              <a
+                href={LOGIN_WITH_RETURN_PATH}
+                onClick={markPendingLogin}
+                className="px-btn px-btn-grass mt-6"
+              >
+                Erneut anmelden
+              </a>
+            </div>
+          ) : activeNotice?.kind === "auth_error" ? (
+            <div>
+              <div role="alert" className="px-alert p-4 text-sm">
+                <p className="font-semibold">Noch nicht verbunden.</p>
+
+                <p className="mt-3">{activeNotice.message}</p>
+
+                {activeNotice.code === "custom_user_not_allowed" && (
+                  <ol className="mt-3 list-decimal space-y-1 pl-5">
+                    <li>Öffne im Spotify-Dashboard deine App „YearWeGo“.</li>
+                    <li>Tippe auf „Settings“ und dann auf „User Management“.</li>
+                    <li>
+                      Trage Name und E-Mail-Adresse deines Spotify-Kontos ein
+                      und tippe auf „Add user“.
+                    </li>
+                    <li>Prüfe, ob der Besitzer der App Spotify Premium hat.</li>
+                  </ol>
+                )}
+              </div>
+
+              {activeNotice.code === "custom_user_not_allowed" && (
+                <a
+                  href={SPOTIFY_DASHBOARD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-btn px-btn-mana mt-6"
+                >
+                  Spotify-Entwicklerseite öffnen
+                </a>
+              )}
+
+              <a
+                href={LOGIN_WITH_RETURN_PATH}
+                onClick={markPendingLogin}
+                className="px-btn px-btn-grass mt-6"
+              >
+                Erneut anmelden
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setStep(4)}
+                className="px-btn px-btn-stone mt-6"
+              >
+                Client ID ändern
+              </button>
+            </div>
           ) : isConnected ? (
             <div>
               <div
@@ -779,6 +1098,7 @@ export default function SetupWizard({
 
               <a
                 href={LOGIN_WITH_RETURN_PATH}
+                onClick={markPendingLogin}
                 className="px-btn px-btn-grass mt-6"
               >
                 Erneut anmelden

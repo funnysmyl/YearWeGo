@@ -6,10 +6,15 @@ import {
   SpotifyConfigError,
   getClientConfig,
   getSpotifyAuthorizationHeader,
+  type SpotifyAuthMode,
   type SpotifyClientConfig,
 } from "@/lib/spotify/auth";
 
-import { RETURN_TO_COOKIE, parseReturnTo } from "@/lib/spotify/returnTo";
+import {
+  RETURN_TO_COOKIE,
+  parseReturnTo,
+  type ReturnTo,
+} from "@/lib/spotify/returnTo";
 
 /**
  * Antwort von Spotify beim erfolgreichen Token-Austausch.
@@ -21,6 +26,32 @@ type SpotifyTokenResponse = {
   expires_in: number;
   refresh_token: string;
 };
+
+/**
+ * Für die Auswertung gelesene Teile einer Spotify-Fehlerantwort
+ * beim Token-Austausch. Die Antwort wird nie vollständig geloggt.
+ */
+type SpotifyTokenError = {
+  error: string | null;
+  description: string | null;
+};
+
+/**
+ * Adresse zum Prüfen des angemeldeten Kontos.
+ */
+const SPOTIFY_ME_URL = "https://api.spotify.com/v1/me";
+
+/**
+ * Zeitlimit für die Kontoprüfung nach dem Token-Austausch.
+ */
+const ACCOUNT_CHECK_TIMEOUT_MS = 5000;
+
+/**
+ * Format eines OAuth-Fehlercodes, der ins Log geschrieben
+ * werden darf (z. B. "invalid_grant"). Alles andere wird
+ * als "unbekannt" geloggt.
+ */
+const LOGGABLE_ERROR_CODE_PATTERN = /^[a-z_]{1,40}$/;
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -87,16 +118,26 @@ function clearTempCookies(response: NextResponse): void {
 
 /**
  * Leitet mit einem Fehlercode zurück zur Startseite.
+ *
+ * Mit Rücksprungziel (z. B. "setup") wird die Ansicht
+ * mitgegeben, damit der Assistent die Meldung anzeigt
+ * und zum passenden Schritt springen kann.
  */
 function redirectWithAuthError(
   request: NextRequest,
   code: string,
+  returnTo: ReturnTo | null,
 ): NextResponse {
+  const params = new URLSearchParams();
+
+  if (returnTo) {
+    params.set("view", returnTo);
+  }
+
+  params.set("authError", code);
+
   const response = NextResponse.redirect(
-    new URL(
-      `/?authError=${encodeURIComponent(code)}`,
-      getAppOrigin(request),
-    ),
+    new URL(`/?${params.toString()}`, getAppOrigin(request)),
   );
 
   clearTempCookies(response);
@@ -143,11 +184,120 @@ function exchangeCode(
 }
 
 /**
+ * Liest error und error_description aus der Fehlerantwort
+ * des Token-Austauschs. Kein JSON oder unerwartetes Format
+ * ergibt leere Werte.
+ */
+async function readTokenError(response: Response): Promise<SpotifyTokenError> {
+  try {
+    const data: unknown = await response.json();
+
+    if (typeof data !== "object" || data === null) {
+      return { error: null, description: null };
+    }
+
+    const record = data as Record<string, unknown>;
+
+    return {
+      error: typeof record.error === "string" ? record.error : null,
+      description:
+        typeof record.error_description === "string"
+          ? record.error_description
+          : null,
+    };
+  } catch {
+    return { error: null, description: null };
+  }
+}
+
+/**
+ * Gibt den Fehlercode nur dann für das Log zurück, wenn er
+ * dem üblichen Format entspricht. Verhindert, dass beliebiger
+ * Text aus der Antwort im Log landet.
+ */
+function toLoggableErrorCode(code: string | null): string {
+  return code !== null && LOGGABLE_ERROR_CODE_PATTERN.test(code)
+    ? code
+    : "unbekannt";
+}
+
+/**
+ * Ordnet eine Fehlerantwort des Token-Austauschs einem
+ * authError-Code zu.
+ *
+ * Nur bei eigenen Apps (mode "pkce") gibt es genauere Codes,
+ * weil die Person die Ursache im eigenen Dashboard beheben kann.
+ * Die Beschreibung wird nur geprüft, nicht weitergegeben.
+ */
+function toTokenErrorCode(
+  mode: SpotifyAuthMode,
+  tokenError: SpotifyTokenError,
+): string {
+  if (mode !== "pkce") {
+    return "token_exchange_failed";
+  }
+
+  if (tokenError.description && /redirect uri/i.test(tokenError.description)) {
+    return "custom_redirect_uri";
+  }
+
+  if (tokenError.error === "invalid_client") {
+    return "custom_invalid_client";
+  }
+
+  return "token_exchange_failed";
+}
+
+/**
+ * Prüft bei eigenen Apps, ob das angemeldete Konto die App
+ * überhaupt nutzen darf.
+ *
+ * Spotify antwortet mit 403, wenn die Person nicht im
+ * „User Management“ der App steht oder der Besitzer der App
+ * kein Premium hat. Nur dann wird false zurückgegeben.
+ * Andere Fehler (z. B. Spotify nicht erreichbar) blockieren
+ * die Anmeldung nicht. Geloggt wird nur der Status.
+ */
+async function hasAccountAccess(accessToken: string): Promise<boolean> {
+  try {
+    const response = await fetch(SPOTIFY_ME_URL, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(ACCOUNT_CHECK_TIMEOUT_MS),
+    });
+
+    if (response.status === 403) {
+      console.error("Spotify Kontoprüfung: Zugriff verweigert (HTTP 403).");
+
+      return false;
+    }
+
+    if (!response.ok) {
+      console.error("Spotify Kontoprüfung nicht möglich:", response.status);
+    }
+
+    return true;
+  } catch {
+    console.error("Spotify Kontoprüfung: Spotify nicht erreichbar.");
+
+    return true;
+  }
+}
+
+/**
  * Verarbeitet die Rückkehr von Spotify.
  *
  * GET /api/auth/callback
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  /**
+   * Rücksprungziel aus der Login-Route, erneut gegen
+   * die feste Liste geprüft. Gilt auch für Fehler, damit
+   * z. B. der Assistent die Meldung anzeigen kann.
+   */
+  const returnTo = parseReturnTo(request.cookies.get(RETURN_TO_COOKIE)?.value);
+
   let clientConfig: SpotifyClientConfig;
 
   /**
@@ -163,12 +313,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         error.missing.join(", "),
       );
 
-      return redirectWithAuthError(request, "config_missing");
+      return redirectWithAuthError(request, "config_missing", returnTo);
     }
 
     console.error("Spotify Callback Fehler:", error);
 
-    return redirectWithAuthError(request, "server_error");
+    return redirectWithAuthError(request, "server_error", returnTo);
   }
 
   /**
@@ -180,7 +330,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       "SPOTIFY_REDIRECT_URI",
     );
 
-    return redirectWithAuthError(request, "config_missing");
+    return redirectWithAuthError(request, "config_missing", returnTo);
   }
 
   try {
@@ -196,24 +346,18 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       request.cookies.get(PKCE_VERIFIER_COOKIE)?.value ?? null;
 
     /**
-     * Rücksprungziel aus der Login-Route, erneut gegen
-     * die feste Liste geprüft.
-     */
-    const returnTo = parseReturnTo(request.cookies.get(RETURN_TO_COOKIE)?.value);
-
-    /**
      * Spotify hat einen Fehler zurückgegeben,
      * z. B. "access_denied" bei Abbruch durch die Person.
      */
     if (spotifyError) {
-      return redirectWithAuthError(request, spotifyError);
+      return redirectWithAuthError(request, spotifyError, returnTo);
     }
 
     /**
      * Authorization Code und State müssen vorhanden sein.
      */
     if (!code || !returnedState || !savedState) {
-      return redirectWithAuthError(request, "invalid_callback");
+      return redirectWithAuthError(request, "invalid_callback", returnTo);
     }
 
     /**
@@ -221,7 +365,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
      * State müssen übereinstimmen.
      */
     if (returnedState !== savedState) {
-      return redirectWithAuthError(request, "state_mismatch");
+      return redirectWithAuthError(request, "state_mismatch", returnTo);
     }
 
     /**
@@ -229,7 +373,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
      * z. B. wenn das Cookie nach 10 Minuten abgelaufen ist.
      */
     if (clientConfig.mode === "pkce" && !codeVerifier) {
-      return redirectWithAuthError(request, "invalid_callback");
+      return redirectWithAuthError(request, "invalid_callback", returnTo);
     }
 
     /**
@@ -238,19 +382,38 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const tokenResponse = await exchangeCode(code, clientConfig, codeVerifier);
 
     if (!tokenResponse.ok) {
-      const errorText = await tokenResponse.text();
+      const tokenError = await readTokenError(tokenResponse);
 
+      /**
+       * Nur Modus, Status und Fehlercode loggen,
+       * nie die vollständige Antwort.
+       */
       console.error(
         "Spotify Token Exchange fehlgeschlagen:",
         clientConfig.mode,
         tokenResponse.status,
-        errorText,
+        toLoggableErrorCode(tokenError.error),
       );
 
-      return redirectWithAuthError(request, "token_exchange_failed");
+      return redirectWithAuthError(
+        request,
+        toTokenErrorCode(clientConfig.mode, tokenError),
+        returnTo,
+      );
     }
 
     const tokens = (await tokenResponse.json()) as SpotifyTokenResponse;
+
+    /**
+     * Eigene App: Darf dieses Konto die App nutzen?
+     * Bei 403 werden keine Tokens gesetzt.
+     */
+    if (
+      clientConfig.mode === "pkce" &&
+      !(await hasAccountAccess(tokens.access_token))
+    ) {
+      return redirectWithAuthError(request, "custom_user_not_allowed", returnTo);
+    }
 
     const expiresAt = Date.now() + tokens.expires_in * 1000;
 
@@ -289,6 +452,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   } catch (error) {
     console.error("Spotify Callback Fehler:", error);
 
-    return redirectWithAuthError(request, "server_error");
+    return redirectWithAuthError(request, "server_error", returnTo);
   }
 }
+

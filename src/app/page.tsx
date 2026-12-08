@@ -452,6 +452,9 @@ export default function Home() {
             onReloadStatus={() => void accessLevel.reload()}
             isConnected={auth.isAuthenticated && accessLevel.level === 2}
             isCheckingConnection={auth.isLoading || accessLevel.isLoading}
+            authErrorCode={auth.errorCode}
+            authErrorMessage={auth.error}
+            onAuthErrorHandled={auth.clearError}
             onExit={() => setView("home")}
           />
         )}
@@ -605,3 +608,4 @@ export default function Home() {
     </main>
   );
 }
+

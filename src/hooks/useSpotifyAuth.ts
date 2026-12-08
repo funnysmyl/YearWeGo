@@ -20,8 +20,21 @@ export type UseSpotifyAuthReturn = {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
+
+  /**
+   * Fehlercode aus der Anmeldung (?authError=...), z. B. damit
+   * der Assistent zum passenden Schritt springen kann.
+   */
+  errorCode: string | null;
+
   refreshToken: () => Promise<string | null>;
   logout: () => Promise<void>;
+
+  /**
+   * Meldung und Fehlercode zurücksetzen, z. B. nachdem
+   * der Assistent den Fehler übernommen hat.
+   */
+  clearError: () => void;
 };
 
 /**
@@ -40,12 +53,21 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   config_missing:
     "Die Server-Konfiguration ist unvollständig. Prüfe die Umgebungsvariablen.",
   server_error: "Bei der Anmeldung ist ein Serverfehler aufgetreten.",
+
+  /**
+   * Fehler bei eigenen Spotify-Apps (Zugangsstufe 2).
+   */
+  custom_redirect_uri:
+    "Die Redirect URI passt nicht zu deiner Spotify-App. Trage sie im Spotify-Dashboard unter „Settings“ exakt so ein, wie sie im Assistenten in Schritt 3 steht, und tippe auf „Save“.",
+  custom_invalid_client:
+    "Spotify kennt diese Client ID nicht. Prüfe, ob du sie vollständig kopiert hast und ob deine App im Spotify-Dashboard noch existiert.",
+  custom_user_not_allowed:
+    "Spotify verweigert den Zugriff auf deine App (Fehler 403). Dein Spotify-Konto muss in der App unter „User Management“ eingetragen sein, und der Besitzer der App braucht Spotify Premium.",
 };
 
 /**
  * Liest einen Fehlercode aus der URL, entfernt ihn
- * anschließend aus der Adresszeile und gibt die
- * passende Meldung zurück.
+ * anschließend aus der Adresszeile und gibt ihn zurück.
  */
 function readAuthErrorFromUrl(): string | null {
   const url = new URL(window.location.href);
@@ -59,6 +81,13 @@ function readAuthErrorFromUrl(): string | null {
 
   window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
 
+  return code;
+}
+
+/**
+ * Liefert die lesbare Meldung zu einem Fehlercode.
+ */
+function getAuthErrorMessage(code: string): string {
   return (
     AUTH_ERROR_MESSAGES[code] ?? `Spotify-Anmeldung fehlgeschlagen (${code}).`
   );
@@ -70,6 +99,8 @@ export function useSpotifyAuth(): UseSpotifyAuthReturn {
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
+
+  const [errorCode, setErrorCode] = useState<string | null>(null);
 
   /**
    * Fordert einen gültigen Access Token vom Backend an.
@@ -147,17 +178,26 @@ export function useSpotifyAuth(): UseSpotifyAuthReturn {
    */
   useEffect(() => {
     const initialize = async () => {
-      const urlError = readAuthErrorFromUrl();
+      const urlErrorCode = readAuthErrorFromUrl();
 
       await refreshToken();
 
-      if (urlError) {
-        setError(urlError);
+      if (urlErrorCode) {
+        setError(getAuthErrorMessage(urlErrorCode));
+        setErrorCode(urlErrorCode);
       }
     };
 
     void initialize();
   }, [refreshToken]);
+
+  /**
+   * Meldung und Fehlercode zurücksetzen.
+   */
+  const clearError = useCallback((): void => {
+    setError(null);
+    setErrorCode(null);
+  }, []);
 
   /**
    * Beendet die lokale Spotify-Sitzung.
@@ -193,7 +233,10 @@ export function useSpotifyAuth(): UseSpotifyAuthReturn {
     isAuthenticated: status === "authenticated",
     isLoading: status === "loading",
     error,
+    errorCode,
     refreshToken,
     logout,
+    clearError,
   };
 }
+
