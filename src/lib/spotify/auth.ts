@@ -33,6 +33,12 @@ export const SPOTIFY_CONFIG = {
 export const CLIENT_ID_COOKIE = "yearwego_client_id";
 
 /**
+ * Name des HttpOnly-Cookies mit dem PKCE Code Verifier.
+ * Wird nur während der Anmeldung gebraucht (Pfad /api/auth).
+ */
+export const PKCE_VERIFIER_COOKIE = "spotify_pkce_verifier";
+
+/**
  * Format einer Spotify Client ID:
  * genau 32 Zeichen, nur Ziffern und Kleinbuchstaben a-f.
  */
@@ -232,8 +238,12 @@ export function getSpotifyAuthorizationHeader(): string {
 /**
  * Erstellt eine URL für die Spotify-Anmeldung.
  *
- * Ohne Optionen: App von YearWeGo, wie bisher.
- * Mit clientId: Anmeldung über diese Client ID.
+ * Ohne Optionen: App von YearWeGo, wie bisher. Alle drei
+ * Umgebungsvariablen müssen gesetzt sein.
+ *
+ * Mit clientId: Anmeldung über diese Client ID. Dafür wird
+ * nur SPOTIFY_REDIRECT_URI gebraucht.
+ *
  * Mit codeChallenge: PKCE-Anmeldung (S256).
  *
  * Die Redirect URI ist immer SPOTIFY_REDIRECT_URI.
@@ -242,12 +252,18 @@ export function createSpotifyAuthorizationUrl(
   state: string,
   options: SpotifyAuthorizationOptions = {},
 ): string {
-  validateSpotifyConfig();
-
   const { clientId, codeChallenge } = options;
 
-  if (clientId !== undefined && !isValidClientId(clientId)) {
-    throw new Error("Ungültige Spotify Client ID.");
+  if (clientId === undefined) {
+    validateSpotifyConfig();
+  } else {
+    if (!isValidClientId(clientId)) {
+      throw new Error("Ungültige Spotify Client ID.");
+    }
+
+    if (!SPOTIFY_CONFIG.redirectUri) {
+      throw new SpotifyConfigError(["SPOTIFY_REDIRECT_URI"]);
+    }
   }
 
   const params = new URLSearchParams({
