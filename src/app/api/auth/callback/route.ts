@@ -33,6 +33,30 @@ function cookieOptions(maxAge: number) {
 }
 
 /**
+ * Ermittelt die Adresse der App, auf die nach dem Callback
+ * weitergeleitet wird.
+ *
+ * Spotify ruft den Callback immer unter der Redirect-URI auf,
+ * dort werden also auch die Cookies gesetzt. Die Weiterleitung
+ * muss deshalb auf denselben Host gehen. request.url ist dafür
+ * ungeeignet: Im Dev-Modus steht dort "localhost", auch wenn
+ * die App über 127.0.0.1 aufgerufen wurde.
+ */
+function getAppOrigin(request: NextRequest): string {
+  const redirectUri = SPOTIFY_CONFIG.redirectUri;
+
+  if (redirectUri) {
+    try {
+      return new URL(redirectUri).origin;
+    } catch {
+      // Ungültige Redirect-URI: auf die Anfrage-Adresse ausweichen.
+    }
+  }
+
+  return request.nextUrl.origin;
+}
+
+/**
  * Entfernt den temporären OAuth-State.
  *
  * Wichtig: Der Pfad muss exakt dem Pfad beim Setzen
@@ -57,7 +81,10 @@ function redirectWithAuthError(
   code: string,
 ): NextResponse {
   const response = NextResponse.redirect(
-    new URL(`/?authError=${encodeURIComponent(code)}`, request.url),
+    new URL(
+      `/?authError=${encodeURIComponent(code)}`,
+      getAppOrigin(request),
+    ),
   );
 
   clearStateCookie(response);
@@ -144,9 +171,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const expiresAt = Date.now() + tokens.expires_in * 1000;
 
     /**
-     * Erfolgreich: zurück zur Startseite.
+     * Erfolgreich: zurück zur Startseite auf demselben Host,
+     * auf dem die Cookies gesetzt werden.
      */
-    const response = NextResponse.redirect(new URL("/", request.url));
+    const response = NextResponse.redirect(
+      new URL("/", getAppOrigin(request)),
+    );
 
     response.cookies.set(
       "spotify_access_token",
