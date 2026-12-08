@@ -4,6 +4,8 @@ import { useCallback, useSyncExternalStore } from "react";
 
 import { MENU_ITEMS } from "@/components/ui/menuItems";
 
+import { parseReturnTo } from "@/lib/spotify/returnTo";
+
 import type { AppView } from "@/types/access";
 
 /**
@@ -11,6 +13,12 @@ import type { AppView } from "@/types/access";
  * history.replaceState löst selbst kein Ereignis aus.
  */
 const VIEW_CHANGE_EVENT = "yearwego:viewchange";
+
+/**
+ * Name des Adress-Parameters, mit dem der Callback nach der
+ * Anmeldung in eine Ansicht zurückleitet (z. B. "?view=setup").
+ */
+const RETURN_VIEW_PARAM = "view";
 
 /**
  * Prüft, ob ein Wert eine bekannte Ansicht ist.
@@ -21,13 +29,25 @@ function isAppView(value: string): value is AppView {
 }
 
 /**
- * Liest die Ansicht aus dem Anker der Adresse (z. B. "#setup").
- * Unbekannte oder fehlende Werte ergeben "home".
+ * Liest die Ansicht aus der Adresse.
+ *
+ * 1. Anker, z. B. "#setup"
+ * 2. Rücksprung nach der Anmeldung, z. B. "?view=setup"
+ *    (nur Werte aus der festen Rücksprung-Liste)
+ * 3. sonst "home"
  */
-function readViewFromHash(): AppView {
-  const value = window.location.hash.slice(1);
+function readViewFromLocation(): AppView {
+  const hashValue = window.location.hash.slice(1);
 
-  return isAppView(value) ? value : "home";
+  if (isAppView(hashValue)) {
+    return hashValue;
+  }
+
+  const returnView = parseReturnTo(
+    new URLSearchParams(window.location.search).get(RETURN_VIEW_PARAM),
+  );
+
+  return returnView ?? "home";
 }
 
 /**
@@ -56,14 +76,20 @@ function subscribe(onChange: () => void): () => void {
  *
  * Dadurch bleibt die Ansicht beim Neuladen erhalten.
  * Wechsel ersetzen den aktuellen Verlaufseintrag und
- * legen keinen neuen an.
+ * legen keinen neuen an. Ein eventueller Rücksprung-
+ * Parameter wird dabei entfernt.
  */
 export function useAppView(): [AppView, (nextView: AppView) => void] {
-  const view = useSyncExternalStore(subscribe, readViewFromHash, getServerView);
+  const view = useSyncExternalStore(
+    subscribe,
+    readViewFromLocation,
+    getServerView,
+  );
 
   const setView = useCallback((nextView: AppView) => {
     const url = new URL(window.location.href);
 
+    url.searchParams.delete(RETURN_VIEW_PARAM);
     url.hash = nextView === "home" ? "" : nextView;
 
     window.history.replaceState(
@@ -77,4 +103,3 @@ export function useAppView(): [AppView, (nextView: AppView) => void] {
 
   return [view, setView];
 }
-

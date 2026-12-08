@@ -12,9 +12,11 @@ import {
   type SpotifyClientConfig,
 } from "@/lib/spotify/auth";
 
+import { RETURN_TO_COOKIE, parseReturnTo } from "@/lib/spotify/returnTo";
+
 /**
- * Lebensdauer der temporären Anmelde-Cookies (State und
- * PKCE Verifier): 10 Minuten.
+ * Lebensdauer der temporären Anmelde-Cookies (State,
+ * PKCE Verifier und Rücksprungziel): 10 Minuten.
  */
 const TEMP_COOKIE_MAX_AGE = 600;
 
@@ -24,13 +26,13 @@ const TEMP_COOKIE_MAX_AGE = 600;
  * Pfad /api/auth: Die Cookies werden nur an die
  * Auth-Routen geschickt, nicht an die restliche App.
  */
-function tempCookieOptions() {
+function tempCookieOptions(maxAge = TEMP_COOKIE_MAX_AGE) {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
     path: "/api/auth",
-    maxAge: TEMP_COOKIE_MAX_AGE,
+    maxAge,
   };
 }
 
@@ -64,10 +66,14 @@ function configMissing(request: NextRequest, missing: string[]): NextResponse {
  * Startet die Spotify-Authentifizierung.
  *
  * GET /api/auth/login
+ * GET /api/auth/login?returnTo=setup
  *
  * mode "secret": App von YearWeGo, wie bisher.
  * mode "pkce":   eigene App der Person (Client ID aus dem
  *                Cookie), Anmeldung mit PKCE ohne Secret.
+ *
+ * returnTo wird nur aus einer festen Liste angenommen und
+ * für den Callback in einem kurzlebigen Cookie gemerkt.
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
   let clientConfig: SpotifyClientConfig;
@@ -94,6 +100,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   if (clientConfig.mode === "pkce" && !SPOTIFY_CONFIG.redirectUri) {
     return configMissing(request, ["SPOTIFY_REDIRECT_URI"]);
   }
+
+  const returnTo = parseReturnTo(request.nextUrl.searchParams.get("returnTo"));
 
   try {
     const state = generateState();
@@ -132,6 +140,16 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         codeVerifier,
         tempCookieOptions(),
       );
+    }
+
+    /**
+     * Rücksprungziel merken. Ohne gültiges Ziel wird ein
+     * eventuell noch vorhandenes altes Cookie gelöscht.
+     */
+    if (returnTo) {
+      response.cookies.set(RETURN_TO_COOKIE, returnTo, tempCookieOptions());
+    } else {
+      response.cookies.set(RETURN_TO_COOKIE, "", tempCookieOptions(0));
     }
 
     return response;

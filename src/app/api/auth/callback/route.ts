@@ -9,6 +9,8 @@ import {
   type SpotifyClientConfig,
 } from "@/lib/spotify/auth";
 
+import { RETURN_TO_COOKIE, parseReturnTo } from "@/lib/spotify/returnTo";
+
 /**
  * Antwort von Spotify beim erfolgreichen Token-Austausch.
  */
@@ -60,15 +62,19 @@ function getAppOrigin(request: NextRequest): string {
 }
 
 /**
- * Entfernt die temporären Anmelde-Cookies (State und
- * PKCE Verifier).
+ * Entfernt die temporären Anmelde-Cookies (State,
+ * PKCE Verifier und Rücksprungziel).
  *
  * Wichtig: Der Pfad muss exakt dem Pfad beim Setzen
  * entsprechen ("/api/auth"), sonst wird das Cookie
  * nicht gelöscht.
  */
 function clearTempCookies(response: NextResponse): void {
-  for (const name of ["spotify_auth_state", PKCE_VERIFIER_COOKIE]) {
+  for (const name of [
+    "spotify_auth_state",
+    PKCE_VERIFIER_COOKIE,
+    RETURN_TO_COOKIE,
+  ]) {
     response.cookies.set(name, "", {
       httpOnly: true,
       secure: isProduction,
@@ -190,6 +196,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       request.cookies.get(PKCE_VERIFIER_COOKIE)?.value ?? null;
 
     /**
+     * Rücksprungziel aus der Login-Route, erneut gegen
+     * die feste Liste geprüft.
+     */
+    const returnTo = parseReturnTo(request.cookies.get(RETURN_TO_COOKIE)?.value);
+
+    /**
      * Spotify hat einen Fehler zurückgegeben,
      * z. B. "access_denied" bei Abbruch durch die Person.
      */
@@ -243,11 +255,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const expiresAt = Date.now() + tokens.expires_in * 1000;
 
     /**
-     * Erfolgreich: zurück zur Startseite auf demselben Host,
-     * auf dem die Cookies gesetzt werden.
+     * Erfolgreich: zurück zur App auf demselben Host, auf dem
+     * die Cookies gesetzt werden. Mit Rücksprungziel direkt
+     * in die gemerkte Ansicht, z. B. den Assistenten.
      */
+    const targetPath = returnTo ? `/?view=${returnTo}` : "/";
+
     const response = NextResponse.redirect(
-      new URL("/", getAppOrigin(request)),
+      new URL(targetPath, getAppOrigin(request)),
     );
 
     response.cookies.set(

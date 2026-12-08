@@ -4,19 +4,20 @@ import { useEffect, useId, useRef, useState } from "react";
 
 /**
  * Gesamtzahl der Schritte des Assistenten.
- * Schritte 4 bis 7 folgen später.
  */
 const TOTAL_STEPS = 7;
 
-/**
- * Bisher umgesetzte Schritte.
- */
-type WizardStep = 1 | 2 | 3;
+export type WizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /**
  * Feste Adresse des Spotify-Dashboards.
  */
 const SPOTIFY_DASHBOARD_URL = "https://developer.spotify.com/dashboard";
+
+/**
+ * Anmeldung mit Rückkehr in den Assistenten.
+ */
+const LOGIN_WITH_RETURN_PATH = "/api/auth/login?returnTo=setup";
 
 /**
  * Vorgaben zum Kopieren für "Create app".
@@ -28,6 +29,27 @@ const APP_DESCRIPTION = "Privates Musikquiz";
  * Wie lange "Kopiert" angezeigt wird.
  */
 const COPIED_RESET_MS = 2000;
+
+/**
+ * Format einer Spotify Client ID:
+ * genau 32 Zeichen, nur Ziffern und Kleinbuchstaben a-f.
+ */
+const CLIENT_ID_LENGTH = 32;
+const CLIENT_ID_PATTERN = /^[0-9a-f]{32}$/;
+
+/**
+ * Pixel-Grafik des Hakens (8 × 8). X = Pixel, . = transparent.
+ */
+const CHECK_PIXELS = [
+  "........",
+  "......XX",
+  ".....XX.",
+  "X...XX..",
+  "XX.XX...",
+  ".XXX....",
+  "..X.....",
+  "........",
+] as const;
 
 type SetupWizardProps = {
   /**
@@ -46,12 +68,91 @@ type SetupWizardProps = {
   onReloadStatus: () => void;
 
   /**
+   * true, wenn angemeldet und Zugangsstufe 2.
+   */
+  isConnected: boolean;
+
+  /**
+   * true, solange Anmeldung oder Zugangsstufe noch geprüft werden.
+   */
+  isCheckingConnection: boolean;
+
+  /**
    * Assistent verlassen (zurück zur Startseite).
    */
   onExit: () => void;
 };
 
 type CopyState = "idle" | "copied" | "failed";
+
+/**
+ * Ergebnis der Sofortprüfung der Client ID.
+ */
+type ClientIdCheck = {
+  isValid: boolean;
+  message: string;
+};
+
+/**
+ * Entfernt Leerzeichen und Zeilenumbrüche und wandelt in
+ * Kleinbuchstaben um, z. B. nach dem Einfügen.
+ */
+function normalizeClientId(value: string): string {
+  return value.replace(/\s+/g, "").toLowerCase();
+}
+
+/**
+ * Prüft die Client ID und liefert einen passenden Hinweis.
+ */
+function checkClientId(value: string): ClientIdCheck {
+  if (value.length === 0) {
+    return {
+      isValid: false,
+      message: "Füge hier die Client ID deiner App ein.",
+    };
+  }
+
+  if (/[^0-9a-f]/.test(value)) {
+    return {
+      isValid: false,
+      message: "Erlaubt sind nur die Ziffern 0–9 und die Buchstaben a–f.",
+    };
+  }
+
+  if (!CLIENT_ID_PATTERN.test(value)) {
+    return {
+      isValid: false,
+      message: `${value.length} von ${CLIENT_ID_LENGTH} Zeichen.`,
+    };
+  }
+
+  return { isValid: true, message: "Das Format passt." };
+}
+
+/**
+ * true, wenn die Seite gerade nach der Anmeldung über
+ * "?view=setup" in den Assistenten zurückgeleitet wurde.
+ */
+function isReturnFromLogin(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return new URLSearchParams(window.location.search).get("view") === "setup";
+}
+
+/**
+ * Liest die Fehlermeldung aus einer JSON-Antwort der API.
+ */
+function readErrorMessage(data: unknown): string | null {
+  if (typeof data !== "object" || data === null) {
+    return null;
+  }
+
+  const error = (data as Record<string, unknown>).error;
+
+  return typeof error === "string" ? error : null;
+}
 
 /**
  * Kopiert über die markierte Auswahl im Eingabefeld.
@@ -71,6 +172,37 @@ function copyWithSelection(input: HTMLInputElement | null): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Grüner Pixel-Haken.
+ */
+function PixelCheck() {
+  return (
+    <svg
+      viewBox="0 0 8 8"
+      width="24"
+      height="24"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      {CHECK_PIXELS.flatMap((row, y) =>
+        Array.from(row).map((pixel, x) =>
+          pixel === "X" ? (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width={1}
+              height={1}
+              fill="#7fd36a"
+            />
+          ) : null,
+        ),
+      )}
+    </svg>
+  );
 }
 
 type CopyFieldProps = {
@@ -180,22 +312,72 @@ function CopyField({ label, value, hint }: CopyFieldProps) {
 /**
  * Assistent zum Einrichten eines eigenen Spotify-Zugangs.
  *
- * Teil 1: Premium-Abfrage, Spotify-Dashboard öffnen,
- * Werte für "Create app" kopieren.
+ * 1. Premium-Abfrage
+ * 2. Spotify-Dashboard öffnen
+ * 3. Werte für "Create app" kopieren
+ * 4. Client ID eintragen
+ * 5. Speichern und Verbindung testen
+ * 6. Verbindung prüfen (nach Rückkehr von Spotify)
+ * 7. Fertig
  */
 export default function SetupWizard({
   redirectUri,
   isStatusLoading,
   onReloadStatus,
+  isConnected,
+  isCheckingConnection,
   onExit,
 }: SetupWizardProps) {
-  const [step, setStep] = useState<WizardStep>(1);
+  /**
+   * Rückkehr von der Anmeldung: direkt bei Schritt 6 weiter.
+   * Der Assistent wird nur im Browser angezeigt, nie vom
+   * Server vorgerendert, daher ist das Lesen der Adresse hier
+   * unproblematisch.
+   */
+  const [returnedFromLogin] = useState(isReturnFromLogin);
+
+  const [step, setStep] = useState<WizardStep>(returnedFromLogin ? 6 : 1);
 
   const [hasPremium, setHasPremium] = useState<boolean | null>(null);
+
+  const [clientId, setClientId] = useState("");
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const clientIdInputId = useId();
+
+  const clientIdStatusId = useId();
 
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const isFirstRenderRef = useRef(true);
+
+  const clientIdCheck = checkClientId(clientId);
+
+  /**
+   * Nach der Rückkehr den Parameter "?view=setup" aus der
+   * Adresse entfernen und stattdessen den Anker "#setup"
+   * setzen. So bleibt die Ansicht beim Neuladen erhalten,
+   * ohne erneut bei Schritt 6 zu starten.
+   */
+  useEffect(() => {
+    if (!returnedFromLogin) {
+      return;
+    }
+
+    const url = new URL(window.location.href);
+
+    url.searchParams.delete("view");
+    url.hash = "setup";
+
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [returnedFromLogin]);
 
   /**
    * Bei jedem Schrittwechsel den Fokus auf die Überschrift
@@ -219,7 +401,49 @@ export default function SetupWizard({
       return;
     }
 
-    setStep((current) => (current === 3 ? 2 : 1));
+    setStep((current) => (current > 1 ? ((current - 1) as WizardStep) : 1));
+  };
+
+  /**
+   * Client ID speichern und danach zur Spotify-Anmeldung
+   * mit Rückkehr in den Assistenten weiterleiten.
+   */
+  const handleSave = async () => {
+    if (!clientIdCheck.isValid || isSaving) {
+      return;
+    }
+
+    setIsSaving(true);
+    setSaveError(null);
+
+    try {
+      const response = await fetch("/api/auth/client-id", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId }),
+      });
+
+      if (!response.ok) {
+        const data: unknown = await response.json().catch(() => null);
+
+        setSaveError(
+          readErrorMessage(data) ??
+            `Speichern fehlgeschlagen (HTTP ${response.status}).`,
+        );
+        setIsSaving(false);
+
+        return;
+      }
+
+      window.location.assign(
+        new URL(LOGIN_WITH_RETURN_PATH, window.location.origin).toString(),
+      );
+    } catch {
+      setSaveError("Keine Verbindung zum Server. Prüfe deine Internetverbindung.");
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -381,15 +605,221 @@ export default function SetupWizard({
 
           <button
             type="button"
-            disabled
+            onClick={() => setStep(4)}
             className="px-btn px-btn-mana mt-6"
           >
             Weiter
           </button>
+        </div>
+      )}
 
-          <p className="mt-3 text-center text-xs text-mist">
-            Die nächsten Schritte folgen in Kürze.
+      {step === 4 && (
+        <div>
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="px-heading mt-2 mb-4 text-xl outline-none"
+          >
+            Client ID eintragen
+          </h2>
+
+          <ol className="mb-5 list-decimal space-y-2 pl-5 text-sm text-mist">
+            <li>Öffne im Spotify-Dashboard deine neue App „YearWeGo“.</li>
+            <li>
+              Tippe auf <span className="font-semibold text-white">„Settings“</span>.
+            </li>
+            <li>
+              Unter „Basic Information“ steht die{" "}
+              <span className="font-semibold text-white">Client ID</span>.
+              Kopiere sie und füge sie hier ein. Das Client Secret brauchst du
+              nicht.
+            </li>
+          </ol>
+
+          <label
+            htmlFor={clientIdInputId}
+            className="mb-2 block text-sm font-semibold"
+          >
+            Client ID
+          </label>
+
+          <input
+            id={clientIdInputId}
+            type="text"
+            value={clientId}
+            onChange={(event) =>
+              setClientId(normalizeClientId(event.target.value))
+            }
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-invalid={clientId.length > 0 && !clientIdCheck.isValid}
+            aria-describedby={clientIdStatusId}
+            className="px-input"
+          />
+
+          <p
+            id={clientIdStatusId}
+            role="status"
+            className={
+              clientIdCheck.isValid
+                ? "mt-2 text-xs font-semibold text-[#7fd36a]"
+                : clientId.length > 0
+                  ? "mt-2 text-xs text-[#ffb4aa]"
+                  : "mt-2 text-xs text-mist"
+            }
+          >
+            {clientIdCheck.message}
           </p>
+
+          <button
+            type="button"
+            onClick={() => setStep(5)}
+            disabled={!clientIdCheck.isValid}
+            className="px-btn px-btn-mana mt-6"
+          >
+            Weiter
+          </button>
+        </div>
+      )}
+
+      {step === 5 && (
+        <div>
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="px-heading mt-2 mb-4 text-xl outline-none"
+          >
+            Speichern und Verbindung testen
+          </h2>
+
+          <p className="text-sm text-mist">
+            Die Client ID wird nur auf diesem Gerät gespeichert. Danach leitet
+            YearWeGo dich zu Spotify weiter. Dort bestätigst du den Zugriff
+            für deine App und kommst automatisch hierher zurück.
+          </p>
+
+          <div className="px-slot mt-5 p-4">
+            <p className="text-xs text-mist">Client ID</p>
+
+            <p className="mt-1 font-mono text-sm break-all">{clientId}</p>
+          </div>
+
+          <p className="mt-5 text-xs text-mist">
+            Hinweis: Eine bestehende Spotify-Anmeldung auf diesem Gerät wird
+            dabei beendet.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            disabled={!clientIdCheck.isValid || isSaving}
+            className="px-btn px-btn-grass mt-6"
+          >
+            {isSaving ? "Wird gespeichert …" : "Speichern und Verbindung testen"}
+          </button>
+
+          {saveError && (
+            <div role="alert" className="px-alert mt-6 p-4 text-sm">
+              {saveError}
+            </div>
+          )}
+        </div>
+      )}
+
+      {step === 6 && (
+        <div>
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="px-heading mt-2 mb-4 text-xl outline-none"
+          >
+            Verbindung prüfen
+          </h2>
+
+          {isCheckingConnection ? (
+            <div role="status" className="px-slot p-4 text-sm text-mist">
+              Verbindung wird geprüft …
+            </div>
+          ) : isConnected ? (
+            <div>
+              <div
+                role="status"
+                className="px-success flex items-center justify-center gap-3 p-4"
+              >
+                <PixelCheck />
+
+                <span className="font-semibold">Verbunden</span>
+              </div>
+
+              <p className="mt-4 text-sm text-mist">
+                Deine eigene Spotify-App ist eingerichtet und angemeldet.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setStep(7)}
+                className="px-btn px-btn-mana mt-6"
+              >
+                Weiter
+              </button>
+            </div>
+          ) : (
+            <div>
+              <div role="alert" className="px-alert p-4 text-sm">
+                <p className="font-semibold">Noch nicht verbunden.</p>
+
+                <ul className="mt-3 list-disc space-y-1 pl-5">
+                  <li>Ist die Redirect URI exakt so eingetragen?</li>
+                  <li>Sind „Web API“ und „Web Playback SDK“ angehakt?</li>
+                  <li>Hast du die Anmeldung bei Spotify bestätigt?</li>
+                </ul>
+              </div>
+
+              <a
+                href={LOGIN_WITH_RETURN_PATH}
+                className="px-btn px-btn-grass mt-6"
+              >
+                Erneut anmelden
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setStep(4)}
+                className="px-btn px-btn-stone mt-6"
+              >
+                Client ID ändern
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {step === 7 && (
+        <div>
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="px-heading mt-2 mb-4 text-xl outline-none"
+          >
+            Fertig!
+          </h2>
+
+          <ul className="list-disc space-y-2 pl-5 text-sm text-mist">
+            <li>YearWeGo nutzt jetzt deine eigene Spotify-App.</li>
+            <li>Die Musik läuft über dein Spotify-Premium-Konto.</li>
+            <li>Die Einstellung gilt nur auf diesem Gerät.</li>
+            <li>Im Menü steht jetzt „Zugang: Eigener Zugang“.</li>
+          </ul>
+
+          <button
+            type="button"
+            onClick={onExit}
+            className="px-btn px-btn-grass mt-6"
+          >
+            Zum Spiel
+          </button>
         </div>
       )}
 
@@ -403,3 +833,4 @@ export default function SetupWizard({
     </section>
   );
 }
+

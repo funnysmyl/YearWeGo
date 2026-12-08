@@ -115,6 +115,8 @@ export default function Home() {
   /**
    * Aktuell gewählte Ansicht. Steht im Anker der Adresse
    * (z. B. "#setup") und bleibt so beim Neuladen erhalten.
+   * Nach der Anmeldung kann der Callback per "?view=setup"
+   * in eine Ansicht zurückleiten.
    */
   const [view, setView] = useAppView();
 
@@ -448,6 +450,8 @@ export default function Home() {
             redirectUri={accessLevel.redirectUri}
             isStatusLoading={accessLevel.isLoading}
             onReloadStatus={() => void accessLevel.reload()}
+            isConnected={auth.isAuthenticated && accessLevel.level === 2}
+            isCheckingConnection={auth.isLoading || accessLevel.isLoading}
             onExit={() => setView("home")}
           />
         )}
