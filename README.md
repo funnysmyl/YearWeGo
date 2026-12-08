@@ -8,13 +8,19 @@ Das Projekt besteht aus **zwei Teilen**:
 
 | Teil | Wozu | Technik |
 |---|---|---|
-| **Web-App „YearWeGo“** | Karte scannen, Song über Spotify abspielen, nächste Karte | Next.js 16, React 19, Tailwind CSS 4, Spotify Web Playback SDK, html5-qrcode, gehostet auf Vercel |
+| **Web-App „YearWeGo“** | Karte scannen, Song über Spotify abspielen, nächste Karte; Seitenmenü mit Zugangsstufen und Assistent für einen eigenen Spotify-Zugang | Next.js 16, React 19, Tailwind CSS 4, Spotify Web Playback SDK, html5-qrcode, gehostet auf Vercel |
 | **Druck-Werkzeuge** | Songliste pflegen und druckfertige Karten (PDF) erzeugen | 2 Python-Skripte im Ordner `scripts/` |
 
 > **Kurz gesagt, wie alles zusammenhängt:**
 > `Hitster.xlsx` (deine Songliste) → **Schritt 1** → `src/data/songs.json` (Datenbank der App)
 > `songs.json` → **Schritt 2** → `ausgabe/druck/<Datum>_Druck_….pdf` (geht zur Druckerei)
 > Die QR-Codes erzeugt Schritt 2 **selbst** aus dem Spotify-Link in der Excel. Von Hand musst du nur noch die Excel pflegen.
+
+> **Neu (Dezember 2026):** YearWeGo ist für 10–20 Personen ausgelegt. Spotify erlaubt pro App nur 5 Nutzer,
+> deshalb kann jede Person über einen Assistenten ihre **eigene Spotify-App** anlegen und nur deren Client ID eintragen
+> (ohne Secret). Details in [Abschnitt 5.2–5.6](#52-zugangsstufen).
+> Grundlage ist das Gesamtkonzept „YearWeGo – Stufen, Playlists, eigener Spotify-Zugang“ (7. 12. 2026);
+> umgesetzt sind Phase 1 (Menü und Stufenlogik) und Phase 2 (eigener Spotify-Zugang), siehe [Abschnitt 13](#13-projektstand--offene-punkte).
 
 ---
 
@@ -24,11 +30,11 @@ Das Projekt besteht aus **zwei Teilen**:
 2. [Neuer Rechner: einmalige Einrichtung](#2-einmalige-einrichtung)
 3. [Web-App lokal starten](#3-web-app-lokal-starten)
 4. [Web-App online & aufs Handy (Vercel)](#4-web-app-online--aufs-handy-vercel)
-5. [So funktioniert die App](#5-so-funktioniert-die-app)
+5. [So funktioniert die App](#5-so-funktioniert-die-app) – Spielablauf, Zugangsstufen, Menü, eigener Spotify-Zugang
 6. [Karten erstellen – Schritt 1: Excel → songs.json](#6-karten-erstellen--schritt-1-excel--songsjson)
 7. [Karten erstellen – Schritt 2: Druck-PDF](#7-karten-erstellen--schritt-2-druck-pdf)
 8. [Neue Songs hinzufügen (Routine)](#8-neue-songs-hinzufügen)
-9. [Für andere: das Spiel selbst nachbauen](#9-für-andere-das-spiel-selbst-nachbauen)
+9. [Für andere: mitspielen oder nachbauen](#9-für-andere-mitspielen-oder-nachbauen)
 10. [In der Druckerei](#10-in-der-druckerei)
 11. [Referenz: QR-Codes, Farben, Optionen](#11-referenz-qr-codes-farben-optionen)
 12. [Fehlerbehebung](#12-fehlerbehebung)
@@ -58,25 +64,42 @@ hitster-diy/
 │  └─ generate_print_sheets.py  ← Schritt 2: songs.json → Druck-PDF (inkl. QR-Codes)
 └─ src/
    ├─ app/
-   │  ├─ page.tsx               ← Startseite / Spielablauf
+   │  ├─ page.tsx               ← Startseite: Spielablauf, Seitenmenü, Ansichten, „Zugang zurücksetzen“
    │  ├─ layout.tsx             ← Pixel-Schrift, Home-Bildschirm-Einstellungen (iPhone)
-   │  ├─ globals.css            ← Pixel-Look (Nachthimmel, Panels, Buttons)
+   │  ├─ globals.css            ← Pixel-Look (Nachthimmel, Panels, Buttons, Seitenmenü)
    │  └─ api/
-   │     ├─ auth/               ← Spotify-Login: login, callback, token, logout
+   │     ├─ auth/
+   │     │  ├─ login/           ← startet die Anmeldung (Secret oder PKCE)
+   │     │  ├─ callback/        ← Rückkehr von Spotify, Token-Tausch, Kontoprüfung
+   │     │  ├─ token/           ← liefert/erneuert den Access Token
+   │     │  ├─ logout/          ← löscht die Token-Cookies (POST)
+   │     │  ├─ status/          ← angemeldet? eigene Client ID? Redirect URI (ohne Geheimnisse)
+   │     │  └─ client-id/       ← eigene Client ID setzen (POST) oder zurücksetzen (DELETE)
    │     └─ spotify/resolve/    ← löst Spotify-Kurzlinks (spotify.link/…) auf
    ├─ components/
    │  ├─ auth/SpotifyAuth.tsx   ← Spotify-Panel (Anmelden/Abmelden)
    │  ├─ scanner/QRScanner.tsx  ← Kamera + QR-Erkennung
    │  ├─ game/GameScreen.tsx    ← Rundenbildschirm (Play/Pause, Nächste Karte)
    │  ├─ player/SpotifyPlayer.tsx
-   │  └─ ui/ReloadButton.tsx    ← Neuladen-Pfeil oben rechts
+   │  ├─ setup/
+   │  │  ├─ SetupWizard.tsx     ← Assistent „Eigenen Spotify-Zugang einrichten“ (7 Schritte)
+   │  │  ├─ FriendAccess.tsx    ← „Client ID eines Freundes eingeben“
+   │  │  ├─ FriendsGuide.tsx    ← Anleitung „Freunde freischalten“
+   │  │  ├─ ClientIdField.tsx   ← Eingabefeld Client ID mit Sofortprüfung
+   │  │  └─ setupLogin.ts       ← Client ID speichern + Anmeldung starten (gemeinsam genutzt)
+   │  └─ ui/
+   │     ├─ MenuButton.tsx      ← drei Striche oben links
+   │     ├─ SideMenu.tsx        ← Seitenmenü (von links, Tastatur, Escape, Fokusfalle)
+   │     ├─ menuItems.tsx       ← alle Menüpunkte mit Mindeststufe
+   │     ├─ ConfirmDialog.tsx   ← Bestätigungsdialog (z. B. „Zugang zurücksetzen?“)
+   │     └─ ReloadButton.tsx    ← Neuladen-Pfeil oben rechts
    ├─ data/songs.json           ← Song-Datenbank der App (von Schritt 1 erzeugt)
-   ├─ hooks/                    ← useSpotifyAuth, useSpotifyPlayer
+   ├─ hooks/                    ← useSpotifyAuth, useSpotifyPlayer, useAccessLevel, useAppView
    ├─ lib/
    │  ├─ game/                  ← Spielzustand, Song-Suche
    │  ├─ scanner/parseQR.ts     ← erkennt, was im QR-Code steht
-   │  └─ spotify/               ← OAuth, Web-API-Client, Player
-   └─ types/                    ← Typen (Song, Spiel, Spotify-Player)
+   │  └─ spotify/               ← OAuth inkl. PKCE (auth.ts), Rücksprungziele (returnTo.ts), Web-API-Client, Player
+   └─ types/                    ← Typen (Song, Spiel, Zugangsstufen/Ansichten, Spotify-Player)
 ```
 
 ### Aufbau der Excel (`Hitster.xlsx`)
@@ -188,12 +211,17 @@ python -m pip install opencv-contrib-python-headless
 
 ### 3.1 Spotify-App anlegen (einmalig)
 
-Voraussetzungen von Spotify (Stand 2026):
+Diese App ist **deine** App (Zugangsstufe 1). Ihre Zugangsdaten stehen in den Umgebungsvariablen.
+Weitere Personen brauchen das hier nicht, sie richten ihren Zugang später in der App selbst ein ([Abschnitt 5.3](#53-eigener-spotify-zugang-stufe-2)).
+
+Voraussetzungen von Spotify (Stand Dezember 2026):
 
 - Der Besitzer der Spotify-Entwickler-App braucht **Spotify Premium**.
-- Pro Entwickler gibt es **eine** App im „Development Mode“ mit **höchstens 5 freigeschalteten Nutzern**.
+- Jede App im „Development Mode“ erlaubt **höchstens 5 freigeschaltete Nutzer**.
+- Seit Juli 2026 sind pro Entwicklerkonto bis zu 25 Apps möglich. Das bringt aber **keine zusätzlichen Nutzer**, weil Nutzer- und API-Kontingent für das ganze Konto gelten. Mehr Personen gehen nur über eigene Apps anderer Leute (Stufe 2).
 - Als Rückleitungs-Adresse ist **`localhost` verboten**. Lokal muss **`127.0.0.1`** benutzt werden, online eine **`https://`**-Adresse.
 - Das Abspielen im Browser (Web Playback SDK) funktioniert nur mit einem **Premium-Konto**.
+- Die Spotify Developer Policy verbietet Spiele und Quizze mit Spotify-Daten. YearWeGo bleibt deshalb **privat** und wird nicht öffentlich beworben.
 
 Schritte:
 
@@ -207,6 +235,7 @@ Schritte:
    - Nutzungsbedingungen akzeptieren → **„Save“**
 3. In der App auf **„Settings“** gehen: **Client ID** kopieren, dann **„View client secret“** und das **Client Secret** kopieren.
 4. Mitspieler mit eigenem Spotify-Konto: unter **„User Management“** deren Name und Spotify-E-Mail eintragen (max. 5).
+   Empfohlene Platzplanung: **4 Plätze für Stufe 1, 1 Platz als Reserve zum Testen**. Alle weiteren Personen gehen über Stufe 2.
 
 ### 3.2 Zugangsdaten eintragen
 
@@ -222,6 +251,9 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:3000/api/auth/callback
 ```
 
 4. Speichern. ⚠️ Diese Datei **niemals** ins Git hochladen oder weitergeben. Das Secret ist wie ein Passwort.
+
+`SPOTIFY_REDIRECT_URI` gilt für **alle** Anmeldungen, auch für die eigenen Apps anderer Personen (Stufe 2).
+Der Assistent zeigt genau diesen Wert zum Kopieren an. Wer lokal mit einer eigenen App testet, muss daher die `127.0.0.1`-Adresse in seiner App eintragen.
 
 ### 3.3 Starten
 
@@ -265,6 +297,8 @@ Am Handy braucht die Kamera eine **`https://`**-Adresse. Deshalb läuft die App 
 
 Danach wird bei jedem `git push` automatisch neu veröffentlicht.
 
+> Ändert sich die Vercel-Adresse, müssen **alle** Personen der Stufe 2 die neue Redirect URI in ihrer eigenen Spotify-App nachtragen.
+
 ### 4.2 Auf den Home-Bildschirm legen (iPhone)
 
 1. Die Vercel-Adresse in **Safari** öffnen.
@@ -276,15 +310,20 @@ Gut zu wissen:
 - In der Home-Bildschirm-App gibt es kein „Zum Aktualisieren ziehen“. Dafür ist oben rechts der **rote Pfeil im Kreis** (Neuladen-Button).
 - Nach einem Update zeigt iOS manchmal noch den alten Stand. Dann den Neuladen-Button tippen, oder die App ganz schließen und neu öffnen.
 - Kamera- und Spotify-Freigabe werden für die Home-Bildschirm-App separat abgefragt.
+- Die Home-Bildschirm-App hat eigene Cookies. Eine in Safari gespeicherte Client ID gilt dort **nicht**, der Zugang wird in der Home-Bildschirm-App getrennt eingerichtet.
 
 ---
 
 ## 5. So funktioniert die App
 
+### 5.1 Spielablauf (Karten scannen)
+
 1. **Mit Spotify anmelden** → Spotify fragt nach Erlaubnis → zurück zur App. Die Anmeldung bleibt gespeichert (Tokens als sichere HttpOnly-Cookies).
 2. Der **Spotify-Player verbindet sich automatisch**. Ist er bereit, erscheint unter dem Spotify-Panel die grüne Zeile **„Spotify-Player bereit“**. Klappt es nicht, gibt es den Button **„Player neu verbinden“**.
 3. **„Karte scannen“** → Kamera erlauben → QR-Code vor die Kamera halten. Die Seite scrollt den Scanner automatisch in die Bildschirmmitte.
 4. Sobald der Code erkannt ist, **startet der Song sofort**. Im Rundenbildschirm gibt es Play/Pause und **„Nächste Karte“** (stoppt die Musik und öffnet direkt wieder die Kamera).
+
+Wechselst du während einer Runde ins Menü oder eine andere Ansicht, läuft die Runde weiter und ist beim Zurückkehren unverändert da.
 
 **Welche QR-Inhalte die App versteht:**
 
@@ -297,7 +336,131 @@ Gut zu wissen:
 
 Ein abgelehnter Code wird gemerkt und nicht ständig neu gemeldet.
 
-**Design:** Pixel-Look im Stil eines Sandbox-Spiels: Pixel-Schrift (*Pixelify Sans*), Nachthimmel mit Sternen, blockige Buttons. Alle Farben und Bausteine (`px-panel`, `px-btn`, `px-reload` …) stehen in `src/app/globals.css`.
+**Design:** Pixel-Look im Stil eines Sandbox-Spiels: Pixel-Schrift (*Pixelify Sans*), Nachthimmel mit Sternen, blockige Buttons. Alle Farben und Bausteine (`px-panel`, `px-btn`, `px-drawer`, `px-reload` …) stehen in `src/app/globals.css`.
+
+### 5.2 Zugangsstufen
+
+Jedes Gerät hat eine von drei Stufen. Sie wird über `GET /api/auth/status` ermittelt (Hook `useAccessLevel`) und steht oben im Menü als **„Zugang: Gast / Basis / Eigener Zugang“**.
+
+| Stufe | Name im Menü | Wann | Belegt Plätze in deiner Spotify-App |
+|---|---|---|---|
+| 0 | Gast | keine Spotify-Anmeldung, keine eigene Client ID | nein |
+| 1 | Basis | angemeldet über **deine** App (Client ID + Secret aus den Umgebungsvariablen) | ja (User Management, max. 5) |
+| 2 | Eigener Zugang | auf dem Gerät ist eine **eigene Client ID** gespeichert (eigene App oder die App eines Freundes) | nein |
+
+- Die Stufe gilt **pro Gerät und Browser**. Ein Konto gibt es nicht.
+- Stufe 2 gilt, sobald die Client ID gespeichert ist, auch wenn die Anmeldung danach noch fehlschlägt.
+- Wer über die Client ID eines Freundes angemeldet ist, hat ebenfalls Stufe 2 und sieht alle Menüpunkte der Stufe 2.
+- Stufe 3 (Konto, geräteübergreifend) ist im Konzept optional und noch nicht gebaut.
+
+### 5.3 Seitenmenü
+
+Die **drei Striche oben links** öffnen das Menü von links. Es schließt per **Escape**, **Tipp auf den Hintergrund**, **„Schließen“** oder erneutem Tipp auf die drei Striche. Mit der Tastatur bleibt der Fokus im Menü (Tab / Umschalt+Tab), danach springt er zurück auf den Menü-Button. Solange es offen ist, scrollt die Seite dahinter nicht.
+
+Das Menü zeigt nur, was auf der aktuellen Stufe nutzbar ist:
+
+| Bereich | Menüpunkt | ab Stufe | Stand |
+|---|---|---|---|
+| Spiel-Modi | Karten scannen | 0 | ✅ |
+| Spiel-Modi | Digital mit Playlist | 2 | „Kommt bald“ (Phase 4) |
+| Playlists | Playlists auswählen | 2 | „Kommt bald“ (Phase 3) |
+| Playlists | Jahre prüfen | 2 | „Kommt bald“ (Phase 4) |
+| Nutzung & Rechte | Eigenen Spotify-Zugang einrichten | 0 | ✅ Assistent ([5.4](#54-eigener-spotify-zugang-stufe-2)) |
+| Nutzung & Rechte | Client ID eines Freundes eingeben | 0 | ✅ ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
+| Nutzung & Rechte | Freunde freischalten | 2 | ✅ Anleitung ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
+| Nutzung & Rechte | Zugang zurücksetzen | 1 | ✅ ([5.6](#56-zugang-zurücksetzen)) |
+| Hilfe | Hilfe | 0 | „Kommt bald“ (Phase 5) |
+| Hilfe | Datenschutz | 0 | „Kommt bald“ (Phase 5) |
+
+Die gewählte Ansicht steht im Anker der Adresse (z. B. `…/#setup`) und bleibt beim Neuladen erhalten.
+Reicht die Stufe für eine Ansicht nicht (mehr), z. B. nach dem Zurücksetzen, zeigt die App die Startseite.
+Alle Menüpunkte samt Mindeststufe stehen in `src/components/ui/menuItems.tsx`.
+
+### 5.4 Eigener Spotify-Zugang (Stufe 2)
+
+Jede Person legt **einmalig eine eigene Spotify-App** an und gibt **nur deren Client ID** ein. Die Anmeldung läuft dann mit **PKCE** (eine OAuth-Variante ohne Client Secret).
+Die Client ID ist kein Geheimnis und liegt nur als Cookie auf dem Gerät. Jede Person verbraucht dabei ihr eigenes API-Kontingent, deins wird entlastet.
+
+**Menü → „Eigenen Spotify-Zugang einrichten“** startet den Assistenten (etwa 5 Minuten):
+
+| Schritt | Inhalt |
+|---|---|
+| 1 | „Hast du Spotify Premium?“ – ohne Premium geht es nicht (Hinweis) |
+| 2 | Button **„Spotify-Entwicklerseite öffnen“** (fester Link auf `developer.spotify.com/dashboard`, neuer Tab) |
+| 3 | Werte für „Create app“ mit **Kopieren-Buttons**: App name `YearWeGo`, Beschreibung `Privates Musikquiz`, **Redirect URI** (kommt vom Server, exakt übernehmen). Danach Haken bei **Web API** und **Web Playback SDK**, „Save“ |
+| 4 | **Client ID** eintragen, mit Sofortprüfung (genau 32 Zeichen, nur 0–9 und a–f; Leerzeichen und Großbuchstaben werden beim Einfügen bereinigt) |
+| 5 | **„Speichern und Verbindung testen“**: Client ID wird gespeichert, eine bestehende Anmeldung auf dem Gerät endet, dann geht es zu Spotify |
+| 6 | **Verbindung prüfen** nach der Rückkehr: grüner Pixel-Haken „Verbunden“ oder ein Hinweis, was zu tun ist |
+| 7 | Fertig: Zusammenfassung, „Zum Spiel“. Im Menü steht jetzt „Zugang: Eigener Zugang“ |
+
+Schlägt die Anmeldung fehl, springt der Assistent direkt zum passenden Schritt:
+
+| Fehler | Bedeutung | Sprung zu |
+|---|---|---|
+| `custom_redirect_uri` | Redirect URI fehlt in der eigenen App oder weicht ab | Schritt 3 |
+| `custom_invalid_client` | Spotify kennt die Client ID nicht (falsch kopiert oder App gelöscht) | Schritt 4 |
+| `custom_user_not_allowed` | Spotify antwortet mit 403: Konto nicht im User Management oder Besitzer ohne Premium | Schritt 6 (mit Anleitung) |
+| Spotify leitet gar nicht zurück | Spotify zeigt „INVALID_CLIENT“; erkannt über eine Markierung im sessionStorage, auch nach der Zurück-Taste in Safari | Schritt 6 (Hinweis mit Links zu Schritt 3 und 4) |
+
+### 5.5 Freunde freischalten und Client ID eines Freundes
+
+Wer Stufe 2 hat, kann bis zu **5 Personen** in der eigenen Spotify-App freischalten. Diese brauchen dann **keine eigene App**.
+
+**Menü → „Freunde freischalten“** (ab Stufe 2) erklärt:
+
+1. Im Spotify-Dashboard der eigenen App unter **Settings → User Management** Name und Spotify-E-Mail der Person eintragen → „Add user“.
+2. Die **Client ID** weitergeben (kein Geheimnis). Das **Client Secret** nie weitergeben.
+3. Die Freunde öffnen die App-Adresse (wird angezeigt), wählen **Menü → „Client ID eines Freundes eingeben“**, fügen die Client ID ein und melden sich mit ihrem eigenen Spotify-Konto an. Premium ist für die Wiedergabe nötig.
+
+Läuft das Premium des App-Besitzers aus, funktioniert dessen App auch für alle seine Freunde nicht mehr.
+
+### 5.6 Zugang zurücksetzen
+
+**Menü → „Zugang zurücksetzen“** (ab Stufe 1) fragt nach einer Bestätigung und löscht dann auf diesem Gerät die gespeicherte Client ID und alle Spotify-Tokens. Der Player wird getrennt, das Gerät ist wieder **Gast** (Stufe 0).
+Die Spotify-App im Dashboard bleibt bestehen und kann jederzeit wieder eingetragen werden.
+
+### 5.7 Technik: Anmeldung, Cookies, Routen
+
+Die App kennt zwei Anmeldewege. Welcher gilt, entscheidet der Server bei **jeder Anfrage** anhand des Cookies `yearwego_client_id` (`getClientConfig()` in `src/lib/spotify/auth.ts`):
+
+| | `secret` (Stufe 1) | `pkce` (Stufe 2) |
+|---|---|---|
+| Client ID | `SPOTIFY_CLIENT_ID` | aus Cookie `yearwego_client_id` |
+| Client Secret | `SPOTIFY_CLIENT_SECRET` (nur Server) | keins |
+| Login | wie bisher | zusätzlich `code_challenge_method=S256` und `code_challenge` |
+| Token-Tausch / Erneuerung | Authorization-Header mit Secret | `client_id` und `code_verifier` im Body |
+| nach dem Token-Tausch | – | Kontoprüfung `GET /v1/me` (bei 403 keine Tokens) |
+
+**Cookies** (alle HttpOnly, SameSite=Lax, in Produktion Secure):
+
+| Cookie | Pfad | Laufzeit | Inhalt |
+|---|---|---|---|
+| `yearwego_client_id` | `/` | 1 Jahr | eigene Client ID (Stufe 2) |
+| `spotify_access_token`, `spotify_token_expires_at` | `/` | ca. 1 Stunde | Access Token und Ablaufzeit |
+| `spotify_refresh_token` | `/` | 1 Jahr | Refresh Token (bei PKCE nach jeder Erneuerung ein neuer) |
+| `spotify_auth_state` | `/api/auth` | 10 Minuten | CSRF-Schutz der Anmeldung |
+| `spotify_pkce_verifier` | `/api/auth` | 10 Minuten | PKCE Code Verifier (64 Zeichen), nach dem Callback gelöscht |
+| `yearwego_return_to` | `/api/auth` | 10 Minuten | Rücksprungziel nach der Anmeldung (nur `setup` erlaubt) |
+
+**Routen:**
+
+| Route | Zweck |
+|---|---|
+| `GET /api/auth/login` (`?returnTo=setup`) | startet die Anmeldung über den passenden Weg |
+| `GET /api/auth/callback` | Rückkehr von Spotify, prüft State, tauscht den Code, setzt Cookies, leitet nach `/` bzw. `/?view=setup` |
+| `GET /api/auth/token` | gültiger Access Token, erneuert bei Bedarf |
+| `POST /api/auth/logout` | löscht die Token-Cookies |
+| `GET /api/auth/status` | `{ authenticated, clientSource: "default" \| "custom", redirectUri }` – nie Tokens oder die Client ID selbst |
+| `POST /api/auth/client-id` | Body `{ "clientId": "…" }`: prüft das Format, setzt das Cookie, löscht alte Tokens |
+| `DELETE /api/auth/client-id` | Zugang zurücksetzen: Client ID und Tokens löschen |
+
+Sicherheitsregeln, die schon umgesetzt sind:
+
+- Nutzer geben **nie** ein Client Secret ein; Stufe 2 läuft nur über PKCE.
+- Die Redirect URI baut der Server immer aus `SPOTIFY_REDIRECT_URI`, nie aus Eingaben. Rücksprungziele nur aus einer festen Liste (`src/lib/spotify/returnTo.ts`).
+- `/api/auth/client-id` nimmt nur Anfragen von der eigenen Seite an (Origin-Prüfung), nur JSON, höchstens 1 KB.
+- Logs enthalten nur Statuscodes und Fehlercodes, keine Tokens und keine vollständigen Spotify-Antworten.
+- Links im Assistenten gehen nur auf `developer.spotify.com`.
 
 ---
 
@@ -492,7 +655,18 @@ python scripts/generate_print_sheets.py --test --qr-bilder
 
 ---
 
-## 9. Für andere: das Spiel selbst nachbauen
+## 9. Für andere: mitspielen oder nachbauen
+
+**Mitspielen mit deiner YearWeGo-Adresse (empfohlen).** Niemand muss etwas installieren oder ein eigenes Vercel-Projekt anlegen:
+
+| Situation | Was die Person tut |
+|---|---|
+| Sie ist in **deinem** User Management eingetragen (Stufe 1, max. 4 Personen) | App-Adresse öffnen, „Mit Spotify anmelden“ |
+| Sie hat **Spotify Premium** und will unabhängig sein (Stufe 2) | Menü → „Eigenen Spotify-Zugang einrichten“ ([5.4](#54-eigener-spotify-zugang-stufe-2)) |
+| Ein Freund mit eigener App hat sie freigeschaltet | Menü → „Client ID eines Freundes eingeben“ ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
+| Sie spielt nur am Tisch mit (Stufe 0) | nichts, sie rät auf dem Handy des Spielleiters mit |
+
+**Komplett nachbauen** (eigene Songliste, eigene Karten, eigene Adresse):
 
 1. Einrichtung wie in [Abschnitt 2](#2-einmalige-einrichtung).
 2. Eigene Spotify-App wie in [Abschnitt 3](#3-web-app-lokal-starten) (jeder braucht seine eigene Client ID).
@@ -632,6 +806,8 @@ git status --ignored
 
 ## 12. Fehlerbehebung
 
+### 12.1 Druck-Werkzeuge und Einrichtung
+
 | Problem / Meldung | Lösung |
 |---|---|
 | `python` / `node` / `git` „wird nicht erkannt“ | Programm installieren (Abschnitt 2.1), **VS Code neu starten**. Windows: `py` statt `python` probieren |
@@ -645,22 +821,55 @@ git status --ignored
 | `Keine Karten zum Drucken.` | Mit `--nur-neue` ist alles schon gedruckt, oder `songs.json` ist leer (Schritt 1 ausführen) |
 | Nach neuem Klonen fehlt `gedruckt.json` oder `.env.example` | Beide waren früher in der `.gitignore`. Datei auf dem alten Rechner ins Git übernehmen (Abschnitt 11.6) |
 | Karte falsch gedruckt, soll neu | Ihre No aus `gedruckt.json` löschen, dann `--nur-neue --merken` |
+| `npm run dev` meckert über die Node-Version | Node.js LTS neu installieren (mind. 20.9) |
+| Vercel-Deploy schlägt fehl | Lokal `npm run build` ausführen. Die Fehlermeldung zeigt die Datei und Zeile |
+
+### 12.2 Web-App und Spotify (deine App, Stufe 1)
+
+| Problem / Meldung | Lösung |
+|---|---|
 | Spotify: `INVALID_CLIENT: Invalid redirect URI` | Die Redirect URI muss im Spotify-Dashboard **exakt** so stehen wie in `.env.local` (lokal) bzw. in den Vercel-Umgebungsvariablen (online) |
 | Spotify-Login klappt, aber „State stimmt nicht überein“ | Lokal über **http://127.0.0.1:3000** öffnen, nicht über `localhost` |
 | `Spotify-Konfiguration unvollständig. Fehlende Umgebungsvariablen: …` | Die genannten Variablen fehlen in `.env.local` (lokal, danach `npm run dev` neu starten) bzw. bei Vercel (danach neu deployen) |
-| Mitspieler kann sich nicht anmelden | Im Spotify-Dashboard unter „User Management“ eintragen (max. 5) |
+| Mitspieler kann sich nicht anmelden | Im Spotify-Dashboard unter „User Management“ eintragen (max. 5). Sind alle Plätze belegt: eigenen Zugang einrichten lassen (Stufe 2) |
 | Player startet nicht / spielt nichts | Spotify-Konto braucht **Premium**. Sonst „Player neu verbinden“ tippen |
 | Song startet nach dem Scan nicht von selbst | Einmal Play im Rundenbildschirm tippen. iOS erlaubt Ton nur nach einem Tipp |
 | Karte gescannt → „ist nicht in der Songliste“ | Die Karten-ID fehlt in `songs.json` → Schritt 1 ausführen und pushen |
 | Kurzlink → „führt nicht zu einem einzelnen Song“ | Der `spotify.link` zeigt auf ein Album/eine Playlist. Track-Link verwenden |
 | Kamera geht nicht | Browser-Berechtigung erlauben (iPhone: Einstellungen → Apps → Safari → Kamera). Die Kamera funktioniert nur über `127.0.0.1` oder `https://` |
 | Home-Bildschirm-App zeigt alten Stand | Neuladen-Button oben rechts tippen oder App ganz schließen und neu öffnen |
-| `npm run dev` meckert über die Node-Version | Node.js LTS neu installieren (mind. 20.9) |
-| Vercel-Deploy schlägt fehl | Lokal `npm run build` ausführen. Die Fehlermeldung zeigt die Datei und Zeile |
+
+### 12.3 Eigener Spotify-Zugang und Menü (Stufe 2)
+
+| Problem / Meldung | Lösung |
+|---|---|
+| Assistent: „Spotify hat nicht zu YearWeGo zurückgeleitet“ / Spotify zeigt `INVALID_CLIENT` | „Invalid redirect URI“ → Schritt 3: Redirect URI exakt in der eigenen App eintragen und „Save“. „Invalid client“ → Schritt 4: Client ID vollständig kopieren |
+| „Die Redirect URI passt nicht zu deiner Spotify-App“ | Redirect URI aus Schritt 3 kopieren, im Dashboard unter „Settings“ eintragen, „Save“, dann „Erneut anmelden“ |
+| „Spotify kennt diese Client ID nicht“ | Client ID neu aus „Settings → Basic Information“ kopieren. Wurde die App gelöscht, neu anlegen |
+| „Spotify verweigert den Zugriff auf deine App (Fehler 403)“ | Das angemeldete Konto im User Management der App eintragen. Der App-Besitzer braucht Premium |
+| Nach „Speichern“ ist die bisherige Anmeldung weg | Gewollt: Tokens gehören immer zu genau einer Spotify-App. Einfach neu anmelden |
+| „Diese Anfrage ist nur von der YearWeGo-Seite aus erlaubt.“ | Die App über ihre normale Adresse öffnen (dieselbe wie in `SPOTIFY_REDIRECT_URI`), nicht über eine Vorschau- oder Zwischenadresse |
+| Freund: Anmeldung klappt nicht | Er muss im User Management **deiner** App stehen (max. 5) und Premium haben. Seine Client ID muss deine sein, nicht die eines anderen |
+| Eigener Zugang in der Home-Bildschirm-App weg | Home-Bildschirm-App und Safari haben getrennte Cookies. In der Home-Bildschirm-App erneut einrichten |
+| Menüpunkt fehlt | Das Menü zeigt nur Punkte der aktuellen Stufe (Tabelle in 5.3). Stufe steht oben im Menü |
+| Menüpunkt zeigt „Kommt bald“ | Noch nicht gebaut (Playlists, digitaler Modus, Hilfe, Datenschutz – siehe Abschnitt 13) |
+| Alles durcheinander, neu anfangen | Menü → „Zugang zurücksetzen“, dann Assistent neu starten |
 
 ---
 
 ## 13. Projektstand & offene Punkte
+
+Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale). Jede Phase endet mit einer Abnahme.
+
+| Phase | Inhalt | Stand |
+|---|---|---|
+| 1 | Menü und Stufenlogik | ✅ umgesetzt |
+| 2 | Eigener Spotify-Zugang (PKCE, Assistent, Freunde) | ✅ umgesetzt |
+| 3 | Playlists laden | offen |
+| 4 | Digitaler Modus und Jahreskorrektur | offen |
+| 5 | Absicherung und Freigabe | offen |
+| 6 | Online-Räume (optional) | nur bei Bedarf |
+| 7 | Konten (optional) | nur bei Bedarf |
 
 **Fertig**
 
@@ -671,8 +880,24 @@ git status --ignored
 - Automatisches Zentrieren von Scanner und Rundenbildschirm
 - Songdatenbank-Pflege aus Excel (Schritt 1), Druck-PDF mit 3 Stilen und automatisch erzeugten, geprüften QR-Codes (Schritt 2)
 - Druckdateien für alle 500 Karten (A3: 25 Bögen, SRA3: 21 Bögen)
+- **Phase 1:** Seitenmenü mit vier Bereichen, Zugangsstufen 0/1/2 (`useAccessLevel`), Menüpunkte je Stufe, Ansicht im Adress-Anker, Tastaturbedienung, Escape, Fokusfalle, Safe-Area
+- **Phase 2:** PKCE in `auth.ts`, Client ID pro Anfrage; `login`, `callback`, `token` für beide Wege; Route `api/auth/client-id`; Assistent mit 7 Schritten, Kopier-Buttons und Sprung zum passenden Schritt bei Fehlern; Kontoprüfung nach der Anmeldung (403); „Client ID eines Freundes eingeben“; Anleitung „Freunde freischalten“; „Zugang zurücksetzen“ mit Bestätigung
 
-**Offen / Ideen**
+**Abnahmen Phase 1 und 2 (abhaken)**
+
+- [ ] Phase 1: Basisversion (Scannen in Stufe 1) funktioniert unverändert; Menü auf dem iPhone als Home-Bildschirm-App getestet
+- [ ] Phase 2: Zwei Testpersonen richten ohne Hilfe eine eigene App ein und scannen Karten; dein Zugang läuft parallel weiter
+
+**Als Nächstes: Phase 3 – Playlists laden**
+
+- Neue Berechtigungen `playlist-read-private`, `playlist-read-collaborative` (bereits angemeldete Personen melden sich einmal neu an)
+- Routen `api/spotify/playlists` und `api/spotify/playlist/[id]` mit seitenweisem Abruf
+- Mehrere Playlists auswählen, zusammenführen, Doppelte entfernen; Zwischenspeicher mit `snapshot_id`, Fortschrittsbalken
+- Tipp für fremde Playlists (in eine eigene kopieren)
+- Abnahme: 500-Song-Playlist lädt in unter 5 s, erneutes Öffnen in unter 1 s; gemessene Zeiten hier im README festhalten
+
+**Weitere offene Punkte**
 
 - Gedruckte Karten vollständig mit der App testen (Spalte „Test Karte“ in der Excel)
-- Spotify erlaubt im Development Mode höchstens 5 Nutzer. Für mehr Mitspieler muss die Spotify-App erweitert werden (Antrag bei Spotify) oder Workflow mit Create App von Spielern
+- Phase 5: Begrenzung der Anfragen pro Gerät auf Auth- und Playlist-Routen, Content-Security-Policy, Datenschutzseite unter „Hilfe“, Test auf iPhone und Android
+- Offene Entscheidungen aus dem Konzept: Wer bekommt die 4 Plätze der Stufe 1? Stufe 0b (Scan mit Übergabe an die Spotify-App) anbieten? Rückseite im digitalen Modus frei wählbar oder fest „bubbles“? Online-Räume und Konten bauen?
