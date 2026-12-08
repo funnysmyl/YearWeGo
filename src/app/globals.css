@@ -304,9 +304,131 @@ body::before {
     animation: px-reload-spin 0.6s steps(8) infinite;
   }
 
+  /**
+   * Menü-Button oben links, Gegenstück zum Neuladen-Button.
+   *
+   * Fixiert, damit er beim Scrollen erreichbar bleibt, und
+   * über dem Seitenmenü, damit er es auch wieder schließen kann.
+   * Respektiert Notch / Dynamic Island über die Safe-Area.
+   */
+  .px-menu-button {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 0.75rem);
+    left: calc(env(safe-area-inset-left) + 1rem);
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.45));
+    transition:
+      transform 60ms steps(1),
+      filter 60ms steps(1);
+  }
+
+  .px-menu-button:hover {
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.45)) brightness(1.1);
+  }
+
+  .px-menu-button:active {
+    transform: translate(2px, 2px);
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.45));
+  }
+
+  .px-menu-button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  .px-menu-icon {
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  /**
+   * Abgedunkelter Hintergrund hinter dem Seitenmenü.
+   *
+   * visibility wird beim Schließen erst nach der Animation
+   * umgeschaltet, beim Öffnen sofort.
+   */
+  .px-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(5, 8, 25, 0.7);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 160ms steps(4),
+      visibility 0s linear 160ms;
+  }
+
+  .px-drawer-backdrop-open {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 160ms steps(4),
+      visibility 0s;
+  }
+
+  /**
+   * Seitenmenü, fährt von links herein.
+   * Wird zusammen mit .px-panel verwendet.
+   *
+   * Oben bleibt Platz für den Menü-Button (44 px + 2 × 2 px Rand),
+   * der über dem Menü liegt.
+   */
+  .px-drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: 85%;
+    max-width: 320px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: calc(env(safe-area-inset-top) + 0.75rem + 48px + 1rem);
+    padding-right: 1.25rem;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 1.25rem);
+    padding-left: calc(env(safe-area-inset-left) + 1.25rem);
+    transform: translateX(calc(-100% - 12px));
+    visibility: hidden;
+    transition:
+      transform 180ms steps(6),
+      visibility 0s linear 180ms;
+  }
+
+  .px-drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition:
+      transform 180ms steps(6),
+      visibility 0s;
+  }
+
+  /**
+   * Das Menü bekommt beim Öffnen den Fokus, braucht
+   * dafür aber keinen sichtbaren Rahmen.
+   */
+  .px-drawer:focus {
+    outline: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .px-reload-spinning {
       animation: none;
+    }
+
+    .px-drawer,
+    .px-drawer-open,
+    .px-drawer-backdrop,
+    .px-drawer-backdrop-open {
+      transition: none;
     }
   }
 }
