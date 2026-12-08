@@ -885,8 +885,8 @@ Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale)
 
 **Abnahmen Phase 1 und 2 (abhaken)**
 
-- [ ] Phase 1: Basisversion (Scannen in Stufe 1) funktioniert unverändert; Menü auf dem iPhone als Home-Bildschirm-App getestet
-- [ ] Phase 2: Zwei Testpersonen richten ohne Hilfe eine eigene App ein und scannen Karten; dein Zugang läuft parallel weiter
+- [X] Phase 1: Basisversion (Scannen in Stufe 1) funktioniert unverändert; Menü auf dem iPhone als Home-Bildschirm-App getestet
+- [X] Phase 2: Zwei Testpersonen richten ohne Hilfe eine eigene App ein und scannen Karten; dein Zugang läuft parallel weiter
 
 **Als Nächstes: Phase 3 – Playlists laden**
 
@@ -898,6 +898,5 @@ Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale)
 
 **Weitere offene Punkte**
 
-- Gedruckte Karten vollständig mit der App testen (Spalte „Test Karte“ in der Excel)
 - Phase 5: Begrenzung der Anfragen pro Gerät auf Auth- und Playlist-Routen, Content-Security-Policy, Datenschutzseite unter „Hilfe“, Test auf iPhone und Android
 - Offene Entscheidungen aus dem Konzept: Wer bekommt die 4 Plätze der Stufe 1? Stufe 0b (Scan mit Übergabe an die Spotify-App) anbieten? Rückseite im digitalen Modus frei wählbar oder fest „bubbles“? Online-Räume und Konten bauen?
