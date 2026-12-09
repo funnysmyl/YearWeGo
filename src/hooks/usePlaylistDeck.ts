@@ -55,6 +55,17 @@ export type PlaylistDeckProgress = {
    * Name der Playlist, die gerade geladen wird, sonst null.
    */
   currentName: string | null;
+
+  /**
+   * Nummer der Playlist, die gerade geladen wird (ab 1),
+   * 0 wenn gerade keine geladen wird.
+   */
+  currentIndex: number;
+
+  /**
+   * Anzahl der Playlists dieses Ladevorgangs.
+   */
+  playlistCount: number;
 };
 
 export type UsePlaylistDeckReturn = {
@@ -69,6 +80,11 @@ export type UsePlaylistDeckReturn = {
    * Anzahl der beim Zusammenführen entfernten Doppelten.
    */
   duplicatesRemoved: number;
+
+  /**
+   * Anzahl der Playlists, aus denen der aktuelle Stapel besteht.
+   */
+  deckPlaylistCount: number;
 
   /**
    * Lädt die Übersicht der eigenen Playlists.
@@ -112,6 +128,8 @@ const EMPTY_PROGRESS: PlaylistDeckProgress = {
   loaded: 0,
   total: 0,
   currentName: null,
+  currentIndex: 0,
+  playlistCount: 0,
 };
 
 /**
@@ -194,6 +212,8 @@ export function usePlaylistDeck(
   const [error, setError] = useState<string | null>(null);
 
   const [duplicatesRemoved, setDuplicatesRemoved] = useState(0);
+
+  const [deckPlaylistCount, setDeckPlaylistCount] = useState(0);
 
   /**
    * Aktuelle Werte für Funktionen, die nach await weiterlaufen.
@@ -392,19 +412,36 @@ export function usePlaylistDeck(
 
     let currentName: string | null = null;
 
+    let currentIndex = 0;
+
+    /**
+     * Fortschritt mit den aktuellen Werten melden.
+     */
+    const reportProgress = (): void => {
+      setProgress({
+        loaded,
+        total: sumTotals(),
+        currentName,
+        currentIndex,
+        playlistCount: ids.length,
+      });
+    };
+
     setStatus("building");
     setError(null);
-    setProgress({ loaded: 0, total: sumTotals(), currentName: null });
+    reportProgress();
 
     const collected: Song[] = [];
 
     try {
-      for (const id of ids) {
+      for (const [index, id] of ids.entries()) {
+        currentIndex = index + 1;
+
         currentName =
           playlistsRef.current.find((playlist) => playlist.id === id)?.name ||
           "Playlist";
 
-        setProgress({ loaded, total: sumTotals(), currentName });
+        reportProgress();
 
         /**
          * Erste Seite: liefert die aktuelle snapshot_id.
@@ -427,7 +464,7 @@ export function usePlaylistDeck(
 
           loaded += first.total;
 
-          setProgress({ loaded, total: sumTotals(), currentName });
+          reportProgress();
 
           continue;
         }
@@ -441,7 +478,7 @@ export function usePlaylistDeck(
 
         loaded += first.items.length + first.skipped;
 
-        setProgress({ loaded, total: sumTotals(), currentName });
+        reportProgress();
 
         let nextOffset = first.nextOffset;
 
@@ -462,7 +499,7 @@ export function usePlaylistDeck(
 
           loaded += page.items.length + page.skipped;
 
-          setProgress({ loaded, total: sumTotals(), currentName });
+          reportProgress();
 
           nextOffset = page.nextOffset;
         }
@@ -482,7 +519,14 @@ export function usePlaylistDeck(
 
       setDeck(merged);
       setDuplicatesRemoved(collected.length - merged.length);
-      setProgress({ loaded: sumTotals(), total: sumTotals(), currentName: null });
+      setDeckPlaylistCount(ids.length);
+      setProgress({
+        loaded: sumTotals(),
+        total: sumTotals(),
+        currentName: null,
+        currentIndex: 0,
+        playlistCount: ids.length,
+      });
       setStatus("ready");
     } catch (err) {
       if (!isMountedRef.current) {
@@ -521,6 +565,7 @@ export function usePlaylistDeck(
     status,
     error,
     duplicatesRemoved,
+    deckPlaylistCount,
     loadOverview,
     toggleSelection,
     addByLink,
@@ -528,3 +573,4 @@ export function usePlaylistDeck(
     cancelBuild,
   };
 }
+

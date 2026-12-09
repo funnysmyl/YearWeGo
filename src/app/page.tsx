@@ -6,6 +6,8 @@ import SpotifyAuth from "@/components/auth/SpotifyAuth";
 
 import GameScreen from "@/components/game/GameScreen";
 
+import PlaylistPicker from "@/components/playlists/PlaylistPicker";
+
 import QRScanner from "@/components/scanner/QRScanner";
 
 import FriendAccess from "@/components/setup/FriendAccess";
@@ -36,6 +38,8 @@ import {
 import { useAccessLevel } from "@/hooks/useAccessLevel";
 
 import { useAppView } from "@/hooks/useAppView";
+
+import { usePlaylistDeck } from "@/hooks/usePlaylistDeck";
 
 import { useSpotifyAuth } from "@/hooks/useSpotifyAuth";
 
@@ -85,6 +89,7 @@ const IMPLEMENTED_VIEWS: readonly AppView[] = [
   "setup",
   "friendAccess",
   "friends",
+  "playlists",
 ];
 
 /**
@@ -112,6 +117,13 @@ export default function Home() {
    * Zugangsstufe dieses Geräts (0 = Gast, 1 = Basis, 2 = eigener Zugang).
    */
   const accessLevel = useAccessLevel(auth.isAuthenticated);
+
+  /**
+   * Einzige Instanz des Playlist-Hooks. Liegt hier und nicht
+   * in der Ansicht, damit Auswahl und Kartenstapel beim
+   * Wechsel der Ansicht erhalten bleiben.
+   */
+  const playlistDeck = usePlaylistDeck(auth.refreshToken);
 
   const {
     status: playerStatus,
@@ -579,6 +591,17 @@ export default function Home() {
           <FriendsGuide
             redirectUri={accessLevel.redirectUri}
             isStatusLoading={accessLevel.isLoading}
+            onExit={() => setView("home")}
+          />
+        )}
+
+        {/**
+         * Playlists auswählen und Kartenstapel laden.
+         */}
+        {currentView === "playlists" && (
+          <PlaylistPicker
+            deck={playlistDeck}
+            onPlayDigital={() => setView("digital")}
             onExit={() => setView("home")}
           />
         )}
