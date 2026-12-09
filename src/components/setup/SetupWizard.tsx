@@ -7,10 +7,14 @@ import ClientIdField, { checkClientId } from "@/components/setup/ClientIdField";
 import {
   LOGIN_WITH_RETURN_PATH,
   clearPendingLogin,
+  isReturnFromLogin,
   markPendingLogin,
   readPendingLogin,
+  replaceReturnParamWithHash,
   saveClientIdAndLogin,
 } from "@/components/setup/setupLogin";
+
+import PixelCheck from "@/components/ui/PixelCheck";
 
 /**
  * Gesamtzahl der Schritte des Assistenten.
@@ -18,6 +22,11 @@ import {
 const TOTAL_STEPS = 7;
 
 export type WizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/**
+ * Rücksprungziel des Assistenten nach der Spotify-Anmeldung.
+ */
+const RETURN_VIEW = "setup" as const;
 
 /**
  * Feste Adresse des Spotify-Dashboards.
@@ -44,20 +53,6 @@ const AUTH_ERROR_STEPS: Partial<Record<string, WizardStep>> = {
   custom_invalid_client: 4,
   custom_user_not_allowed: 6,
 };
-
-/**
- * Pixel-Grafik des Hakens (8 × 8). X = Pixel, . = transparent.
- */
-const CHECK_PIXELS = [
-  "........",
-  "......XX",
-  ".....XX.",
-  "X...XX..",
-  "XX.XX...",
-  ".XXX....",
-  "..X.....",
-  "........",
-] as const;
 
 type SetupWizardProps = {
   /**
@@ -101,6 +96,11 @@ type SetupWizardProps = {
   onAuthErrorHandled: () => void;
 
   /**
+   * Zur Ansicht „Client ID eines Freundes eingeben“ wechseln.
+   */
+  onOpenFriendAccess: () => void;
+
+  /**
    * Assistent verlassen (zurück zur Startseite).
    */
   onExit: () => void;
@@ -120,18 +120,6 @@ type SetupNotice =
   | { kind: "no_return"; step: WizardStep };
 
 /**
- * true, wenn die Seite gerade nach der Anmeldung über
- * "?view=setup" in den Assistenten zurückgeleitet wurde.
- */
-function isReturnFromLogin(): boolean {
-  if (typeof window === "undefined") {
-    return false;
-  }
-
-  return new URLSearchParams(window.location.search).get("view") === "setup";
-}
-
-/**
  * Kopiert über die markierte Auswahl im Eingabefeld.
  * Rückfall für Browser ohne Clipboard-API, z. B. ohne HTTPS.
  */
@@ -149,37 +137,6 @@ function copyWithSelection(input: HTMLInputElement | null): boolean {
   } catch {
     return false;
   }
-}
-
-/**
- * Grüner Pixel-Haken.
- */
-function PixelCheck() {
-  return (
-    <svg
-      viewBox="0 0 8 8"
-      width="24"
-      height="24"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      {CHECK_PIXELS.flatMap((row, y) =>
-        Array.from(row).map((pixel, x) =>
-          pixel === "X" ? (
-            <rect
-              key={`${x}-${y}`}
-              x={x}
-              y={y}
-              width={1}
-              height={1}
-              fill="#7fd36a"
-            />
-          ) : null,
-        ),
-      )}
-    </svg>
-  );
 }
 
 type CopyFieldProps = {
@@ -309,6 +266,7 @@ export default function SetupWizard({
   authErrorCode,
   authErrorMessage,
   onAuthErrorHandled,
+  onOpenFriendAccess,
   onExit,
 }: SetupWizardProps) {
   /**
@@ -317,7 +275,7 @@ export default function SetupWizard({
    * Server vorgerendert, daher ist das Lesen der Adresse hier
    * unproblematisch.
    */
-  const [returnedFromLogin] = useState(isReturnFromLogin);
+  const [returnedFromLogin] = useState(() => isReturnFromLogin(RETURN_VIEW));
 
   /**
    * Anmeldung gestartet, aber Spotify hat nicht zurückgeleitet,
@@ -431,26 +389,14 @@ export default function SetupWizard({
   }, []);
 
   /**
-   * Nach der Rückkehr den Parameter "?view=setup" aus der
-   * Adresse entfernen und stattdessen den Anker "#setup"
-   * setzen. So bleibt die Ansicht beim Neuladen erhalten,
+   * Nach der Rückkehr "?view=setup" durch den Anker "#setup"
+   * ersetzen. So bleibt die Ansicht beim Neuladen erhalten,
    * ohne erneut bei Schritt 6 zu starten.
    */
   useEffect(() => {
-    if (!returnedFromLogin) {
-      return;
+    if (returnedFromLogin) {
+      replaceReturnParamWithHash(RETURN_VIEW);
     }
-
-    const url = new URL(window.location.href);
-
-    url.searchParams.delete("view");
-    url.hash = "setup";
-
-    window.history.replaceState(
-      window.history.state,
-      "",
-      `${url.pathname}${url.search}${url.hash}`,
-    );
   }, [returnedFromLogin]);
 
   /**
@@ -490,7 +436,7 @@ export default function SetupWizard({
     setIsSaving(true);
     setSaveError(null);
 
-    const error = await saveClientIdAndLogin(clientId);
+    const error = await saveClientIdAndLogin(clientId, RETURN_VIEW);
 
     if (error) {
       setSaveError(error);
@@ -547,6 +493,21 @@ export default function SetupWizard({
               Zugang leider nicht möglich.
             </div>
           )}
+
+          <div className="px-slot mt-6 p-4">
+            <p className="text-sm text-mist">
+              Hat dich jemand in der eigenen Spotify-App freigeschaltet? Dann
+              brauchst du keine eigene App, sondern nur deren Client ID.
+            </p>
+
+            <button
+              type="button"
+              onClick={onOpenFriendAccess}
+              className="px-btn px-btn-wood px-btn-small mt-4"
+            >
+              Client ID eines Freundes eingeben
+            </button>
+          </div>
         </div>
       )}
 
@@ -739,7 +700,7 @@ export default function SetupWizard({
           <p className="text-sm text-mist">
             Die Client ID wird nur auf diesem Gerät gespeichert. Danach leitet
             YearWeGo dich zu Spotify weiter. Dort bestätigst du den Zugriff
-            für deine App und kommst automatisch hierher zurück.
+            und kommst automatisch hierher zurück.
           </p>
 
           <div className="px-slot mt-5 p-4">
@@ -749,8 +710,8 @@ export default function SetupWizard({
           </div>
 
           <p className="mt-5 text-xs text-mist">
-            Hinweis: Eine bestehende Spotify-Anmeldung auf diesem Gerät wird
-            dabei beendet.
+            Hinweis: Die bisherige Anmeldung in YearWeGo wird dabei beendet.
+            Spotify zeigt dir danach, mit welchem Konto du dich anmeldest.
           </p>
 
           <button
@@ -839,15 +800,26 @@ export default function SetupWizard({
                 <p className="mt-3">{activeNotice.message}</p>
 
                 {activeNotice.code === "custom_user_not_allowed" && (
-                  <ol className="mt-3 list-decimal space-y-1 pl-5">
-                    <li>Öffne im Spotify-Dashboard deine App „YearWeGo“.</li>
-                    <li>Tippe auf „Settings“ und dann auf „User Management“.</li>
-                    <li>
-                      Trage Name und E-Mail-Adresse deines Spotify-Kontos ein
-                      und tippe auf „Add user“.
-                    </li>
-                    <li>Prüfe, ob der Besitzer der App Spotify Premium hat.</li>
-                  </ol>
+                  <>
+                    <ol className="mt-3 list-decimal space-y-1 pl-5">
+                      <li>Öffne im Spotify-Dashboard deine App „YearWeGo“.</li>
+                      <li>Tippe auf „Settings“ und dann auf „User Management“.</li>
+                      <li>
+                        Trage Name und E-Mail-Adresse deines Spotify-Kontos ein
+                        und tippe auf „Add user“.
+                      </li>
+                      <li>Prüfe, ob der Besitzer der App Spotify Premium hat.</li>
+                      <li>
+                        Prüfe beim erneuten Anmelden, ob Spotify das richtige
+                        Konto anzeigt.
+                      </li>
+                    </ol>
+
+                    <p className="mt-3">
+                      Gehört die App einer anderen Person? Dann muss diese
+                      Person dich in ihrer App eintragen.
+                    </p>
+                  </>
                 )}
               </div>
 
@@ -890,7 +862,8 @@ export default function SetupWizard({
               </div>
 
               <p className="mt-4 text-sm text-mist">
-                Deine eigene Spotify-App ist eingerichtet und angemeldet.
+                Die Spotify-App ist eingerichtet und dein Spotify-Konto ist
+                angemeldet.
               </p>
 
               <button
@@ -944,7 +917,7 @@ export default function SetupWizard({
           </h2>
 
           <ul className="list-disc space-y-2 pl-5 text-sm text-mist">
-            <li>YearWeGo nutzt jetzt deine eigene Spotify-App.</li>
+            <li>YearWeGo nutzt jetzt die Spotify-App mit dieser Client ID.</li>
             <li>Die Musik läuft über dein Spotify-Premium-Konto.</li>
             <li>Die Einstellung gilt nur auf diesem Gerät.</li>
             <li>Im Menü steht jetzt „Zugang: Eigener Zugang“.</li>
@@ -970,4 +943,3 @@ export default function SetupWizard({
     </section>
   );
 }
-

@@ -157,7 +157,7 @@ export default function Home() {
    * Aktuell gewählte Ansicht. Steht im Anker der Adresse
    * (z. B. "#setup") und bleibt so beim Neuladen erhalten.
    * Nach der Anmeldung kann der Callback per "?view=setup"
-   * in eine Ansicht zurückleiten.
+   * oder "?view=friendAccess" in eine Ansicht zurückleiten.
    */
   const [view, setView] = useAppView();
 
@@ -204,6 +204,17 @@ export default function Home() {
   const menuHeaderNote = accessLevel.isLoading
     ? "Zugang wird geprüft …"
     : `Zugang: ${ACCESS_LEVEL_LABELS[accessLevel.level]}`;
+
+  /**
+   * Verbunden über eine eigene Client ID (Stufe 2) und angemeldet.
+   * Gilt für den Assistenten und die Freund-Ansicht.
+   */
+  const isCustomConnected = auth.isAuthenticated && accessLevel.level === 2;
+
+  /**
+   * Anmeldung oder Zugangsstufe werden noch geprüft.
+   */
+  const isCheckingConnection = auth.isLoading || accessLevel.isLoading;
 
   /**
    * Menü öffnen bzw. schließen.
@@ -568,20 +579,29 @@ export default function Home() {
             redirectUri={accessLevel.redirectUri}
             isStatusLoading={accessLevel.isLoading}
             onReloadStatus={() => void accessLevel.reload()}
-            isConnected={auth.isAuthenticated && accessLevel.level === 2}
-            isCheckingConnection={auth.isLoading || accessLevel.isLoading}
+            isConnected={isCustomConnected}
+            isCheckingConnection={isCheckingConnection}
             authErrorCode={auth.errorCode}
             authErrorMessage={auth.error}
             onAuthErrorHandled={auth.clearError}
+            onOpenFriendAccess={() => setView("friendAccess")}
             onExit={() => setView("home")}
           />
         )}
 
         {/**
          * Client ID eines Freundes eingeben (ohne Assistent).
+         * Spotify leitet nach der Anmeldung hierher zurück.
          */}
         {currentView === "friendAccess" && (
-          <FriendAccess onExit={() => setView("home")} />
+          <FriendAccess
+            isConnected={isCustomConnected}
+            isCheckingConnection={isCheckingConnection}
+            authErrorCode={auth.errorCode}
+            authErrorMessage={auth.error}
+            onAuthErrorHandled={auth.clearError}
+            onExit={() => setView("home")}
+          />
         )}
 
         {/**
@@ -778,4 +798,3 @@ export default function Home() {
     </main>
   );
 }
-

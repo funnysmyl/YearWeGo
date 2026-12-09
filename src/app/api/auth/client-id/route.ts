@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import {
   CLIENT_ID_COOKIE,
+  SCOPE_COOKIE,
   SPOTIFY_CONFIG,
   isValidClientId,
 } from "@/lib/spotify/auth";
@@ -19,13 +20,17 @@ const CLIENT_ID_MAX_AGE = 365 * 24 * 60 * 60;
 const MAX_BODY_BYTES = 1024;
 
 /**
- * Spotify-Token-Cookies, die /api/auth/callback setzt.
- * Sie gehören immer zu genau einer Spotify-App.
+ * Spotify-Cookies, die /api/auth/callback setzt.
+ * Sie gehören immer zu genau einer Spotify-App und
+ * einem Konto. Dazu zählt auch die Liste der erteilten
+ * Rechte (scope), damit nach einer fehlgeschlagenen
+ * Anmeldung keine veralteten Rechte liegen bleiben.
  */
 const SPOTIFY_TOKEN_COOKIES = [
   "spotify_access_token",
   "spotify_refresh_token",
   "spotify_token_expires_at",
+  SCOPE_COOKIE,
 ] as const;
 
 /**
@@ -183,8 +188,8 @@ function forbiddenOrigin(): NextResponse<ClientIdResponse> {
  * POST /api/auth/client-id
  * Body: { "clientId": "<32 Zeichen 0-9a-f>" }
  *
- * Die bisherigen Spotify-Token-Cookies werden gelöscht,
- * weil sie zur vorherigen App gehören.
+ * Die bisherigen Spotify-Cookies (Tokens und scope) werden
+ * gelöscht, weil sie zur vorherigen App gehören.
  */
 export async function POST(
   request: NextRequest,
@@ -243,7 +248,7 @@ export async function POST(
   if (!isValidClientId(clientId)) {
     return errorResponse(
       "invalid_client_id",
-      "Ungültige Client ID. Sie besteht aus genau 32 Zeichen (0–9 und a–f) und steht im Spotify-Dashboard deiner App.",
+      "Ungültige Client ID. Sie besteht aus genau 32 Zeichen (0–9 und a–f) und steht im Spotify-Dashboard der App.",
       400,
     );
   }
@@ -263,7 +268,7 @@ export async function POST(
 
 /**
  * Setzt den Zugang zurück: eigene Client ID und alle
- * Spotify-Token-Cookies werden gelöscht.
+ * Spotify-Cookies (Tokens und scope) werden gelöscht.
  *
  * DELETE /api/auth/client-id
  */

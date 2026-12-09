@@ -6,10 +6,13 @@
  * Nur im Browser verwenden.
  */
 
+import type { ReturnTo } from "@/lib/spotify/returnTo";
+
 /**
- * Anmeldung mit Rückkehr in den Assistenten (Schritt 6).
+ * Name des Adress-Parameters, mit dem der Callback nach der
+ * Anmeldung in eine Ansicht zurückleitet (z. B. "?view=setup").
  */
-export const LOGIN_WITH_RETURN_PATH = "/api/auth/login?returnTo=setup";
+const RETURN_VIEW_PARAM = "view";
 
 /**
  * Schlüssel im sessionStorage: Zeitpunkt, zu dem die
@@ -22,6 +25,52 @@ const PENDING_LOGIN_KEY = "yearwego_setup_login_pending";
  * wie die temporären Anmelde-Cookies.
  */
 const PENDING_LOGIN_MAX_AGE_MS = 10 * 60 * 1000;
+
+/**
+ * Adresse der Anmeldung mit Rückkehr in die angegebene Ansicht.
+ * returnTo stammt immer aus der festen Liste in returnTo.ts.
+ */
+export function getLoginPath(returnTo: ReturnTo): string {
+  return `/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`;
+}
+
+/**
+ * Anmeldung mit Rückkehr in den Assistenten (Schritt 6).
+ */
+export const LOGIN_WITH_RETURN_PATH = getLoginPath("setup");
+
+/**
+ * true, wenn die Seite gerade nach der Anmeldung über
+ * "?view=<Ansicht>" in diese Ansicht zurückgeleitet wurde.
+ */
+export function isReturnFromLogin(view: ReturnTo): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return (
+    new URLSearchParams(window.location.search).get(RETURN_VIEW_PARAM) === view
+  );
+}
+
+/**
+ * Entfernt nach der Rückkehr den Parameter "?view=…" aus der
+ * Adresse und setzt stattdessen den Anker "#<Ansicht>". So
+ * bleibt die Ansicht beim Neuladen erhalten, ohne das
+ * Ergebnis der Anmeldung erneut auszuwerten.
+ */
+export function replaceReturnParamWithHash(view: ReturnTo): void {
+  const url = new URL(window.location.href);
+
+  url.searchParams.delete(RETURN_VIEW_PARAM);
+  url.hash = view;
+
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${url.pathname}${url.search}${url.hash}`,
+  );
+}
 
 /**
  * Merkt sich, dass die Anmeldung bei Spotify gestartet wird.
@@ -87,13 +136,15 @@ export function readApiErrorMessage(data: unknown): string | null {
 
 /**
  * Speichert die Client ID auf diesem Gerät und leitet danach
- * zur Spotify-Anmeldung mit Rückkehr in den Assistenten weiter.
+ * zur Spotify-Anmeldung weiter. Nach der Anmeldung geht es
+ * in der angegebenen Ansicht weiter.
  *
  * Rückgabe: null, wenn die Weiterleitung gestartet wurde,
  * sonst eine lesbare Fehlermeldung.
  */
 export async function saveClientIdAndLogin(
   clientId: string,
+  returnTo: ReturnTo,
 ): Promise<string | null> {
   try {
     const response = await fetch("/api/auth/client-id", {
@@ -116,7 +167,7 @@ export async function saveClientIdAndLogin(
     markPendingLogin();
 
     window.location.assign(
-      new URL(LOGIN_WITH_RETURN_PATH, window.location.origin).toString(),
+      new URL(getLoginPath(returnTo), window.location.origin).toString(),
     );
 
     return null;

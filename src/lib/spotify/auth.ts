@@ -279,6 +279,12 @@ export function getSpotifyAuthorizationHeader(): string {
  * Mit codeChallenge: PKCE-Anmeldung (S256).
  *
  * Die Redirect URI ist immer SPOTIFY_REDIRECT_URI.
+ *
+ * show_dialog=true: Spotify zeigt immer die Bestätigungsseite
+ * mit dem angemeldeten Konto, auch wenn der Zugriff schon
+ * einmal erlaubt wurde. Ohne diesen Wert meldet Spotify still
+ * das Konto an, das im Browser gerade bei Spotify angemeldet
+ * ist, z. B. das einer anderen Person auf einem geteilten Gerät.
  */
 export function createSpotifyAuthorizationUrl(
   state: string,
@@ -304,6 +310,7 @@ export function createSpotifyAuthorizationUrl(
     redirect_uri: SPOTIFY_CONFIG.redirectUri!,
     scope: SPOTIFY_CONFIG.scopes.join(" "),
     state,
+    show_dialog: "true",
   });
 
   if (codeChallenge !== undefined) {
