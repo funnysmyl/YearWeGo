@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """
-Hitster DIY – Schritt 2: songs.json -> druckfertiges PDF
-=======================================================
+Hitster DIY – Schritt 2: songs.json + versions.json -> druckfertiges PDF
+========================================================================
 
 Erzeugt ein PDF mit Druckbögen (Vorderseite = QR-Code, Rückseite = Interpret /
 Jahr / Titel). Seite 1 = Bogen 1 vorne, Seite 2 = Bogen 1 hinten, usw.
 Rückseiten sind gespiegelt (Wenden über die lange Kante), jede Karte hat 3 mm
 Beschnitt, außen sitzen Schnittmarken.
+
+Hitster-Versionen: Jede Karte ist ein Eintrag aus "editions" in songs.json,
+z. B. RT-7. Eine Version wird immer vollständig gedruckt, auch Songs, die in
+anderen Versionen ebenfalls vorkommen. Kürzel und Nummer stehen klein unten
+auf der QR-Seite. Ohne --version werden alle aktiven Versionen aus
+versions.json gedruckt.
 
 QR-Codes (Option --qr):
   erzeugen (Standard)  Jeder QR-Code wird direkt aus dem Spotify-Link der Excel
@@ -27,38 +33,46 @@ Selbsttest: Ist opencv installiert (pip install opencv-contrib-python-headless),
 jeder erzeugte QR-Code nach dem Erzeugen wieder eingelesen und mit dem
 Spotify-Link verglichen.
 
-Stile der Songseite: jeder Stil steht für ein Excel-Blatt (KATEGORIE_STIL):
-    Rock & Techno -> bubbles,  Guilty & Random -> verlauf,  Kurios -> leder,
-    andere/neue Blätter -> bubbles.  Mit --stil lassen sich alle Karten auf
-    einen Stil zwingen. Der Verlauf ist pro Karte verschieden (Richtung/Form),
-    eine Karte sieht bei jedem Nachdruck aber gleich aus.
+Muster der Songseite: kommt aus versions.json ("style" = Spalte „Muster“ im
+    Blatt „Versionen“): bubbles, verlauf oder leder. Unbekannte oder leere
+    Muster werden mit Hinweis als bubbles gedruckt. Mit --stil lassen sich alle
+    Karten auf ein Muster zwingen. Bubbles und Verlauf sind pro Karte
+    verschieden (berechnet aus z. B. "RT-7"), eine Karte sieht bei jedem
+    Nachdruck aber gleich aus.
 
 Ausgabe (nichts wird überschrieben, bei gleichem Namen _v2, _v3 …):
-    ausgabe/druck/     2026-11-29_Druck_alle_444-Karten_23-Boegen_A3.pdf (+ _Inhalt.csv)
-    ausgabe/test/      2026-11-29_Testbogen_20-Karten_1-Bogen_A3.pdf (+ _Inhalt.csv)
-    ausgabe/vorschau/  2026-11-29_Stile-Vorschau.pdf (1 Seite: alle Farben × 3 Stile)
+    ausgabe/druck/     2026-12-14_Druck_alle_500-Karten_25-Boegen_A3.pdf (+ _Inhalt.csv)
+                       2026-12-14_Druck_BO_120-Karten_6-Boegen_A3.pdf
+                       2026-12-14_Druck_neue_RT_20-Karten_1-Bogen_A3.pdf
+    ausgabe/test/      2026-12-14_Testbogen_20-Karten_1-Bogen_A3.pdf (+ _Inhalt.csv)
+    ausgabe/vorschau/  2026-12-14_Stile-Vorschau.pdf (1 Seite: alle Farben × 3 Muster)
     ausgabe/pruefung/  fehlende_qr.txt (und pruefliste.csv aus Schritt 1)
     ausgabe/qr-bilder/ einzelne QR-PNGs (nur mit --qr-bilder)
 
 Installation (einmalig):   pip install -r requirements.txt
 Aufruf im Projektordner:
-    python scripts/generate_print_sheets.py --test             # 1 Testbogen, alle Blätter gemischt
-    python scripts/generate_print_sheets.py                    # alle Songs
-    python scripts/generate_print_sheets.py --merken           # alle Songs + als gedruckt merken
-    python scripts/generate_print_sheets.py --nur-neue --merken
-    python scripts/generate_print_sheets.py --kategorie Kurios
+    python scripts/generate_print_sheets.py --test             # 1 Testbogen, alle Versionen gemischt
+    python scripts/generate_print_sheets.py                    # alle aktiven Versionen
+    python scripts/generate_print_sheets.py --version BO       # nur Version BO, vollständig
+    python scripts/generate_print_sheets.py --version BO --merken
+    python scripts/generate_print_sheets.py --version RT --nur-neue --merken
+    python scripts/generate_print_sheets.py --version RT --version GR
     python scripts/generate_print_sheets.py --qr-bilder        # QR zusätzlich als PNGs
     python scripts/generate_print_sheets.py --vorschau         # Farb-/Stil-Übersicht
 
 Optionen:
-  --stil       verlauf | leder | bubbles  alle Karten in diesem Stil (Standard: nach Blatt)
+  --version    KÜRZEL  nur diese Version(en), mehrfach möglich (Standard: alle aktiven)
+  --stil       verlauf | leder | bubbles  alle Karten in diesem Muster
+                                          (Standard: Muster aus versions.json)
   --sheet      A4 | A3 | SRA3                       (Standard: A3)
   --qr         erzeugen | auto | png                (Standard: erzeugen)
   --qr-ordner  Ordner mit den QR-PNGs               (Standard: qr-codes)
   --qr-bilder  [ORDNER]  QR-Codes zusätzlich als PNG (Standard: ausgabe/qr-bilder)
   --out        eigener Dateiname statt automatischer Benennung
-  --merken     schreibt die gedruckten No in gedruckt.json
-  --nur-neue   lässt alle No aus gedruckt.json weg
+  --merken     schreibt die gedruckten Karten (z. B. "RT-7") in gedruckt.json
+  --nur-neue   lässt alle Karten aus gedruckt.json weg (pro Version)
+  --songs      songs.json     (Standard: src/data/songs.json)
+  --versionen  versions.json  (Standard: src/data/versions.json)
 """
 
 from __future__ import annotations
@@ -232,7 +246,7 @@ def bg_flat(c, x, y, card, hx, song):
 
 def card_random(song, salt=""):
     """Zufall, der pro Karte immer gleich ausfällt (Nachdruck sieht identisch aus)."""
-    seed = int(hashlib.md5(f"{song['qrCodeId']}{salt}".encode()).hexdigest(), 16)
+    seed = int(hashlib.md5(f"{song['cardId']}{salt}".encode()).hexdigest(), 16)
     return random.Random(seed)
 
 
@@ -331,7 +345,7 @@ def bg_leather(c, x, y, card, hx, song):
 def bg_bubbles(c, x, y, card, hx, song):
     b = BLEED
     bg_flat(c, x, y, card, hx, song)
-    seed = int(hashlib.md5(str(song["qrCodeId"]).encode()).hexdigest(), 16)
+    seed = int(hashlib.md5(str(song["cardId"]).encode()).hexdigest(), 16)
     rnd = random.Random(seed)
     c.saveState()
     for _ in range(rnd.randint(9, 13)):
@@ -363,17 +377,12 @@ def bg_bubbles(c, x, y, card, hx, song):
 
 STYLES = {"verlauf": bg_gradient, "leder": bg_leather, "bubbles": bg_bubbles}
 
-# Jeder Stil steht für ein Excel-Blatt. Neue Blätter ohne Eintrag bekommen STANDARD_STIL.
-KATEGORIE_STIL = {
-    "Rock & Techno": "bubbles",
-    "Guilty & Random": "verlauf",
-    "Kurios": "leder",
-}
+# Muster für Versionen ohne (bekanntes) Muster in versions.json.
 STANDARD_STIL = "bubbles"
 
 
-def style_for(song, forced=None) -> str:
-    return forced or KATEGORIE_STIL.get(song.get("category", ""), STANDARD_STIL)
+def style_for(card, forced=None) -> str:
+    return forced or card["style"]
 
 
 # --------------------------------------------------------------------------
@@ -403,6 +412,90 @@ def free_path(folder: Path, stem: str, suffix=".pdf") -> Path:
     while path.exists():
         path, n = folder / f"{stem}_v{n}{suffix}", n + 1
     return path
+
+
+# --------------------------------------------------------------------------
+# Versionen und Karten
+# --------------------------------------------------------------------------
+
+CARD_ID_RE = re.compile(r"[A-Z]{2}-\d+")
+
+
+def card_id(code: str, no: int) -> str:
+    return f"{code}-{no}"
+
+
+def card_sort_key(cid: str, order: dict[str, int]):
+    """Sortierung: Version in der Reihenfolge von versions.json, dann Nummer."""
+    code, _, no = cid.partition("-")
+    return order.get(code, len(order)), code, int(no) if no.isdigit() else 0
+
+
+def load_versions(path: Path) -> list[dict]:
+    if not path.exists():
+        sys.exit(f"{path} nicht gefunden. Bitte zuerst excel_to_songs.py ausführen.")
+    versions = json.loads(path.read_text(encoding="utf-8-sig"))
+    warned = set()
+    for v in versions:
+        style = v.get("style", "")
+        if style not in STYLES:
+            if v.get("active") and v["code"] not in warned:
+                print(f"Hinweis: Version {v['code']} hat Muster „{style}“ – unbekannt, "
+                      f"gedruckt wird {STANDARD_STIL}.", file=sys.stderr)
+                warned.add(v["code"])
+            v["style"] = STANDARD_STIL
+    return versions
+
+
+def build_cards(songs, versions, codes):
+    """Eine Karte pro edition der gewählten Versionen, sortiert nach Nummer."""
+    if songs and "editions" not in songs[0]:
+        sys.exit("songs.json hat noch das alte Format (ohne editions). "
+                 "Bitte zuerst excel_to_songs.py ausführen.")
+    by_code = {v["code"]: v for v in versions}
+    cards = []
+    for code in codes:
+        version = by_code[code]
+        version_cards = []
+        for song in songs:
+            for e in song.get("editions", []):
+                if e["version"] == code:
+                    version_cards.append({**song, "code": code, "no": e["no"],
+                                          "cardId": card_id(code, e["no"]),
+                                          "style": version["style"]})
+        cards += sorted(version_cards, key=lambda c: c["no"])
+    return cards
+
+
+def select_codes(versions, wanted):
+    """Gewählte Kürzel prüfen; ohne Auswahl alle aktiven Versionen."""
+    by_code = {v["code"]: v for v in versions}
+    if not wanted:
+        return [v["code"] for v in versions if v.get("active")]
+    codes = []
+    for raw in wanted:
+        code = raw.strip().upper()
+        if code not in by_code:
+            sys.exit(f"Version „{raw}“ gibt es nicht. Vorhanden: "
+                     + ", ".join(by_code) + " (siehe Blatt „Versionen“).")
+        if not by_code[code].get("active"):
+            sys.exit(f"Version {code} ist im Blatt „Versionen“ nicht aktiv – "
+                     f"auf aktiv = ja setzen und excel_to_songs.py ausführen.")
+        if code not in codes:
+            codes.append(code)
+    order = {v["code"]: i for i, v in enumerate(versions)}
+    return sorted(codes, key=lambda c: order[c])
+
+
+def load_printed(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    printed = set(json.loads(path.read_text(encoding="utf-8-sig")))
+    old = sorted(p for p in printed if not CARD_ID_RE.fullmatch(str(p)))
+    if old:
+        sys.exit(f"{path} enthält Einträge ohne Kürzel ({', '.join(map(str, old[:5]))} …). "
+                 f"Erwartet werden Einträge wie \"RT-7\".")
+    return printed
 
 
 # --------------------------------------------------------------------------
@@ -563,7 +656,7 @@ def draw_front(c, x, y, card, song, fonts, qr_png):
                        qr_matrix(qr_text(song)))
     c.setFillColor(HexColor("#999999"))
     c.setFont(regular, 5.5)
-    c.drawCentredString((x + card / 2) * mm, (y + SAFE - 0.5) * mm, f"#{song['qrCodeId']}")
+    c.drawCentredString((x + card / 2) * mm, (y + SAFE - 0.5) * mm, song["cardId"])
 
 
 def draw_back(c, x, y, card, song, fonts, style):
@@ -632,7 +725,7 @@ def draw_label(c, text, fonts):
     c.drawString(MIN_MARGIN * mm, 3 * mm, text)
 
 
-def render_preview(path, fonts, card=65):
+def render_preview(path, fonts, versions, card=65):
     """Übersicht auf einer Seite: alle Jahresfarben in den drei Stilen.
 
     Jede Zeile nutzt eine andere Beispielkarte, deshalb sieht man in der
@@ -647,13 +740,16 @@ def render_preview(path, fonts, card=65):
     c.setTitle("Hitster DIY – Stile-Vorschau")
     c.setFont(fonts[1], 14)
     c.drawString(MIN_MARGIN * mm, (h - MIN_MARGIN - 8) * mm, "Farbpalette (5 Jahre) × Stile")
-    owner = {s: k for k, s in KATEGORIE_STIL.items()}
+    owner = {}
+    for v in versions:
+        if v.get("active"):
+            owner.setdefault(v["style"], []).append(v["code"])
     for j, style in enumerate(STYLES):
         c.setFont(fonts[1], 12)
         c.setFillColor(black)
         c.drawCentredString((MIN_MARGIN + 40 + j * (card + gap) + card / 2) * mm,
                             (h - MIN_MARGIN - 17) * mm,
-                            f"{style} ({owner.get(style, 'Standard')})")
+                            f"{style} ({', '.join(owner.get(style, [])) or 'unbenutzt'})")
     for i, (start, hx, name) in enumerate(PALETTE):
         y = h - MIN_MARGIN - top_pad - (i + 1) * (card + gap) + gap
         label = "bis 1934" if start == 0 else f"{start}–{start + 4}"
@@ -663,7 +759,7 @@ def render_preview(path, fonts, card=65):
         c.setFont(fonts[0], 9)
         c.drawString(MIN_MARGIN * mm, (y + card / 2 - 4) * mm, f"{name} {hx}")
         year = 1932 if start == 0 else start + 2
-        song = {"qrCodeId": str(i * 7 + 3), "artist": "Falling In Reverse",
+        song = {"cardId": f"RT-{i * 7 + 3}", "artist": "Falling In Reverse",
                 "title": "Watch The World Burn", "year": year}
         for j, style in enumerate(STYLES):
             x = MIN_MARGIN + 40 + j * (card + gap)
@@ -678,18 +774,18 @@ def render_preview(path, fonts, card=65):
 
 
 def test_selection(songs, per_sheet):
-    """Testbogen: Karten aus allen Excel-Blättern, gleichmäßig verteilt."""
+    """Testbogen: Karten aus allen gewählten Versionen, gleichmäßig verteilt."""
     groups = {}
     for s in songs:
-        groups.setdefault(s.get("category", ""), []).append(s)
+        groups.setdefault(s["code"], []).append(s)
     picked, i = [], 0
     while len(picked) < per_sheet and any(i < len(g) for g in groups.values()):
         for g in groups.values():
             if i < len(g) and len(picked) < per_sheet:
                 picked.append(g[i])
         i += 1
-    order = {cat: n for n, cat in enumerate(groups)}
-    return sorted(picked, key=lambda s: order[s.get("category", "")])
+    order = {code: n for n, code in enumerate(groups)}
+    return sorted(picked, key=lambda s: (order[s["code"]], s["no"]))
 
 
 # --------------------------------------------------------------------------
@@ -699,6 +795,7 @@ def test_selection(songs, per_sheet):
 def main():
     ap = argparse.ArgumentParser(description="Hitster-Druckbögen erzeugen")
     ap.add_argument("--songs", default="src/data/songs.json")
+    ap.add_argument("--versionen", default="src/data/versions.json")
     ap.add_argument("--qr", choices=["erzeugen", "auto", "png"], default=None,
                     help="Herkunft der QR-Codes (Standard: erzeugen)")
     ap.add_argument("--qr-ordner", default="qr-codes")
@@ -706,20 +803,21 @@ def main():
                     help="QR-Codes zusätzlich als PNG speichern (Standard: ausgabe/qr-bilder)")
     ap.add_argument("--out", help="eigener Dateiname (sonst automatisch in ausgabe/)")
     ap.add_argument("--stil", choices=STYLES.keys(), default=None,
-                    help="alle Karten in diesem Stil (Standard: Stil nach Excel-Blatt)")
+                    help="alle Karten in diesem Muster (Standard: Muster aus versions.json)")
     ap.add_argument("--sheet", choices=SHEETS.keys(), default="A3")
     ap.add_argument("--card", type=float, default=65.0, help="Kartengröße in mm")
     ap.add_argument("--gutter", type=float, default=2 * BLEED)
-    ap.add_argument("--kategorie", action="append", help="nur dieses Excel-Blatt")
+    ap.add_argument("--version", action="append", metavar="KÜRZEL",
+                    help="nur diese Version, mehrfach möglich (Standard: alle aktiven)")
     ap.add_argument("--fehlende-qr", choices=["ueberspringen", "erzeugen"],
                     help=argparse.SUPPRESS)  # alte Option, entspricht --qr png/auto
     ap.add_argument("--nur-neue", action="store_true",
-                    help="No aus gedruckt.json weglassen")
+                    help="Karten aus gedruckt.json weglassen")
     ap.add_argument("--merken", action="store_true",
-                    help="gedruckte No in gedruckt.json eintragen")
+                    help="gedruckte Karten (z. B. RT-7) in gedruckt.json eintragen")
     ap.add_argument("--protokoll", default="gedruckt.json")
     ap.add_argument("--test", action="store_true",
-                    help="1 Testbogen mit Karten aus allen Excel-Blättern")
+                    help="1 Testbogen mit Karten aus allen (gewählten) Versionen")
     ap.add_argument("--vorschau", action="store_true", help="Farb-/Stil-Übersicht erzeugen")
     args = ap.parse_args()
 
@@ -728,19 +826,22 @@ def main():
     today = dt.date.today().isoformat()
 
     fonts = register_fonts()
+    versions = load_versions(Path(args.versionen))
     if args.vorschau:
-        render_preview(free_path(ORDNER["vorschau"], f"{today}_Stile-Vorschau"), fonts)
+        render_preview(free_path(ORDNER["vorschau"], f"{today}_Stile-Vorschau"), fonts,
+                       versions)
         return
 
-    songs = json.loads(Path(args.songs).read_text(encoding="utf-8-sig"))
-    if args.kategorie:
-        songs = [s for s in songs if s.get("category") in args.kategorie]
-    printed = set()
+    codes = select_codes(versions, args.version)
+    if not codes:
+        sys.exit("Keine aktive Version in versions.json.")
+    order = {v["code"]: i for i, v in enumerate(versions)}
+    songs = build_cards(json.loads(Path(args.songs).read_text(encoding="utf-8-sig")),
+                        versions, codes)
     proto = Path(args.protokoll)
-    if proto.exists():
-        printed = set(json.loads(proto.read_text(encoding="utf-8")))
+    printed = load_printed(proto)
     if args.nur_neue:
-        songs = [s for s in songs if s["qrCodeId"] not in printed]
+        songs = [s for s in songs if s["cardId"] not in printed]
 
     sheet_w, sheet_h = SHEETS[args.sheet]
     card, gutter = args.card, args.gutter
@@ -773,7 +874,7 @@ def main():
         sys.exit("Keine Karten zum Drucken.")
     n_cards = sum(len(ch) for ch in chunks)
 
-    # Dateiname, z. B. ausgabe/druck/2026-11-29_Druck_alle_444-Karten_23-Boegen_A3.pdf
+    # Dateiname, z. B. ausgabe/druck/2026-12-14_Druck_BO_120-Karten_6-Boegen_A3.pdf
     if args.out:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -782,7 +883,7 @@ def main():
             folder, what = ORDNER["test"], "Testbogen"
         else:
             parts = (["neue"] if args.nur_neue else []) + \
-                    [slug(k) for k in (args.kategorie or [])]
+                    [slug(k) for k in (codes if args.version else [])]
             scope = "_".join(parts) or "alle"
             folder, what = ORDNER["druck"], f"Druck_{scope}"
         boegen = f"{len(chunks)}-Bogen" if len(chunks) == 1 else f"{len(chunks)}-Boegen"
@@ -808,9 +909,9 @@ def main():
             style = style_for(song, args.stil)
             draw_back(c, x0 + mcol * (card + gutter), y0 + (rows - 1 - row) * (card + gutter),
                       card, song, fonts, style)
-            content.append([n, f"Reihe {row + 1}, Spalte {col + 1}", song["qrCodeId"],
+            content.append([n, f"Reihe {row + 1}, Spalte {col + 1}", song["cardId"],
                             song["artist"], song["title"], song["year"],
-                            song.get("category", ""), style])
+                            song["code"], style])
         draw_crop_marks(c, cols, rows, x0, y0, card, gutter)
         draw_label(c, f"{out.name} – Bogen {n}/{len(chunks)} – RÜCKSEITE (Songs)", fonts)
         c.showPage()
@@ -820,8 +921,8 @@ def main():
     content_path = out.with_name(out.stem + "_Inhalt.csv")
     with open(content_path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["Bogen", "Position (QR-Seite)", "No", "Interpret", "Titel", "Jahr",
-                    "Blatt", "Stil"])
+        w.writerow(["Bogen", "Position (QR-Seite)", "Nummer", "Interpret", "Titel", "Jahr",
+                    "Version", "Muster"])
         w.writerows(content)
 
     printed_cards = [cd for ch in chunks for cd in ch]
@@ -830,7 +931,11 @@ def main():
     for row in content:
         styles_used[row[7]] = styles_used.get(row[7], 0) + 1
     print(f"{out}\n  {len(chunks)} Bögen {args.sheet} à {per_sheet} Karten, {n_cards} Karten")
-    print("  Stile: " + ", ".join(f"{s} {n}" for s, n in styles_used.items()))
+    per_version = {}
+    for row in content:
+        per_version[row[6]] = per_version.get(row[6], 0) + 1
+    print("  Versionen: " + ", ".join(f"{v} {n}" for v, n in per_version.items()))
+    print("  Muster: " + ", ".join(f"{s} {n}" for s, n in styles_used.items()))
     print(f"  QR: {len(generated)} erzeugt, {len(printed_cards) - len(generated)} aus PNG")
     print(f"  Inhaltsliste: {content_path}")
 
@@ -842,7 +947,7 @@ def main():
         elif bad:
             print(f"\nACHTUNG – {len(bad)} QR-Codes ließen sich nicht korrekt lesen:")
             for s, got in bad:
-                print(f"   No {s['qrCodeId']} {s['artist']} – {s['title']}: gelesen '{got}'")
+                print(f"   {s['cardId']} {s['artist']} – {s['title']}: gelesen '{got}'")
         else:
             print(f"QR-Selbsttest: alle {len(generated)} erzeugten Codes gelesen "
                   f"und mit dem Spotify-Link verglichen – ok.")
@@ -869,7 +974,7 @@ def main():
         with open(miss_path, "w", encoding="utf-8") as f:
             for s in missing:
                 hint = closest_png(s, index)
-                f.write(f"No {s['qrCodeId']}\t{s['artist']} – {s['title']} ({s['year']})"
+                f.write(f"{s['cardId']}\t{s['artist']} – {s['title']} ({s['year']})"
                         f"\terwartet: {expected_name(s)}"
                         + (f"\tähnlich: {hint}" if hint else "") + "\n")
         print(f"\n{len(missing)} Songs ohne QR-PNG ({what}) – Liste in {miss_path}")
@@ -879,13 +984,16 @@ def main():
         for p in unused:
             print("  ", p.name)
     if args.merken and not args.test:
-        printed |= {song["qrCodeId"] for song, _ in printed_cards}
-        proto.write_text(json.dumps(sorted(printed, key=lambda q: (len(q), q)), indent=1),
-                         encoding="utf-8")
-        print(f"\n{len(printed)} No in {proto} gemerkt.")
+        new = {song["cardId"] for song, _ in printed_cards} - printed
+        printed |= new
+        proto.write_text(json.dumps(sorted(printed, key=lambda q: card_sort_key(q, order)),
+                                    indent=1) + "\n", encoding="utf-8")
+        print(f"\n{len(new)} Karten neu gemerkt, {len(printed)} Karten in {proto}.")
     elif args.merken:
         print("\nHinweis: --merken wirkt nicht zusammen mit --test.")
 
 
 if __name__ == "__main__":
     main()
+
+    
