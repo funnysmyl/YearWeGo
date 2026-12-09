@@ -150,8 +150,6 @@ export default function PlaylistPicker({
 
   const isLoadingOverview = status === "loadingOverview";
 
-  const hasForeign = playlists.some((playlist) => !playlist.ownedOrCollaborative);
-
   /**
    * Beim ersten Öffnen die Übersicht laden. Der Zustand wird
    * erst im Callback gesetzt, nicht synchron im Effekt.
@@ -188,6 +186,36 @@ export default function PlaylistPicker({
         Kartenstapel ohne doppelte Songs.
       </p>
 
+      {/**
+       * Hinweis: Spotify gibt nur eigene oder gemeinsam bearbeitete
+       * Playlists heraus. Andere lassen sich schnell kopieren.
+       */}
+      <div className="px-slot mt-6 p-4 text-sm text-mist">
+        <p>
+          <span className="font-semibold text-white">Nur eigene Playlists:</span>{" "}
+          Spotify gibt hier nur Playlists heraus, die dir gehören oder an
+          denen du mitarbeitest. Playlists von Spotify (z. B. „All Out 80s“)
+          oder von anderen Personen erscheinen ausgegraut oder gar nicht.
+        </p>
+
+        <p className="mt-3">
+          <span className="font-semibold text-white">So geht’s schnell:</span>{" "}
+          In der Spotify-App die Playlist öffnen, auf die drei Punkte (⋯)
+          tippen, „Zu anderer Playlist hinzufügen“ und dann „Neue Playlist“
+          wählen. Danach hier „Liste aktualisieren“ tippen – die Kopie
+          erscheint als deine eigene Playlist.
+        </p>
+
+        <button
+          type="button"
+          onClick={() => void loadOverview()}
+          disabled={isBuilding || isLoadingOverview}
+          className="px-btn px-btn-stone px-btn-small mt-4"
+        >
+          {isLoadingOverview ? "Wird aktualisiert …" : "Liste aktualisieren"}
+        </button>
+      </div>
+
       {isLoadingOverview && !hasPlaylists && (
         <p role="status" className="mt-6 text-center text-mist">
           Playlists werden geladen …
@@ -211,15 +239,6 @@ export default function PlaylistPicker({
       {!isLoadingOverview && !hasPlaylists && status !== "error" && (
         <p className="px-slot mt-6 p-4 text-center text-sm text-mist">
           Keine Playlists gefunden.
-        </p>
-      )}
-
-      {hasForeign && (
-        <p className="mt-4 text-sm text-mist">
-          Ausgegraute Playlists gehören anderen. Spotify gibt deren Songs hier
-          nicht heraus. Tipp: In der Spotify-App alle Songs der Playlist
-          markieren und mit „Zu Playlist hinzufügen“ in eine eigene Playlist
-          kopieren.
         </p>
       )}
 
