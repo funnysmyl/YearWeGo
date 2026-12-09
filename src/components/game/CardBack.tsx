@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback } from "react";
 
 import { getYearColor } from "@/lib/game/yearColors";
 import type { Song } from "@/types/song";
@@ -61,77 +61,75 @@ type CardBackProps = {
  * Verkleinert die Schrift eines Elements schrittweise, bis der Text
  * in höchstens maxLines Zeilen passt (wie fit_text() im Druckskript).
  *
+ * Liefert eine Callback-Ref. Sie misst direkt am Element, sobald es
+ * eingehängt ist, und setzt die Schriftgröße dort. So wird keine Ref
+ * während des Renderns gelesen und kein State im Effekt gesetzt.
+ *
  * Die Größe ist relativ zur Kartenbreite, deshalb passt das Ergebnis
  * auch nach einer Größenänderung. Neu gemessen wird trotzdem, sobald
  * Schriften geladen sind oder sich die Breite ändert.
+ *
+ * Das Element muss den Text als key tragen, damit bei neuem Text
+ * neu gemessen wird.
  */
-function useFitText(
-  text: string,
-  startSize: number,
-  minSize: number,
-  maxLines: number,
-) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const [size, setSize] = useState(startSize);
-
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) {
-      return;
-    }
-
-    let cancelled = false;
-
-    const fit = () => {
-      if (cancelled) {
+function useFitText(startSize: number, minSize: number, maxLines: number) {
+  return useCallback(
+    (element: HTMLParagraphElement | null) => {
+      if (!element) {
         return;
       }
 
-      /**
-       * Zum Messen die Zeilenbegrenzung aufheben, sonst ist
-       * scrollHeight je nach Browser schon abgeschnitten.
-       */
-      element.style.display = "block";
+      let cancelled = false;
 
-      let next = startSize;
-      element.style.fontSize = `${next}cqw`;
-
-      while (next > minSize) {
-        const fontPx = parseFloat(getComputedStyle(element).fontSize);
-        const maxHeight = fontPx * LINE_HEIGHT * maxLines + 1;
-
-        if (element.scrollHeight <= maxHeight) {
-          break;
+      const fit = () => {
+        if (cancelled) {
+          return;
         }
 
-        next = Math.max(minSize, next - SIZE_STEP);
+        /**
+         * Zum Messen die Zeilenbegrenzung aufheben, sonst ist
+         * scrollHeight je nach Browser schon abgeschnitten.
+         */
+        element.style.display = "block";
+
+        let next = startSize;
         element.style.fontSize = `${next}cqw`;
+
+        while (next > minSize) {
+          const fontPx = parseFloat(getComputedStyle(element).fontSize);
+          const maxHeight = fontPx * LINE_HEIGHT * maxLines + 1;
+
+          if (element.scrollHeight <= maxHeight) {
+            break;
+          }
+
+          next = Math.max(minSize, next - SIZE_STEP);
+          element.style.fontSize = `${next}cqw`;
+        }
+
+        element.style.display = "-webkit-box";
+      };
+
+      fit();
+      void document.fonts?.ready.then(fit);
+
+      /**
+       * Beobachtet wird die Karte, nicht der Text selbst, damit
+       * das Verkleinern keine neue Messung auslöst.
+       */
+      const card = element.parentElement;
+      const observer = new ResizeObserver(fit);
+      if (card) {
+        observer.observe(card);
       }
 
-      element.style.display = "-webkit-box";
-      setSize(next);
-    };
-
-    fit();
-    void document.fonts?.ready.then(fit);
-
-    /**
-     * Beobachtet wird die Karte, nicht der Text selbst, damit
-     * das Verkleinern keine neue Messung auslöst.
-     */
-    const card = element.parentElement;
-    const observer = new ResizeObserver(fit);
-    if (card) {
-      observer.observe(card);
-    }
-
-    return () => {
-      cancelled = true;
-      observer.disconnect();
-    };
-  }, [text, startSize, minSize, maxLines]);
-
-  return { ref, size };
+      return () => {
+        cancelled = true;
+        observer.disconnect();
+      };
+    },
+    [startSize, minSize, maxLines],
+  );
 }
 
 /**
@@ -144,19 +142,8 @@ function useFitText(
 export default function CardBack({ song, year, yearHint }: CardBackProps) {
   const color = getYearColor(year);
 
-  const artist = useFitText(
-    song.artist,
-    ARTIST_SIZE,
-    ARTIST_MIN_SIZE,
-    ARTIST_MAX_LINES,
-  );
-
-  const title = useFitText(
-    song.title,
-    TITLE_SIZE,
-    TITLE_MIN_SIZE,
-    TITLE_MAX_LINES,
-  );
+  const fitArtist = useFitText(ARTIST_SIZE, ARTIST_MIN_SIZE, ARTIST_MAX_LINES);
+  const fitTitle = useFitText(TITLE_SIZE, TITLE_MIN_SIZE, TITLE_MAX_LINES);
 
   return (
     <div
@@ -169,10 +156,11 @@ export default function CardBack({ song, year, yearHint }: CardBackProps) {
       }}
     >
       <p
-        ref={artist.ref}
+        key={song.artist}
+        ref={fitArtist}
         className="absolute top-[9%] right-[8%] left-[8%] overflow-hidden text-center font-bold break-words"
         style={{
-          fontSize: `${artist.size}cqw`,
+          fontSize: `${ARTIST_SIZE}cqw`,
           lineHeight: LINE_HEIGHT,
           display: "-webkit-box",
           WebkitBoxOrient: "vertical",
@@ -201,10 +189,11 @@ export default function CardBack({ song, year, yearHint }: CardBackProps) {
       </div>
 
       <p
-        ref={title.ref}
+        key={song.title}
+        ref={fitTitle}
         className="absolute right-[8%] bottom-[12%] left-[8%] overflow-hidden text-center break-words"
         style={{
-          fontSize: `${title.size}cqw`,
+          fontSize: `${TITLE_SIZE}cqw`,
           lineHeight: LINE_HEIGHT,
           display: "-webkit-box",
           WebkitBoxOrient: "vertical",
