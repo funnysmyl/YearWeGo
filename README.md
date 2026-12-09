@@ -9,32 +9,34 @@ Das Projekt besteht aus **zwei Teilen**:
 | Teil | Wozu | Technik |
 |---|---|---|
 | **Web-App „YearWeGo“** | Karte scannen, Song über Spotify abspielen, nächste Karte; Seitenmenü mit Zugangsstufen, Assistent für einen eigenen Spotify-Zugang, Kartenstapel aus eigenen Playlists | Next.js 16, React 19, Tailwind CSS 4, Spotify Web Playback SDK, html5-qrcode, gehostet auf Vercel |
-| **Druck-Werkzeuge** | Songliste pflegen und druckfertige Karten (PDF) erzeugen | 2 Python-Skripte im Ordner `scripts/` |
+| **Druck-Werkzeuge** | Songliste pflegen und druckfertige Karten (PDF) erzeugen, pro Hitster-Version | 2 Python-Skripte im Ordner `scripts/` |
 
 > **Kurz gesagt, wie alles zusammenhängt:**
-> `Hitster.xlsx` (deine Songliste) → **Schritt 1** → `src/data/songs.json` (Datenbank der App)
-> `songs.json` → **Schritt 2** → `ausgabe/druck/<Datum>_Druck_….pdf` (geht zur Druckerei)
+> `Hitster.xlsx` (deine Songliste, ein Blatt pro Hitster-Version) → **Schritt 1** → `src/data/songs.json` + `src/data/versions.json` (Datenbank der App)
+> `songs.json` + `versions.json` → **Schritt 2** → `ausgabe/druck/<Datum>_Druck_….pdf` (geht zur Druckerei)
 > Die QR-Codes erzeugt Schritt 2 **selbst** aus dem Spotify-Link in der Excel. Von Hand musst du nur noch die Excel pflegen.
 
 > **Neu (Dezember 2026):** YearWeGo ist für 10–20 Personen ausgelegt. Spotify erlaubt pro App nur 5 Nutzer,
 > deshalb kann jede Person über einen Assistenten ihre **eigene Spotify-App** anlegen und nur deren Client ID eintragen
 > (ohne Secret). Details in [Abschnitt 5.2–5.6](#52-zugangsstufen).
 > Ab Stufe 2 lassen sich außerdem **eigene Playlists zu einem Kartenstapel** zusammenführen ([Abschnitt 5.8](#58-playlists-laden-stufe-2)).
-> Grundlage ist das Gesamtkonzept „YearWeGo – Stufen, Playlists, eigener Spotify-Zugang“ (7. 12. 2026);
-> umgesetzt sind Phase 1 (Menü und Stufenlogik), Phase 2 (eigener Spotify-Zugang) und Phase 3 (Playlists laden), siehe [Abschnitt 13](#13-projektstand--offene-punkte).
+> Seit dem 9. 12. 2026 ist jedes Excel-Blatt eine **Hitster-Version** mit eigenem Kürzel (RT, GR, KU …).
+> Karten heißen jetzt z. B. **RT-7**, jede Version beginnt bei 1 und wird für sich gedruckt ([Abschnitt 1](#hitster-versionen)).
+> Grundlage ist das Gesamtkonzept „YearWeGo – Stufen, Playlists, eigener Spotify-Zugang“ (7. 12. 2026),
+> Stand der Umsetzung siehe [Abschnitt 13](#13-projektstand--offene-punkte).
 
 ---
 
 ## Inhaltsverzeichnis
 
-1. [Projektstruktur](#1-projektstruktur)
+1. [Projektstruktur](#1-projektstruktur) – Ordner, Hitster-Versionen, Aufbau der Excel, songs.json, versions.json
 2. [Neuer Rechner: einmalige Einrichtung](#2-einmalige-einrichtung)
 3. [Web-App lokal starten](#3-web-app-lokal-starten)
 4. [Web-App online & aufs Handy (Vercel)](#4-web-app-online--aufs-handy-vercel)
 5. [So funktioniert die App](#5-so-funktioniert-die-app) – Spielablauf, Zugangsstufen, Menü, eigener Spotify-Zugang, Playlists
 6. [Karten erstellen – Schritt 1: Excel → songs.json](#6-karten-erstellen--schritt-1-excel--songsjson)
 7. [Karten erstellen – Schritt 2: Druck-PDF](#7-karten-erstellen--schritt-2-druck-pdf)
-8. [Neue Songs hinzufügen (Routine)](#8-neue-songs-hinzufügen)
+8. [Neue Songs und neue Versionen hinzufügen](#8-neue-songs-und-neue-versionen-hinzufügen)
 9. [Für andere: mitspielen oder nachbauen](#9-für-andere-mitspielen-oder-nachbauen)
 10. [In der Druckerei](#10-in-der-druckerei)
 11. [Referenz: QR-Codes, Farben, Optionen](#11-referenz-qr-codes-farben-optionen)
@@ -47,22 +49,22 @@ Das Projekt besteht aus **zwei Teilen**:
 
 ```
 hitster-diy/
-├─ Hitster.xlsx                 ← Songliste (Quelle der Wahrheit)
-├─ gedruckt.json                ← welche Karten schon gedruckt wurden (automatisch, ins Git!)
+├─ Hitster.xlsx                 ← Songliste (Quelle der Wahrheit), ein Blatt pro Hitster-Version
+├─ gedruckt.json                ← welche Karten schon gedruckt wurden, z. B. "RT-7" (automatisch, ins Git!)
 ├─ requirements.txt             ← Python-Pakete für die Druck-Skripte
 ├─ AGENTS.md                    ← Hinweise für KI-Assistenten (wird von `next dev` gepflegt)
 ├─ ausgabe/                     ← ALLES, was die Skripte erzeugen (darf jederzeit gelöscht werden)
 │  ├─ druck/                    ← PDFs für die Druckerei + Inhaltsliste (.csv) je PDF
 │  ├─ test/                     ← Testbögen
-│  ├─ vorschau/                 ← Farb-/Stil-Übersicht
+│  ├─ vorschau/                 ← Farb-/Muster-Übersicht
 │  ├─ pruefung/                 ← pruefliste.csv, fehlende_qr.txt
 │  └─ qr-bilder/                ← einzelne QR-PNGs (nur auf Wunsch)
 ├─ .gitignore                   ← was NICHT ins Git kommt (siehe 11.6)
 ├─ .env.example                 ← Vorlage für die Spotify-Zugangsdaten (ohne echte Werte, ins Git)
 ├─ .env.local                   ← deine echten Zugangsdaten (NICHT im Git!)
 ├─ scripts/
-│  ├─ excel_to_songs.py         ← Schritt 1: Excel → songs.json
-│  └─ generate_print_sheets.py  ← Schritt 2: songs.json → Druck-PDF (inkl. QR-Codes)
+│  ├─ excel_to_songs.py         ← Schritt 1: Excel → songs.json + versions.json
+│  └─ generate_print_sheets.py  ← Schritt 2: songs.json + versions.json → Druck-PDF (inkl. QR-Codes)
 └─ src/
    ├─ app/
    │  ├─ page.tsx               ← Startseite: Spielablauf, Seitenmenü, Ansichten, „Zugang zurücksetzen“
@@ -83,7 +85,9 @@ hitster-diy/
    ├─ components/
    │  ├─ auth/SpotifyAuth.tsx   ← Spotify-Panel (Anmelden/Abmelden, Hinweis „neu anmelden“ für Playlists)
    │  ├─ scanner/QRScanner.tsx  ← Kamera + QR-Erkennung
-   │  ├─ game/GameScreen.tsx    ← Rundenbildschirm (Play/Pause, Nächste Karte)
+   │  ├─ game/
+   │  │  ├─ GameScreen.tsx      ← Rundenbildschirm (Play/Pause, Nächste Karte)
+   │  │  └─ CardBack.tsx        ← digitale Kartenrückseite im Stil der gedruckten Songseite
    │  ├─ player/SpotifyPlayer.tsx
    │  ├─ playlists/
    │  │  └─ PlaylistPicker.tsx  ← Ansicht „Playlists auswählen“ (Liste, Stapel laden, Fortschritt)
@@ -98,47 +102,105 @@ hitster-diy/
    │     ├─ SideMenu.tsx        ← Seitenmenü (von links, Tastatur, Escape, Fokusfalle)
    │     ├─ menuItems.tsx       ← alle Menüpunkte mit Mindeststufe
    │     ├─ ConfirmDialog.tsx   ← Bestätigungsdialog (z. B. „Zugang zurücksetzen?“)
+   │     ├─ PixelCheck.tsx      ← grüner Pixel-Haken
    │     └─ ReloadButton.tsx    ← Neuladen-Pfeil oben rechts
-   ├─ data/songs.json           ← Song-Datenbank der App (von Schritt 1 erzeugt)
+   ├─ data/
+   │  ├─ songs.json             ← Song-Datenbank der App (von Schritt 1 erzeugt)
+   │  └─ versions.json          ← Hitster-Versionen aus dem Blatt „Versionen“ (von Schritt 1 erzeugt)
    ├─ hooks/                    ← useSpotifyAuth, useSpotifyPlayer, useAccessLevel, useAppView, usePlaylistDeck
    ├─ lib/
-   │  ├─ game/                  ← Spielzustand, Song-Suche, deckCache.ts (Zwischenspeicher der Playlists)
+   │  ├─ game/                  ← Spielzustand (digitalGameState.ts), Song-Suche (songDatabase.ts),
+   │  │                           Jahresfarben (yearColors.ts), deckCache.ts (Zwischenspeicher der Playlists)
    │  ├─ scanner/parseQR.ts     ← erkennt, was im QR-Code steht
    │  └─ spotify/               ← OAuth inkl. PKCE (auth.ts), Rücksprungziele (returnTo.ts), Web-API-Client (client.ts),
    │                              serverseitiger Spotify-Abruf (serverApi.ts), Umwandlung Playlist → Song (playlistMapping.ts)
-   └─ types/                    ← Typen (Song, Playlist, Spiel, Zugangsstufen/Ansichten, Spotify-Player)
+   └─ types/                    ← Typen (Song, Edition, HitsterVersion, Playlist, Spiel, Zugangsstufen/Ansichten, Spotify-Player)
 ```
+
+### Hitster-Versionen
+
+Jedes Songblatt der Excel ist eine eigene **Hitster-Version** mit einem Kürzel aus zwei Buchstaben.
+Die Kartennummer ist **Kürzel + laufende Nummer ab 1**, z. B. `RT-7`. Sie steht klein unten auf der QR-Seite jeder neu gedruckten Karte.
+
+| Excel-Blatt | Kürzel | Nummern | Muster der Songseite |
+|---|---|---|---|
+| `Rock & Techno` | RT | RT-1, RT-2 … | bubbles |
+| `Guilty & Random` | GR | GR-1, GR-2 … | verlauf |
+| `Kurios` | KU | KU-1, KU-2 … | leder |
+| `Boomer Hitster` (geplant) | BH | BH-1 … | noch offen |
+
+- Ein Song darf in **mehreren Versionen** vorkommen (z. B. RT-7 und BH-12). Jede Version wird immer **vollständig** gedruckt.
+- Gedruckte Karten bleiben gültig, weil ihr QR-Code den **Spotify-Link** enthält und nicht die Nummer.
+- Die alten Nummern (z. B. `1001`, `2001`) gibt es seit der Umstellung am 9. 12. 2026 nicht mehr. Damals wurde einmalig umgerechnet: GR-Nummer = alte Nummer − 1000, KU-Nummer = alte Nummer − 2000, RT blieb gleich.
+- ⚠️ **Eine einmal vergebene Nummer niemals ändern oder innerhalb der Version neu vergeben.** Lücken (z. B. RT-135) bleiben Lücken.
 
 ### Aufbau der Excel (`Hitster.xlsx`)
 
-Jedes Blatt (`Rock & Techno`, `Guilty & Random`, `Kurios`, …) hat genau diese fünf Spalten:
+**Blatt „Versionen“** (ganz vorne) – eine Zeile pro Hitster-Version, steuert Schritt 1, Schritt 2 und die App:
 
-| No | Interpret | Titel | Jahr | Link |
-|---|---|---|---|---|
-| eindeutige Kartennummer | mehrere mit Komma: `Kayzo, Bad Omens` | | 4-stellig | Spotify-Track-Link |
+| Blatt | Kürzel | Anzeigename | Muster | Beschreibung | aktiv | Alter Nummernkreis |
+|---|---|---|---|---|---|---|
+| Rock & Techno | RT | Rock & Techno | bubbles | | ja | 0 |
+| Guilty & Random | GR | Guilty & Random | verlauf | | ja | 1000 |
+| Kurios | KU | Kurios | leder | | ja | 2000 |
 
-- Die Überschriftenzeile muss genau diese fünf Namen enthalten und in den ersten 20 Zeilen stehen. Die Reihenfolge und weitere Spalten sind egal. Fehlt eine der fünf Spalten, wird das ganze Blatt übersprungen und in `ausgabe/pruefung/pruefliste.csv` gemeldet.
-- Status-Spalten (QR-Code, Test, Karte, Test Karte) und die Legende gibt es nicht mehr. Welche Karten gedruckt sind, steht automatisch in `gedruckt.json`. Den QR-Code erzeugt Schritt 2 selbst aus dem Link.
-- Zeilen ohne Link (vorbereitete Songs) werden von Schritt 1 als „unvollständig“ gemeldet und erst übernommen, wenn der Link eingetragen ist.
-- Nummernkreise: `Rock & Techno` = 1…999, `Guilty & Random` = 1001…, `Kurios` = 2001…
-- Jedes Blatt hat seinen eigenen Kartenstil: `Rock & Techno` = **bubbles**, `Guilty & Random` = **verlauf**, `Kurios` = **leder** (siehe [7.2](#72-stil-der-songseite)). Der **Name des Blatts** entscheidet, also Blätter nicht umbenennen.
-- ⚠️ **Eine einmal vergebene No niemals ändern oder neu vergeben**, sonst passen gedruckte Karten nicht mehr.
+- **Blatt:** Name des Songblatts, genau so geschrieben wie der Reiter.
+- **Kürzel:** zwei Großbuchstaben, eindeutig.
+- **Anzeigename:** Name der Version in der App.
+- **Muster:** `bubbles`, `verlauf` oder `leder` (siehe [7.2](#72-muster-der-songseite)). Ein unbekanntes oder leeres Muster wird mit Hinweis als `bubbles` gedruckt.
+- **aktiv:** `ja` oder `nein`. Nur aktive Versionen kommen in `songs.json` und werden gedruckt.
+- **Alter Nummernkreis:** nur noch zur Erinnerung an die Umstellung, bei neuen Versionen leer lassen.
+
+**Songblätter** (`Rock & Techno`, `Guilty & Random`, `Kurios`, …) haben diese Spalten:
+
+| No | Interpret | Titel | Jahr | Link | Tags |
+|---|---|---|---|---|---|
+| Nummer in der Version (1, 2, 3 …) | mehrere mit Komma: `Kayzo, Bad Omens` | | 4-stellig | Spotify-Track-Link | optional, mit Komma: `80er, Party` |
+
+- Die Überschriftenzeile muss `No`, `Interpret`, `Titel`, `Jahr` und `Link` enthalten und in den ersten 20 Zeilen stehen (aktuell Zeile 4). Weitere Spalten sind egal. Fehlt eine Pflichtspalte, bricht Schritt 1 mit einer Meldung ab.
+- **No** enthält nur die Zahl, das Kürzel kommt aus dem Blatt „Versionen“.
+- **Tags** sind Schlagwörter für spätere digitale Spielmodi über Versionen hinweg, zunächst leer.
+- Zeilen ohne Link (vorbereitete Songs) meldet Schritt 1 als Fehler „unvollständig“. Sie werden erst übernommen, wenn alles eingetragen ist.
+- Welche Karten gedruckt sind, steht automatisch in `gedruckt.json`. Den QR-Code erzeugt Schritt 2 selbst aus dem Link.
+- Solange die Mappe in Excel geöffnet ist, liegt daneben eine Sperrdatei `~$Hitster.xlsx`. Sie ist harmlos, verschwindet beim Schließen und steht in der `.gitignore`.
 
 ### Aufbau eines Songs in `songs.json`
 
+Ein Eintrag pro Spotify-Track. In `editions` steht, unter welcher Nummer er in welcher Version gedruckt ist:
+
 ```json
 {
-  "qrCodeId": "7",
   "spotifyTrackUri": "spotify:track:6wUK8WB3cbNUAAGjNmKy3M",
   "title": "Suffocate",
   "artist": "Kayzo, Bad Omens",
   "artists": ["Kayzo", "Bad Omens"],
   "year": 2020,
-  "category": "Rock & Techno"
+  "tags": [],
+  "editions": [
+    { "version": "RT", "no": 7 }
+  ]
 }
 ```
 
-Songs aus Playlists ([5.8](#58-playlists-laden-stufe-2)) haben dasselbe Format, aber keine gedruckte Karte: `qrCodeId` ist dann `pl-<Spotify-Track-ID>`, `category` der Name der Playlist. Zusätzlich gibt es, falls Spotify sie liefert, die optionalen Felder `isrc` (Aufnahme-Kennung) und `albumType` (`album`, `single` oder `compilation`) für die spätere Jahresprüfung.
+Songs aus Playlists ([5.8](#58-playlists-laden-stufe-2)) stehen nie in `songs.json`. Sie haben statt `editions` die Kennung `qrCodeId` = `pl-<Spotify-Track-ID>` und als `category` den Namen der Playlist. Zusätzlich gibt es, falls Spotify sie liefert, die optionalen Felder `isrc` (Aufnahme-Kennung) und `albumType` (`album`, `single` oder `compilation`) für die spätere Jahresprüfung.
+
+### Aufbau von `versions.json`
+
+Entsteht in Schritt 1 aus dem Blatt „Versionen“:
+
+```json
+{
+  "code": "RT",
+  "sheet": "Rock & Techno",
+  "name": "Rock & Techno",
+  "style": "bubbles",
+  "description": "",
+  "active": true,
+  "cardCount": 350
+}
+```
+
+`cardCount` ist die Zahl der gültigen Karten dieser Version. Inaktive Versionen stehen mit `"active": false` und `cardCount` 0 drin.
 
 ---
 
@@ -340,9 +402,9 @@ Wechselst du während einer Runde ins Menü oder eine andere Ansicht, läuft die
 
 | Inhalt im QR-Code | Was passiert |
 |---|---|
-| Spotify-Track-Link (`https://open.spotify.com/track/<ID>`, auch `…/intl-de/track/<ID>`) | Song wird direkt abgespielt (Standard bei unseren gedruckten Karten) |
+| Spotify-Track-Link (`https://open.spotify.com/track/<ID>`, auch `…/intl-de/track/<ID>`) | Song wird direkt abgespielt (Standard bei unseren gedruckten Karten, alte und neue) |
 | Spotify-Kurzlink (`https://spotify.link/…`) | wird über `/api/spotify/resolve` aufgelöst, dann abgespielt. Führt der Link zu einem Album/einer Playlist, kommt eine Fehlermeldung |
-| eigene Karten-ID (z. B. `hitster://song/001`) | Song wird über die No in `songs.json` gesucht |
+| eigene Karten-ID mit Kürzel (z. B. `hitster://song/RT-7` oder `…/k/RT-7`) | Song wird über die Kartennummer in `songs.json` gesucht (Groß-/Kleinschreibung egal). Alte Nummern ohne Kürzel (`7`, `1001`) werden nicht mehr erkannt |
 | alles andere | Fehlermeldung mit dem gelesenen Inhalt. Der Scanner sucht weiter |
 
 Ein abgelehnter Code wird gemerkt und nicht ständig neu gemeldet.
@@ -374,15 +436,17 @@ Das Menü zeigt nur, was auf der aktuellen Stufe nutzbar ist:
 | Bereich | Menüpunkt | ab Stufe | Stand |
 |---|---|---|---|
 | Spiel-Modi | Karten scannen | 0 | ✅ |
-| Spiel-Modi | Digital mit Playlist | 2 | „Kommt bald“ (Phase 4) |
+| Spiel-Modi | Digital mit Playlist | 2 | „Kommt bald“ (Phase 4B) |
 | Playlists | Playlists auswählen | 2 | ✅ ([5.8](#58-playlists-laden-stufe-2)) |
-| Playlists | Jahre prüfen | 2 | „Kommt bald“ (Phase 4) |
+| Playlists | Jahre prüfen | 2 | „Kommt bald“ (Phase 4B) |
 | Nutzung & Rechte | Eigenen Spotify-Zugang einrichten | 0 | ✅ Assistent ([5.4](#54-eigener-spotify-zugang-stufe-2)) |
 | Nutzung & Rechte | Client ID eines Freundes eingeben | 0 | ✅ ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
 | Nutzung & Rechte | Freunde freischalten | 2 | ✅ Anleitung ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
 | Nutzung & Rechte | Zugang zurücksetzen | 1 | ✅ ([5.6](#56-zugang-zurücksetzen)) |
 | Hilfe | Hilfe | 0 | „Kommt bald“ (Phase 5) |
 | Hilfe | Datenschutz | 0 | „Kommt bald“ (Phase 5) |
+
+Der Menüpunkt „Hitster-Versionen“ (digital spielen) folgt in Phase 4B.
 
 Die gewählte Ansicht steht im Anker der Adresse (z. B. `…/#setup`) und bleibt beim Neuladen erhalten.
 Reicht die Stufe für eine Ansicht nicht (mehr), z. B. nach dem Zurücksetzen, zeigt die App die Startseite.
@@ -477,6 +541,18 @@ Schlägt die Erneuerung des Tokens fehl, löscht `/api/auth/token` alle Token-Co
 Die Playlist-Routen fragen Spotify nur serverseitig ab (`src/lib/spotify/serverApi.ts`): Token aus dem Cookie, nur Pfade unter `https://api.spotify.com/v1/`, Zeitlimit 8 s.
 Fehlercodes an den Browser: `token_expired` (401, der Browser holt über `/api/auth/token` einen neuen Token und versucht es **einmal** erneut), `rate_limited` (429 mit `Retry-After`, keine automatische Wiederholung), `spotify_timeout` (504), `spotify_error` (502), `invalid_id` / `invalid_offset` (400).
 
+**Song-Suche in der App** (`src/lib/game/songDatabase.ts`):
+
+| Funktion | Wozu |
+|---|---|
+| `findSongByCardId("RT-7")` | Song zu einer Kartennummer mit Kürzel, sonst `null` |
+| `findSongByTrackUri(uri)` | Song zu einem Spotify-Track |
+| `getVersions()` | alle aktiven Hitster-Versionen aus `versions.json`, in der Reihenfolge der Excel |
+| `getSongsByVersion("RT")` | alle Songs einer Version, nach Nummer sortiert |
+| `getSongCount()` | Anzahl der Songs in `songs.json` |
+
+`songs.json` und `versions.json` werden nur von dir per `git push` geändert. Die App hat keine Route, die sie schreibt.
+
 Sicherheitsregeln, die schon umgesetzt sind:
 
 - Nutzer geben **nie** ein Client Secret ein; Stufe 2 läuft nur über PKCE.
@@ -488,12 +564,12 @@ Sicherheitsregeln, die schon umgesetzt sind:
 
 ### 5.8 Playlists laden (Stufe 2)
 
-**Menü → „Playlists auswählen“** (ab Stufe 2) baut aus eigenen Playlists einen Kartenstapel für den digitalen Modus (Phase 4).
+**Menü → „Playlists auswählen“** (ab Stufe 2) baut aus eigenen Playlists einen Kartenstapel für den digitalen Modus (Phase 4B).
 
 1. Beim ersten Öffnen lädt die App die Liste deiner Playlists mit Bild, Name und Anzahl Songs. Doppelt gelieferte Playlists erscheinen nur einmal.
 2. Playlists anhaken (höchstens 50). Playlists, die dir nicht gehören, sind **ausgegraut** („Nicht deine Playlist“) und lassen sich nicht wählen.
 3. **„Stapel laden“**: Fortschrittsbalken mit z. B. „Lade Playlist 2 von 3: Boomer Hitser – 150 von 500“, jederzeit **„Abbrechen“**.
-4. Ergebnis z. B. **„3 Playlists · 412 Karten (8 doppelte entfernt)“** und Button **„Digital spielen“** (bis Phase 4 noch „Kommt bald“).
+4. Ergebnis z. B. **„3 Playlists · 412 Karten (8 doppelte entfernt)“** und Button **„Digital spielen“** (bis Phase 4B noch „Kommt bald“).
 
 Was dabei passiert:
 
@@ -501,6 +577,7 @@ Was dabei passiert:
 - Doppelte Songs (gleiche Spotify-Track-URI) werden beim Zusammenführen entfernt.
 - **Zwischenspeicher im localStorage:** Pro Playlist werden `snapshot_id` und die umgewandelten Songs gespeichert (`yearwego:playlist:v1:<id>`), die Auswahl unter `yearwego:selection:v1`. Beim nächsten Laden prüft eine Abfrage der ersten Seite, ob sich die Playlist geändert hat. Nur dann wird sie neu geladen, sonst kommt sie sofort aus dem Speicher. Ist der Speicher voll, werden die ältesten Playlists gelöscht.
 - Auswahl und Stapel bleiben beim Wechsel der Ansicht erhalten (der Hook `usePlaylistDeck` liegt in `page.tsx`). Nach dem Neuladen der Seite ist die Auswahl wieder da, der Stapel wird mit „Stapel laden“ schnell aus dem Zwischenspeicher gebaut.
+- Playlist-Songs stehen nie in der Excel und haben keine Kartennummer. In der App heißen sie `pl-<Track-ID>`.
 
 **Nur eigene Playlists:** Spotify gibt im Development Mode nur die Songs von Playlists heraus, die dir gehören oder an denen du mitarbeitest. Playlists von Spotify selbst (z. B. „All Out 80s“) und von anderen Personen gehen nicht.
 **So geht’s schnell:** In der Spotify-App die Playlist öffnen, auf die drei Punkte (⋯) tippen, „Zu anderer Playlist hinzufügen“ → „Neue Playlist“. Danach in YearWeGo **„Liste aktualisieren“** tippen, die Kopie erscheint als eigene Playlist. Dieser Hinweis steht auch direkt in der Ansicht.
@@ -509,13 +586,16 @@ Was dabei passiert:
 
 ## 6. Karten erstellen – Schritt 1: Excel → songs.json
 
-Das Skript liest **alle Blätter** der Excel und ergänzt `src/data/songs.json`:
+Das Skript liest das Blatt **„Versionen“** und alle **aktiven** Songblätter und baut daraus bei jedem Lauf **komplett neu**:
 
-- **Neue** Songs (No noch nicht in der JSON) werden **hinzugefügt**.
-- **Vorhandene** Songs werden **übersprungen** und bleiben unverändert.
-- Hast du in der Excel etwas an einem vorhandenen Song geändert (z. B. das Jahr), wird es angezeigt, aber nur mit `--aktualisieren` übernommen.
+- `src/data/songs.json` – ein Eintrag pro Spotify-Track mit allen Versionen, in denen er vorkommt
+- `src/data/versions.json` – die Hitster-Versionen mit Anzahl Karten
+- `ausgabe/pruefung/pruefliste.csv` – alle Fehler und Warnungen
 
-**1.** Excel speichern und **schließen**.
+Weil alles aus der Excel neu entsteht, gibt es kein `--aktualisieren` mehr: Korrekturen in der Excel sind nach dem nächsten Lauf immer drin.
+Stattdessen zeigt das Skript, was sich gegenüber der bisherigen `songs.json` geändert hat (neu, geändert, entfernt).
+
+**1.** Excel speichern und **schließen** (das Skript liest nur den gespeicherten Stand).
 
 **2.** Ausführen:
 
@@ -523,29 +603,45 @@ Das Skript liest **alle Blätter** der Excel und ergänzt `src/data/songs.json`:
 python scripts/excel_to_songs.py Hitster.xlsx
 ```
 
-Erwartete Ausgabe (Beispiel):
+Erwartete Ausgabe (Beispiel mit dem Stand vom 9. 12. 2026, gekürzt):
 
 ```
-Excel: 500 gültige Songs
-  neu hinzugefügt:   12
-  schon vorhanden:   488 (übersprungen)
-songs.json enthält jetzt 500 Songs -> src/data/songs.json
-11 Hinweise -> ausgabe/pruefung/pruefliste.csv
+Änderungen gegenüber der bisherigen songs.json
+  neu: 0
+  geändert: 0
+  entfernt: 0
+
+Songs gesamt: 500
+Karten je Version:
+  RT  Rock & Techno         350
+  GR  Guilty & Random        68
+  KU  Kurios                 82
+  Tracks in mehreren Versionen: 0
+
+1 Fehler, 17 Warnungen -> ausgabe/pruefung/pruefliste.csv
+ACHTUNG – Zeilen mit Fehlern fehlen in songs.json, bitte Prüfliste ansehen.
+-> src/data/songs.json
+-> src/data/versions.json
 ```
 
-**3.** `ausgabe/pruefung/pruefliste.csv` öffnen (mit Excel). Darin stehen:
+**3.** `ausgabe/pruefung/pruefliste.csv` öffnen (mit Excel). Spalten: `Art; Version; Blatt; No; Song; Hinweis`.
 
-- unvollständige Zeilen (werden **nicht** übernommen, z. B. fehlender Link),
-- Jahre, die geprüft werden sollten (z. B. aktuelles Jahr → Remaster statt Original?),
-- Titel mit Zusätzen wie „Remaster“, „Live“, „Version“.
+| Art | Beispiele | Was tun? |
+|---|---|---|
+| **Fehler** – Zeile fehlt in `songs.json` | unvollständig (z. B. Link fehlt), Link ist kein Spotify-Track, Jahr oder No keine Zahl, gleiche No zweimal in einer Version, gleicher Track zweimal in einer Version | In der Excel beheben, Skript neu ausführen |
+| **Fehler** – Skript schreibt **gar nichts** | gleicher Track in zwei Versionen, aber mit anderem Jahr, Titel oder Interpret („dort aber Jahr „2015“ statt „2016““) | Angaben in beiden Blättern angleichen, denn gedruckte Rückseiten müssen gleich sein. Dann neu ausführen |
+| **Warnung** – nur ein Hinweis | Jahr unplausibel oder aktuelles Jahr (Remaster statt Original?), Titel mit Zusatz („Remaster“, „Live“, „Version“ …), gleicher Interpret und Titel mit anderem Track, Blatt steht nicht im Blatt „Versionen“ | Prüfen. Stimmt alles, **nichts tun** (die Warnung erscheint bei jedem Lauf wieder) |
 
-**4.** Korrekturen an vorhandenen Songs übernehmen (nur wenn nötig):
+Bei Warnungen konkret:
 
-```
-python scripts/excel_to_songs.py Hitster.xlsx --aktualisieren
-```
+- **Jahr stimmt:** nichts tun.
+- **Jahr ist falsch** (z. B. Jahr der Neuauflage): in der Excel korrigieren und Schritt 1 neu ausführen. Ist die Karte schon gedruckt, stimmt ihre Rückseite nicht mehr → nachdrucken ([12.1](#121-druck-werkzeuge-und-einrichtung), „Karte falsch gedruckt“).
+- **Titelzusatz soll nicht auf die Karte:** Titel in der Excel kürzen oder den Spotify-Link der Originalaufnahme eintragen.
 
-> Nach Schritt 1 die geänderte `songs.json` ins Git pushen, damit auch die Online-App (Vercel) die neuen Songs kennt.
+**Was das Skript sonst noch prüft** und dann mit klarer Meldung abbricht (es entsteht keine Datei):
+fehlendes Blatt „Versionen“, fehlendes oder doppeltes Kürzel, Kürzel nicht aus zwei Großbuchstaben, `aktiv` weder `ja` noch `nein`, fehlendes Songblatt einer aktiven Version, fehlende Pflichtspalte.
+
+> Nach Schritt 1 die geänderten Dateien `songs.json` und `versions.json` ins Git pushen, damit auch die Online-App (Vercel) die neuen Songs kennt.
 
 ---
 
@@ -559,22 +655,25 @@ Du musst keine Webseite mehr benutzen, nichts herunterladen und nichts umbenenne
 Die Codes sind **statisch**: Im Code steht direkt `https://open.spotify.com/track/<ID>`, ohne Umweg über einen fremden Dienst.
 Sie können also nie ablaufen und brauchen kein Konto (siehe [Abschnitt 11.1](#111-qr-codes-statisch-oder-dynamisch)).
 
-### 7.2 Stil der Songseite
+Unter dem QR-Code steht klein grau die Kartennummer, z. B. **RT-7**. So lassen sich gemischte Stapel wieder nach Versionen sortieren.
 
-Jeder Stil steht für ein Excel-Blatt. So erkennt man schon an der Rückseite, aus welcher Kategorie eine Karte ist:
+### 7.2 Muster der Songseite
 
-| Excel-Blatt | Stil |
+Jede Hitster-Version hat ihr eigenes Muster. So erkennt man schon an der Rückseite, aus welcher Version eine Karte ist.
+Das Muster kommt aus der Spalte **„Muster“** im Blatt „Versionen“ (in `versions.json` das Feld `style`):
+
+| Version | Muster |
 |---|---|
-| `Rock & Techno` | **bubbles** |
-| `Guilty & Random` | **verlauf** – jede Karte verläuft anders (Richtung, Form, Lichtpunkt) |
-| `Kurios` | **leder** |
-| jedes neue/andere Blatt | **bubbles** |
+| RT – Rock & Techno | **bubbles** |
+| GR – Guilty & Random | **verlauf** – jede Karte verläuft anders (Richtung, Form, Lichtpunkt) |
+| KU – Kurios | **leder** |
+| unbekanntes oder leeres Muster | **bubbles** (mit Hinweis beim Druck) |
 
-Das passiert automatisch, du musst nichts angeben. Die QR-Seite sieht bei allen Stilen gleich aus.
-Die Zuordnung steht oben im Skript in der Liste `KATEGORIE_STIL` und lässt sich dort ändern.
-Bubbles und Verlauf sehen pro Karte unterschiedlich aus, aber bei jedem Nachdruck derselben Karte wieder gleich.
+Das passiert automatisch, du musst nichts angeben. Die QR-Seite sieht bei allen Mustern gleich aus.
+Bubbles und Verlauf sehen pro Karte unterschiedlich aus (berechnet aus der Kartennummer, z. B. „RT-7“), aber bei jedem Nachdruck derselben Karte wieder gleich.
+Hinweis: Karten, die **vor** der Umstellung am 9. 12. 2026 gedruckt wurden, haben ein etwas anderes Bubbles-/Verlauf-Muster als ihr Nachdruck. Farbe, Texte und QR-Code bleiben gleich.
 
-Alle drei Stile in allen Jahresfarben auf **einer** Seite ansehen. Jede Zeile ist eine andere Beispielkarte, deshalb sieht man dort auch, wie unterschiedlich Verläufe und Bubbles ausfallen:
+Alle drei Muster in allen Jahresfarben auf **einer** Seite ansehen. Über jeder Spalte steht, welche Versionen das Muster nutzen. Jede Zeile ist eine andere Beispielkarte, deshalb sieht man dort auch, wie unterschiedlich Verläufe und Bubbles ausfallen:
 
 ```
 python scripts/generate_print_sheets.py --vorschau
@@ -582,7 +681,7 @@ python scripts/generate_print_sheets.py --vorschau
 
 → `ausgabe/vorschau/<Datum>_Stile-Vorschau.pdf`
 
-Nur zum Ausprobieren alle Karten in **einem** Stil: `--stil leder` (bzw. `verlauf`, `bubbles`) anhängen. Der Dateiname endet dann auf `_nur-leder`.
+Nur zum Ausprobieren alle Karten in **einem** Muster: `--stil leder` (bzw. `verlauf`, `bubbles`) anhängen. Der Dateiname endet dann auf `_nur-leder`.
 
 ### 7.3 Testbogen erzeugen
 
@@ -590,24 +689,42 @@ Nur zum Ausprobieren alle Karten in **einem** Stil: `--stil leder` (bzw. `verlau
 python scripts/generate_print_sheets.py --test
 ```
 
-Der Testbogen enthält **einen vollen Bogen Karten aus allen Excel-Blättern gemischt** (also alle drei Stile). Bei A3 sind das 20 Karten, bei SRA3 24.
+Der Testbogen enthält **einen vollen Bogen Karten aus allen aktiven Versionen gemischt** (also alle Muster). Bei A3 sind das 20 Karten, bei SRA3 24.
+Mit `--version` lässt sich der Testbogen auf bestimmte Versionen beschränken, z. B. `--test --version KU`.
 
 Erwartete Ausgabe (Beispiel):
 
 ```
-ausgabe/test/2026-11-30_Testbogen_20-Karten_1-Bogen_A3.pdf
+ausgabe/test/2026-12-09_Testbogen_20-Karten_1-Bogen_A3.pdf
   1 Bögen A3 à 20 Karten, 20 Karten
-  Stile: bubbles 7, verlauf 7, leder 6
+  Versionen: RT 7, GR 7, KU 6
+  Muster: bubbles 7, verlauf 7, leder 6
   QR: 20 erzeugt, 0 aus PNG
-  Inhaltsliste: ausgabe/test/2026-11-30_Testbogen_20-Karten_1-Bogen_A3_Inhalt.csv
+  Inhaltsliste: ausgabe/test/2026-12-09_Testbogen_20-Karten_1-Bogen_A3_Inhalt.csv
 QR-Selbsttest: alle 20 erzeugten Codes gelesen und mit dem Spotify-Link verglichen – ok.
 ```
 
 Steht dort `QR-Selbsttest übersprungen`, ist das optionale Paket aus [Abschnitt 2.4](#24-pakete-installieren) nicht installiert. Das PDF ist trotzdem in Ordnung.
 
-Das PDF öffnen: **Seite 1 = QR-Seite, Seite 2 = Songseite.** Ein paar Codes vom Bildschirm mit der App scannen.
+Das PDF öffnen: **Seite 1 = QR-Seite (mit „RT-1“ usw.), Seite 2 = Songseite.** Ein paar Codes vom Bildschirm mit der App scannen.
 
 ### 7.4 Endgültige Druckdatei erzeugen
+
+**Eine Version drucken** (immer vollständig, auch Songs, die schon in anderen Versionen gedruckt sind):
+
+```
+python scripts/generate_print_sheets.py --version KU --merken
+```
+
+→ `ausgabe/druck/<Datum>_Druck_KU_82-Karten_5-Boegen_A3.pdf`
+
+**Mehrere Versionen in einer Datei:**
+
+```
+python scripts/generate_print_sheets.py --version RT --version GR --merken
+```
+
+**Alle aktiven Versionen** (ohne `--version`):
 
 ```
 python scripts/generate_print_sheets.py --merken
@@ -616,10 +733,11 @@ python scripts/generate_print_sheets.py --merken
 Erwartet (Beispiel mit dem aktuellen Stand von 500 Karten):
 
 ```
-ausgabe/druck/2026-11-30_Druck_alle_500-Karten_25-Boegen_A3.pdf
+ausgabe/druck/2026-12-09_Druck_alle_500-Karten_25-Boegen_A3.pdf
   25 Bögen A3 à 20 Karten, 500 Karten
+  Versionen: RT 350, GR 68, KU 82
   …
-500 No in gedruckt.json gemerkt.
+0 Karten neu gemerkt, 500 Karten in gedruckt.json.
 ```
 
 Für SRA3 (24 Karten pro Bogen, weniger Bögen):
@@ -628,12 +746,13 @@ Für SRA3 (24 Karten pro Bogen, weniger Bögen):
 python scripts/generate_print_sheets.py --sheet SRA3 --merken
 ```
 
-→ `ausgabe/druck/2026-11-30_Druck_alle_500-Karten_21-Boegen_SRA3.pdf`
+→ `ausgabe/druck/<Datum>_Druck_alle_500-Karten_21-Boegen_SRA3.pdf`
 
-`--merken` trägt alle gedruckten Karten in `gedruckt.json` ein. So weiß das Skript beim nächsten Mal, was schon gedruckt ist.
+`--merken` trägt alle gedruckten Karten (z. B. `"RT-7"`) in `gedruckt.json` ein, sortiert nach Version und Nummer. So weiß das Skript beim nächsten Mal, was schon gedruckt ist.
+Ohne `--merken` entsteht nur das PDF, `gedruckt.json` bleibt unverändert. Mit `--test` wirkt `--merken` nicht.
 
 Die **PDF-Datei aus `ausgabe/druck/`** bringst du zur Druckerei (siehe [Abschnitt 10](#10-in-der-druckerei)).
-Daneben liegt eine gleichnamige **`_Inhalt.csv`**: Sie zeigt für jeden Bogen, welche Karte (No, Song, Stil) wo liegt. Praktisch zum Kontrollieren und für Nachdrucke.
+Daneben liegt eine gleichnamige **`_Inhalt.csv`** mit den Spalten `Bogen; Position (QR-Seite); Nummer; Interpret; Titel; Jahr; Version; Muster`. Sie zeigt für jeden Bogen, welche Karte wo liegt. Praktisch zum Kontrollieren und für Nachdrucke.
 
 ### 7.5 Dateinamen und Ordner
 
@@ -641,13 +760,14 @@ Alles Erzeugte landet in `ausgabe/`. **Nichts wird überschrieben:** Gibt es den
 
 | Datei | Bedeutung |
 |---|---|
-| `druck/2026-11-30_Druck_alle_500-Karten_25-Boegen_A3.pdf` | alle Songs (A3) |
-| `druck/2026-11-30_Druck_alle_500-Karten_21-Boegen_SRA3.pdf` | alle Songs (SRA3) |
-| `druck/2026-12-14_Druck_neue_20-Karten_1-Bogen_A3.pdf` | nur neue Songs (`--nur-neue`) |
-| `druck/2026-12-14_Druck_Kurios_75-Karten_4-Boegen_A3.pdf` | nur ein Blatt (`--kategorie Kurios`) |
+| `druck/2026-12-09_Druck_alle_500-Karten_25-Boegen_A3.pdf` | alle aktiven Versionen (A3) |
+| `druck/2026-12-09_Druck_alle_500-Karten_21-Boegen_SRA3.pdf` | alle aktiven Versionen (SRA3) |
+| `druck/2026-12-14_Druck_BH_120-Karten_6-Boegen_A3.pdf` | nur eine Version (`--version BH`) |
+| `druck/2026-12-14_Druck_neue_RT_20-Karten_1-Bogen_A3.pdf` | nur neue Karten einer Version (`--version RT --nur-neue`) |
+| `druck/2026-12-14_Druck_neue_20-Karten_1-Bogen_A3.pdf` | nur neue Karten aller Versionen (`--nur-neue`) |
 | `…_Inhalt.csv` | Inhaltsliste zum gleichnamigen PDF |
-| `test/2026-11-30_Testbogen_20-Karten_1-Bogen_A3.pdf` | Testbogen |
-| `vorschau/2026-11-30_Stile-Vorschau.pdf` | Farb-/Stil-Übersicht |
+| `test/2026-12-09_Testbogen_20-Karten_1-Bogen_A3.pdf` | Testbogen |
+| `vorschau/2026-12-09_Stile-Vorschau.pdf` | Farb-/Muster-Übersicht |
 | `pruefung/pruefliste.csv` | Hinweise aus Schritt 1 (wird jedes Mal neu geschrieben) |
 
 Unten auf jedem Bogen steht klein der Dateiname. So weißt du auch beim ausgedruckten Bogen, aus welcher Datei er stammt.
@@ -664,29 +784,31 @@ python scripts/generate_print_sheets.py --test --qr-bilder
 
 ---
 
-## 8. Neue Songs hinzufügen
+## 8. Neue Songs und neue Versionen hinzufügen
 
-1. **Excel:** neue Zeilen eintragen (mit Spotify-Link), mit einer **neuen, noch nie benutzten No** im passenden Nummernkreis. Speichern, schließen.
+### 8.1 Neue Songs für eine bestehende Version
+
+1. **Excel:** im Blatt der Version neue Zeilen eintragen (mit Spotify-Link). Die **No** schließt an die höchste vorhandene Nummer an (z. B. nach RT-354 kommt 355). Lücken werden nicht aufgefüllt, damit eine Nummer nie doppelt vergeben wird. Speichern, schließen.
 2. **Schritt 1:**
 
    ```
    python scripts/excel_to_songs.py Hitster.xlsx
    ```
 
-   Erwartet: `neu hinzugefügt: <Anzahl neuer Songs>`, der Rest `(übersprungen)`.
-3. **Schritt 2, nur die neuen Karten:** erst ansehen, dann merken.
+   Erwartet: `neu: <Anzahl neuer Songs>` mit Liste, `geändert: 0`, `entfernt: 0`. Prüfliste ansehen ([Abschnitt 6](#6-karten-erstellen--schritt-1-excel--songsjson)).
+3. **Schritt 2, nur die neuen Karten dieser Version:** erst ansehen, dann merken.
 
    ```
-   python scripts/generate_print_sheets.py --nur-neue
+   python scripts/generate_print_sheets.py --version RT --nur-neue
    ```
 
    PDF in `ausgabe/druck/` prüfen, ein paar Codes mit der App scannen. Passt alles:
 
    ```
-   python scripts/generate_print_sheets.py --nur-neue --merken
+   python scripts/generate_print_sheets.py --version RT --nur-neue --merken
    ```
 
-   Die Stile kommen automatisch aus dem Excel-Blatt. Ist der Bogen nicht voll, bleiben die übrigen Plätze weiß.
+   Ohne `--version` werden die neuen Karten **aller** aktiven Versionen gedruckt. Das Muster kommt automatisch aus dem Blatt „Versionen“. Ist der Bogen nicht voll, bleiben die übrigen Plätze weiß.
 
 4. **Speichern ins Git** (damit der neue Stand nicht verloren geht und Vercel neu veröffentlicht):
 
@@ -695,6 +817,27 @@ python scripts/generate_print_sheets.py --test --qr-bilder
    git commit -m "Neue Songs hinzugefügt"
    git push
    ```
+
+### 8.2 Neue Hitster-Version anlegen (einmalig, von Hand)
+
+Beispiel: Version **BH – Boomer Hitster**.
+
+1. Im Blatt **„Versionen“** eine Zeile ergänzen: `Boomer Hitster | BH | Boomer Hitster | <Muster> | <Beschreibung> | ja |` (Spalte „Alter Nummernkreis“ leer lassen).
+2. Ein vorhandenes Songblatt kopieren: Rechtsklick auf den Reiter → **„Verschieben/Kopieren“** → **„Kopie erstellen“**. Die Kopie genau so umbenennen wie in Spalte „Blatt“ (hier `Boomer Hitster`) und die Songzeilen löschen. Kopfzeile in Zeile 4 und Formatierung bleiben so erhalten.
+3. Songs eintragen, **No ab 1**.
+4. Schritt 1 und Schritt 2 wie gewohnt, z. B.:
+
+   ```
+   python scripts/excel_to_songs.py Hitster.xlsx
+   python scripts/generate_print_sheets.py --test --version BH
+   python scripts/generate_print_sheets.py --version BH --merken
+   ```
+
+Gut zu wissen:
+
+- Ein Song darf in mehreren Versionen stehen. Jahr, Titel und Interpret müssen dann **in allen Blättern gleich** sein, sonst bricht Schritt 1 ab.
+- Solange die Version noch nicht fertig ist, `aktiv` auf `nein` setzen. Dann fehlen ihre Songs in `songs.json`, und sie wird nicht gedruckt. Ihr Songblatt darf dann auch noch fehlen.
+- Fehlt das Songblatt einer aktiven Version, bricht Schritt 1 mit einer Meldung ab, die sagt, was zu ergänzen ist.
 
 ---
 
@@ -714,8 +857,8 @@ python scripts/generate_print_sheets.py --test --qr-bilder
 1. Einrichtung wie in [Abschnitt 2](#2-einmalige-einrichtung).
 2. Eigene Spotify-App wie in [Abschnitt 3](#3-web-app-lokal-starten) (jeder braucht seine eigene Client ID).
 3. Für die Nutzung am Handy: eigenes Vercel-Projekt wie in [Abschnitt 4](#4-web-app-online--aufs-handy-vercel).
-4. Eigene Songliste: `Hitster.xlsx` übernehmen oder mit gleichem Aufbau neu anlegen ([Abschnitt 1](#aufbau-der-excel-hitsterxlsx)).
-5. Damit die eigene Liste eingelesen wird, `src/data/songs.json` einmal leeren. Dafür den Inhalt komplett durch `[]` ersetzen. Ebenso `gedruckt.json` durch `[]` ersetzen.
+4. Eigene Songliste: `Hitster.xlsx` übernehmen oder mit gleichem Aufbau neu anlegen, also Blatt „Versionen“ plus ein Songblatt pro Version ([Abschnitt 1](#aufbau-der-excel-hitsterxlsx)).
+5. `gedruckt.json` leeren: den Inhalt komplett durch `[]` ersetzen. `songs.json` und `versions.json` baut Schritt 1 ohnehin neu.
 6. Schritt 1 und Schritt 2 wie oben ausführen. QR-Codes entstehen automatisch.
 
 ---
@@ -743,6 +886,7 @@ python scripts/generate_print_sheets.py --test --qr-bilder
 
 Ein statischer QR-Code ist nur eine andere Schreibweise für den Text darin. Egal ob Jotform oder unser Skript: Der Inhalt ist derselbe Spotify-Link.
 Die älteren Jotform-PNGs enthalten `https://open.spotify.com/intl-de/track/<ID>`, das Skript `https://open.spotify.com/track/<ID>`. Beide öffnen denselben Song, und die App akzeptiert beide Schreibweisen.
+Weil der Code den Link und nicht die Kartennummer enthält, funktionieren alle gedruckten Karten auch nach der Umstellung auf Kürzel-Nummern unverändert.
 
 Technik: Fehlerkorrektur-Stufe **Q** (bis ca. 25 % des Codes dürfen verdeckt oder spiegelnd sein), Größe ca. 36 × 36 mm, als Vektorgrafik gedruckt (gestochen scharf), mit breitem weißem Rand.
 
@@ -757,7 +901,7 @@ Interpret1_Interpret2_Titel_Jahr.png      (bei mehreren Interpreten)
 
 - **Letzter Teil = Jahr, vorletzter Teil = Titel, alles davor = Interpreten**, getrennt durch `_`, in der Reihenfolge der Excel.
 - Egal sind: Groß-/Kleinschreibung, Leerzeichen, Sonderzeichen, Akzente. Beim Titel darf `(feat. …)` fehlen.
-- `--qr auto`: PNG nehmen, wenn vorhanden, sonst erzeugen. `--qr png`: Songs ohne PNG überspringen (Liste in `ausgabe/pruefung/fehlende_qr.txt`).
+- `--qr auto`: PNG nehmen, wenn vorhanden, sonst erzeugen. `--qr png`: Songs ohne PNG überspringen (Liste mit Kartennummern in `ausgabe/pruefung/fehlende_qr.txt`).
 
 ### 11.3 Farben der Songseite (eine Farbe pro 5 Jahre)
 
@@ -774,13 +918,14 @@ Interpret1_Interpret2_Titel_Jahr.png      (bei mehreren Interpreten)
 | 1970–74 | Bernstein | | 2020–24 | Weinrot |
 | 1975–79 | Oliv | | 2025–29 | Mokka |
 
-Übersicht aller Farben und Stile als PDF erzeugen:
+Übersicht aller Farben und Muster als PDF erzeugen:
 
 ```
 python scripts/generate_print_sheets.py --vorschau
 ```
 
 → `ausgabe/vorschau/<Datum>_Stile-Vorschau.pdf`. Farben ändern: Liste `PALETTE` oben in `scripts/generate_print_sheets.py`.
+Die App nutzt dieselben Farben für die digitale Kartenrückseite (`src/lib/game/yearColors.ts`). Wer die Palette ändert, ändert beide Stellen.
 
 ### 11.4 Schrift auf der Songseite
 
@@ -800,20 +945,22 @@ Nach einer Änderung immer zuerst mit `--test` prüfen, ob lange Titel noch Abst
 
 **`excel_to_songs.py`**
 
-| Option | Wirkung |
-|---|---|
-| `Hitster.xlsx` | Pfad zur Excel (Pflicht) |
-| `--aktualisieren` | geänderte Excel-Werte bei vorhandenen Songs übernehmen |
+| Option | Wirkung | Standard |
+|---|---|---|
+| `Hitster.xlsx` | Pfad zur Excel (Pflicht) | |
+| `--out pfad.json` | wohin `songs.json` geschrieben wird | `src/data/songs.json` |
+| `--versions pfad.json` | wohin `versions.json` geschrieben wird | `src/data/versions.json` |
+| `--pruef pfad.csv` | wohin die Prüfliste geschrieben wird | `ausgabe/pruefung/pruefliste.csv` |
 
 **`generate_print_sheets.py`**
 
 | Option | Wirkung | Standard |
 |---|---|---|
-| `--stil verlauf\|leder\|bubbles` | alle Karten in diesem Stil (nur zum Ausprobieren) | Stil nach Excel-Blatt |
-| `--test` | 1 Testbogen mit Karten aus allen Blättern | |
-| `--merken` | gedruckte No in `gedruckt.json` eintragen (wirkt nicht mit `--test`) | |
-| `--nur-neue` | Karten aus `gedruckt.json` weglassen | |
-| `--kategorie "Kurios"` | nur ein Excel-Blatt (mehrfach möglich) | alle |
+| `--version KÜRZEL` | nur diese Version, mehrfach möglich (`--version RT --version GR`), Groß-/Kleinschreibung egal | alle aktiven |
+| `--stil verlauf\|leder\|bubbles` | alle Karten in diesem Muster (nur zum Ausprobieren) | Muster aus `versions.json` |
+| `--test` | 1 Testbogen mit Karten aus allen (gewählten) Versionen | |
+| `--merken` | gedruckte Karten (z. B. `RT-7`) in `gedruckt.json` eintragen (wirkt nicht mit `--test`) | |
+| `--nur-neue` | Karten aus `gedruckt.json` weglassen (pro Version) | |
 | `--qr erzeugen\|auto\|png` | Herkunft der QR-Codes (siehe 11.1/11.2) | `erzeugen` |
 | `--qr-ordner ORDNER` | Ordner mit eigenen QR-PNGs | `qr-codes` |
 | `--qr-bilder [ORDNER]` | QR-Codes zusätzlich als PNGs speichern | `ausgabe/qr-bilder` |
@@ -822,21 +969,25 @@ Nach einer Änderung immer zuerst mit `--test` prüfen, ob lange Titel noch Abst
 | `--card 63.5` | Kartengröße in mm | `65` |
 | `--gutter 6` | Abstand zwischen den Karten in mm | `6` (2 × Beschnitt) |
 | `--songs pfad.json` | andere Song-Datei | `src/data/songs.json` |
+| `--versionen pfad.json` | andere Versionen-Datei | `src/data/versions.json` |
 | `--protokoll pfad.json` | andere Merk-Datei | `gedruckt.json` |
-| `--vorschau` | Übersicht aller Farben × Stile in `ausgabe/vorschau/` | |
+| `--vorschau` | Übersicht aller Farben × Muster in `ausgabe/vorschau/` | |
+
+`--kategorie` gibt es nicht mehr, dafür `--version`.
 
 ### 11.6 Was gehört ins Git?
 
 | Ins Git ✅ | Nicht ins Git ❌ |
 |---|---|
-| `Hitster.xlsx`, `src/data/songs.json`, `gedruckt.json` | `.env.local` und alle anderen `.env*`-Dateien (Zugangsdaten!) |
+| `Hitster.xlsx`, `src/data/songs.json`, `src/data/versions.json`, `gedruckt.json` | `.env.local` und alle anderen `.env*`-Dateien (Zugangsdaten!) |
 | `.env.example` (nur Platzhalter, keine echten Werte) | `node_modules/`, `.next/`, `out/`, `build/`, `coverage/` |
 | alle Skripte und der App-Code, `requirements.txt`, `.gitignore` | `.vercel/`, `*.tsbuildinfo`, `next-env.d.ts` (werden automatisch erzeugt) |
-| `README.md`, `AGENTS.md` | den ganzen Ordner `ausgabe/`, `__pycache__/`, `*.pem`, Debug-Logs |
+| `README.md`, `AGENTS.md` | den ganzen Ordner `ausgabe/`, `__pycache__/`, `*.pem`, Debug-Logs, Excel-Sperrdateien `~$*` |
 
-Das alles regelt die Datei **`.gitignore`** im Hauptordner. Zwei Zeilen darin sind wichtig:
+Das alles regelt die Datei **`.gitignore`** im Hauptordner. Drei Zeilen darin sind wichtig:
 
 - `!.env.example` direkt unter `.env*`: Die Regel `.env*` würde sonst auch die harmlose Vorlage ausschließen. Dann fehlt sie nach einem neuen Klonen.
+- `~$*`: schließt die Sperrdatei aus, die Excel anlegt, solange eine Mappe geöffnet ist (z. B. `~$Hitster.xlsx`).
 - `gedruckt.json` darf **nicht** in der `.gitignore` stehen. Sonst geht auf einem anderen Rechner verloren, welche Karten schon gedruckt sind, und `--nur-neue` würde alles noch einmal drucken.
 
 Prüfen, was Git gerade ignoriert bzw. übernimmt:
@@ -855,15 +1006,23 @@ git status --ignored
 |---|---|
 | `python` / `node` / `git` „wird nicht erkannt“ | Programm installieren (Abschnitt 2.1), **VS Code neu starten**. Windows: `py` statt `python` probieren |
 | `No module named 'openpyxl'` / `'reportlab'` | `python -m pip install -r requirements.txt` |
-| `No such file or directory: 'Hitster.xlsx'` | Terminal ist im falschen Ordner → `ls` prüfen, ggf. `cd hitster-diy` |
+| `No such file or directory: 'Hitster.xlsx'` / `Excel-Mappe … nicht gefunden` | Terminal ist im falschen Ordner → `ls` prüfen, ggf. `cd hitster-diy` |
 | `PermissionError` | Excel oder PDF ist noch geöffnet → schließen, Befehl wiederholen |
+| `~$Hitster.xlsx` liegt im Hauptordner | Excel-Sperrdatei, solange die Mappe offen ist. Excel schließen. Bleibt sie danach (z. B. nach Absturz), bei geschlossenem Excel löschen |
+| `ABBRUCH: Blatt „Versionen“ fehlt` / `Kürzel fehlt` / `Songblatt fehlt für aktive Version` | Blatt „Versionen“ prüfen (Abschnitt 1). Bei einer neuen Version: Songblatt anlegen oder `aktiv` auf `nein` setzen |
+| `ABBRUCH: … Track(s) stehen mit abweichendem Jahr, Titel oder Interpret in mehreren Versionen` | Details in `pruefliste.csv`. Angaben in beiden Blättern angleichen, Schritt 1 neu ausführen. Bis dahin bleiben `songs.json` und `versions.json` unverändert |
+| Song fehlt in `songs.json` | In `pruefliste.csv` nach „Fehler“ suchen (z. B. unvollständig, No doppelt). Ist die Version aktiv? |
 | `QR-Selbsttest übersprungen` | Kein Fehler. Optional `python -m pip install opencv-contrib-python-headless` |
-| `ACHTUNG – … QR-Codes ließen sich nicht korrekt lesen` | Spotify-Link des Songs in der Excel prüfen, dann Schritt 1 mit `--aktualisieren` |
-| `ACHTUNG – … nicht (mehr) in der Excel` | Song steht in `songs.json`, aber nicht in der Excel. Wenn gewollt: Eintrag in `songs.json` löschen (den ganzen `{ … },`-Block) |
-| Karte hat „falschen“ Stil | Der Stil kommt vom Namen des Excel-Blatts (Abschnitt 7.2). Blatt umbenannt? Dann `KATEGORIE_STIL` im Skript anpassen |
-| `Keine Karten zum Drucken.` | Mit `--nur-neue` ist alles schon gedruckt, oder `songs.json` ist leer (Schritt 1 ausführen) |
+| `ACHTUNG – … QR-Codes ließen sich nicht korrekt lesen` | Spotify-Link des Songs in der Excel prüfen, dann Schritt 1 neu ausführen |
+| `songs.json hat noch das alte Format (ohne editions)` | Schritt 1 ausführen (`excel_to_songs.py`) |
+| `Version „XX“ gibt es nicht` | Kürzel prüfen. Die Meldung listet die vorhandenen Kürzel auf |
+| `Version BH ist im Blatt „Versionen“ nicht aktiv` | `aktiv` auf `ja` setzen, Schritt 1 ausführen, dann drucken |
+| `Hinweis: Version … hat Muster „…“ – unbekannt, gedruckt wird bubbles` | Spalte „Muster“ im Blatt „Versionen“ prüfen: `bubbles`, `verlauf` oder `leder` |
+| `gedruckt.json enthält Einträge ohne Kürzel` | Die Datei hat noch alte Nummern (z. B. `"7"`). Einträge auf das Format `"RT-7"` umstellen |
+| `Keine Karten zum Drucken.` | Mit `--nur-neue` ist alles schon gedruckt, oder die Version hat keine Karten (Schritt 1 ausführen) |
+| Karte hat „falsches“ Muster | Das Muster kommt aus der Spalte „Muster“ im Blatt „Versionen“ (Abschnitt 7.2) |
 | Nach neuem Klonen fehlt `gedruckt.json` oder `.env.example` | Beide waren früher in der `.gitignore`. Datei auf dem alten Rechner ins Git übernehmen (Abschnitt 11.6) |
-| Karte falsch gedruckt, soll neu | Ihre No aus `gedruckt.json` löschen, dann `--nur-neue --merken` |
+| Karte falsch gedruckt, soll neu | Ihre Nummer (z. B. `"RT-7"`) aus `gedruckt.json` löschen, dann `--version RT --nur-neue --merken` |
 | `npm run dev` meckert über die Node-Version | Node.js LTS neu installieren (mind. 20.9) |
 | Vercel-Deploy schlägt fehl | Lokal `npm run build` ausführen. Die Fehlermeldung zeigt die Datei und Zeile |
 
@@ -877,7 +1036,7 @@ git status --ignored
 | Mitspieler kann sich nicht anmelden | Im Spotify-Dashboard unter „User Management“ eintragen (max. 5). Sind alle Plätze belegt: eigenen Zugang einrichten lassen (Stufe 2) |
 | Player startet nicht / spielt nichts | Spotify-Konto braucht **Premium**. Sonst „Player neu verbinden“ tippen |
 | Song startet nach dem Scan nicht von selbst | Einmal Play im Rundenbildschirm tippen. iOS erlaubt Ton nur nach einem Tipp |
-| Karte gescannt → „ist nicht in der Songliste“ | Die Karten-ID fehlt in `songs.json` → Schritt 1 ausführen und pushen |
+| Karte gescannt → „Karte „…“ ist nicht in der Songliste“ | Der QR-Code enthält eine Kartennummer, die nicht in `songs.json` steht. Alte Nummern ohne Kürzel (`7`, `1001`) gibt es nicht mehr. Sonst Schritt 1 ausführen und pushen |
 | Kurzlink → „führt nicht zu einem einzelnen Song“ | Der `spotify.link` zeigt auf ein Album/eine Playlist. Track-Link verwenden |
 | Kamera geht nicht | Browser-Berechtigung erlauben (iPhone: Einstellungen → Apps → Safari → Kamera). Die Kamera funktioniert nur über `127.0.0.1` oder `https://` |
 | Home-Bildschirm-App zeigt alten Stand | Neuladen-Button oben rechts tippen oder App ganz schließen und neu öffnen |
@@ -924,7 +1083,9 @@ Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale)
 | 1 | Menü und Stufenlogik | ✅ umgesetzt und abgenommen |
 | 2 | Eigener Spotify-Zugang (PKCE, Assistent, Freunde) | ✅ umgesetzt und abgenommen |
 | 3 | Playlists laden | ✅ umgesetzt und abgenommen |
-| 4 | Digitaler Modus und Jahreskorrektur | offen (als Nächstes) |
+| 4 | Digitaler Modus: Grundlagen (4.1–4.3) | ✅ umgesetzt |
+| 4A | Hitster-Versionen und Import | 🔶 in Arbeit (A.2–A.5 erledigt) |
+| 4B | Digitaler Modus: Spiel und Jahre | offen |
 | 5 | Absicherung und Freigabe | offen |
 | 6 | Online-Räume (optional) | nur bei Bedarf |
 | 7 | Konten (optional) | nur bei Bedarf |
@@ -936,12 +1097,17 @@ Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale)
 - Spielablauf: Scan → Song startet sofort → Play/Pause → „Nächste Karte“ öffnet direkt die Kamera
 - Online auf Vercel, als Home-Bildschirm-App auf dem iPhone nutzbar (Neuladen-Button, Safe-Area für Notch/Dynamic Island, ruhiger Hintergrund beim Scrollen)
 - Automatisches Zentrieren von Scanner und Rundenbildschirm
-- Songdatenbank-Pflege aus Excel (Schritt 1), Druck-PDF mit 3 Stilen und automatisch erzeugten, geprüften QR-Codes (Schritt 2)
-- Die ersten 500 Karten (alle Songs mit Link) sind gedruckt und mit der App getestet, alle stehen in `gedruckt.json`. Neue Karten gibt es ab jetzt mit `--nur-neue` ([Abschnitt 8](#8-neue-songs-hinzufügen))
-- Excel aufgeräumt: Jedes Blatt hat nur noch die Spalten No, Interpret, Titel, Jahr und Link
+- Songdatenbank-Pflege aus Excel (Schritt 1), Druck-PDF mit 3 Mustern und automatisch erzeugten, geprüften QR-Codes (Schritt 2)
+- Die ersten 500 Karten (alle Songs mit Link) sind gedruckt und mit der App getestet, alle stehen in `gedruckt.json`. Neue Karten gibt es ab jetzt mit `--nur-neue` ([Abschnitt 8](#8-neue-songs-und-neue-versionen-hinzufügen))
 - **Phase 1:** Seitenmenü mit vier Bereichen, Zugangsstufen 0/1/2 (`useAccessLevel`), Menüpunkte je Stufe, Ansicht im Adress-Anker, Tastaturbedienung, Escape, Fokusfalle, Safe-Area
 - **Phase 2:** PKCE in `auth.ts`, Client ID pro Anfrage; `login`, `callback`, `token` für beide Wege; Route `api/auth/client-id`; Assistent mit 7 Schritten, Kopier-Buttons und Sprung zum passenden Schritt bei Fehlern; Kontoprüfung nach der Anmeldung (403); „Client ID eines Freundes eingeben“; Anleitung „Freunde freischalten“; „Zugang zurücksetzen“ mit Bestätigung
 - **Phase 3:** Playlist-Rechte mit Hinweis zur einmaligen Neuanmeldung (`spotify_scope`, `canReadPlaylists`); serverseitiger Spotify-Abruf `serverApi.ts`; Routen `api/spotify/playlists` und `api/spotify/playlist/[id]` (je Seite 50, mit Name und `snapshot_id`, `not_owned` bei fremden Playlists); Umwandlung in `Song` (`playlistMapping.ts`, mit ISRC und Album-Art); Browser-Funktionen mit einmaliger Token-Erneuerung und 429-Wartezeit; Zwischenspeicher `deckCache.ts`; Hook `usePlaylistDeck` (Auswahl, Laden, Abbrechen, Doppelte entfernen); Ansicht „Playlists auswählen“ mit Fortschrittsbalken und Hinweis zum Kopieren fremder Playlists. Nebenbei behoben: Beim fehlgeschlagenen Token-Refresh wurden die Cookies nicht gelöscht
+- **Phase 4 (Grundlagen):** Spielzustand für den digitalen Modus (`digitalGameState.ts`: Mischen mit `crypto.getRandomValues`, Ziehen, Aufdecken, neu mischen), Jahresfarben aus dem Druckskript (`yearColors.ts`), digitale Kartenrückseite (`CardBack.tsx`)
+- **Phase 4A (bisher):**
+  - A.2: Excel einmalig umgestellt: Blatt „Versionen“, Spalte „Tags“, Nummern pro Version ab 1 (RT, GR, KU), `gedruckt.json` mit Kürzel-Nummern. Das einmalige Umstellungsskript wurde danach entfernt
+  - A.3: `excel_to_songs.py` liest das Blatt „Versionen“, baut `songs.json` (ein Eintrag pro Track mit `editions` und `tags`) und `versions.json` komplett neu, Prüfung auf Doppelungen (Fehler/Warnung), Änderungsübersicht statt `--aktualisieren`
+  - A.4: App an das neue Datenmodell angepasst: Typen `Edition` und `HitsterVersion`, `qrCodeId` nur noch für Playlist-Songs, `findSongByCardId("RT-7")`, `getVersions()`, `getSongsByVersion()`
+  - A.5: Druck pro Version: `--version` statt `--kategorie`, Muster aus `versions.json`, Kürzel-Nummer unten auf der QR-Seite, Dateinamen mit Kürzel, `--merken`/`--nur-neue` mit `RT-7`
 
 **Abnahmen (abgehakt)**
 
@@ -950,15 +1116,23 @@ Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale)
 - [x] Phase 3: 500-Song-Playlist lädt in unter 5 s, erneutes Öffnen in unter 1 s
   - Gemessene Zeiten: erstes Laden und erneutes Öffnen in wenigen Sekunden.
 
-**Als Nächstes: Phase 4 – Digitaler Modus und Jahreskorrektur**
+**Als Nächstes: Rest von Phase 4A – Hitster-Versionen und Import**
 
-- `DigitalGameScreen.tsx`: zufällige Karte aus dem Playlist-Stapel ziehen, abspielen, aufdecken (Rückseite im Stil der gedruckten Karten), nächste Karte, „37 von 412 gespielt“, „Stapel neu mischen“
-- Prüfregeln in `yearChecks.ts` (z. B. Compilations, Remaster, Neuauflagen) und Ansicht „Jahre prüfen“ mit Korrektur
+- Import-Skript `scripts/playlist_to_excel.py`: Spotify-Playlist → Importliste `ausgabe/import/<Datum>_<Kürzel>_import.xlsx` mit Nummernvorschlag, Spotify-Jahr und Hinweisen (PKCE ohne Secret, nur `playlist-read-private`, Token nur im Arbeitsspeicher, Redirect URI `http://127.0.0.1:8888/callback`)
+- Version **BH – Boomer Hitster** anlegen, neues Muster für Boomer, Jahre prüfen, Testbogen drucken
+- Abnahme: Alle bisher gedruckten Karten scannen wie vorher; `songs.json` enthält alle Songs mit Kürzel-Nummern; Boomer-Testbogen mit Doppelungen gedruckt und gescannt
+
+**Danach: Phase 4B – Digitaler Modus: Spiel und Jahre**
+
+- `DigitalGameScreen.tsx` mit zwei Quellen (Hitster-Version oder Playlist-Stapel); Menüpunkte „Hitster-Versionen“ und „Eigene Playlist spielen“; „37 von 412 gespielt“, „Stapel neu mischen“
+- Prüfregeln in `yearChecks.ts` (z. B. Compilations, Remaster, Neuauflagen) und Ansicht „Jahre prüfen“ mit Korrektur (nur Playlists, für Hitster-Versionen gilt immer das Jahr aus der Excel)
 - Route `api/year/[isrc]` mit MusicBrainz, Abruf beim Ziehen, Ergebnis speichern
-- Abnahme: Testspiel mit 20 Karten aus zwei Playlists; verdächtige Jahre werden markiert und lassen sich korrigieren
+- Abnahme: Testspiel mit 20 Karten aus einer Hitster-Version und 20 Karten aus zwei Playlists; verdächtige Playlist-Jahre werden markiert und lassen sich korrigieren
 
 **Weitere offene Punkte**
 
 - Phase 5: Begrenzung der Anfragen pro Gerät auf Auth- und Playlist-Routen, Content-Security-Policy (dabei die Bild-Adressen von Spotify erlauben: `i.scdn.co`, `mosaic.scdn.co`, `image-cdn-*.spotifycdn.com`), Datenschutzseite unter „Hilfe“ (auch zum localStorage-Zwischenspeicher), Test auf iPhone und Android
-- Offene Entscheidungen aus dem Konzept: Wer bekommt die 4 Plätze der Stufe 1? Stufe 0b (Scan mit Übergabe an die Spotify-App) anbieten? Rückseite im digitalen Modus frei wählbar oder fest „bubbles“? Online-Räume und Konten bauen?
+- Offene Entscheidungen aus dem Konzept: Wer bekommt die 4 Plätze der Stufe 1? Stufe 0b (Scan mit Übergabe an die Spotify-App) anbieten? Neues Muster für Boomer (z. B. 70er-Tapete, Kassette, Polaroid)? Digitale Kartenrückseite: Muster der Hitster-Version übernehmen oder einheitlich? Online-Räume und Konten bauen?
+- Entschieden: Kürzel-Nummer steht auf der QR-Seite; Muster wird aus der Kartennummer (z. B. „RT-7“) berechnet; alte Nummern ohne Kürzel werden in der App nicht mehr erkannt
 - Neu: Sollen Playlists auch in Stufe 1 (Standard-App) verfügbar sein? Aktuell ab Stufe 2 (`menuItems.tsx`)
+- Idee: Excel-Spalte „geprüft“, mit der sich bekannte Warnungen in der Prüfliste abschalten lassen
