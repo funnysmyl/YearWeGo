@@ -1,0 +1,29 @@
+[
+  {
+    "code": "RT",
+    "sheet": "Rock & Techno",
+    "name": "Rock & Techno",
+    "style": "bubbles",
+    "description": "",
+    "active": true,
+    "cardCount": 350
+  },
+  {
+    "code": "GR",
+    "sheet": "Guilty & Random",
+    "name": "Guilty & Random",
+    "style": "verlauf",
+    "description": "",
+    "active": true,
+    "cardCount": 68
+  },
+  {
+    "code": "KU",
+    "sheet": "Kurios",
+    "name": "Kurios",
+    "style": "leder",
+    "description": "",
+    "active": true,
+    "cardCount": 82
+  }
+]

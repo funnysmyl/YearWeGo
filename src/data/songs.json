@@ -1,6 +1,5 @@
 [
   {
-    "qrCodeId": "1",
     "spotifyTrackUri": "spotify:track:4CiVz4bw7X1zjCaJ5ZwxUS",
     "title": "Watch The World Burn",
     "artist": "Falling In Reverse",
@@ -8,10 +7,15 @@
       "Falling In Reverse"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 1
+      }
+    ]
   },
   {
-    "qrCodeId": "2",
     "spotifyTrackUri": "spotify:track:5GIWP2q6p92lFA10KUuL0z",
     "title": "The Drug In Me Is Reimagined",
     "artist": "Falling In Reverse",
@@ -19,10 +23,15 @@
       "Falling In Reverse"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 2
+      }
+    ]
   },
   {
-    "qrCodeId": "3",
     "spotifyTrackUri": "spotify:track:46odPfzMypgxCBMUPmdKxr",
     "title": "Afraid Of The Dark",
     "artist": "Motionless In White",
@@ -30,10 +39,15 @@
       "Motionless In White"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 3
+      }
+    ]
   },
   {
-    "qrCodeId": "4",
     "spotifyTrackUri": "spotify:track:243he6FUadtjGt1bDI6srq",
     "title": "Another Life",
     "artist": "Motionless In White",
@@ -41,10 +55,15 @@
       "Motionless In White"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 4
+      }
+    ]
   },
   {
-    "qrCodeId": "5",
     "spotifyTrackUri": "spotify:track:6J3mMqegJfkXO8Qou852Po",
     "title": "Masterpiece",
     "artist": "Motionless In White",
@@ -52,10 +71,15 @@
       "Motionless In White"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 5
+      }
+    ]
   },
   {
-    "qrCodeId": "6",
     "spotifyTrackUri": "spotify:track:1LDZv08sY01M611fLXcWr0",
     "title": "Exid Wounds",
     "artist": "Bad Omens",
@@ -63,10 +87,15 @@
       "Bad Omens"
     ],
     "year": 2016,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 6
+      }
+    ]
   },
   {
-    "qrCodeId": "7",
     "spotifyTrackUri": "spotify:track:6wUK8WB3cbNUAAGjNmKy3M",
     "title": "Suffocate",
     "artist": "Kayzo, Bad Omens",
@@ -75,10 +104,15 @@
       "Bad Omens"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 7
+      }
+    ]
   },
   {
-    "qrCodeId": "8",
     "spotifyTrackUri": "spotify:track:5krhWYmWIKJhI96deUujm8",
     "title": "Specter",
     "artist": "Bad Omens",
@@ -86,10 +120,15 @@
       "Bad Omens"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 8
+      }
+    ]
   },
   {
-    "qrCodeId": "9",
     "spotifyTrackUri": "spotify:track:4axvrVxpYbk9opuWFVAjpl",
     "title": "V.A.N.",
     "artist": "Bad Omens, Poppy",
@@ -98,10 +137,15 @@
       "Poppy"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 9
+      }
+    ]
   },
   {
-    "qrCodeId": "10",
     "spotifyTrackUri": "spotify:track:4I58RPHVzDldHfK3t5HiZA",
     "title": "Leave It All Behind",
     "artist": "Cult To Follow",
@@ -109,10 +153,15 @@
       "Cult To Follow"
     ],
     "year": 2011,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 10
+      }
+    ]
   },
   {
-    "qrCodeId": "11",
     "spotifyTrackUri": "spotify:track:19vHgVS1aukRiQWhTqfKnE",
     "title": "DArkSide",
     "artist": "Bring Me The Horizon",
@@ -120,10 +169,15 @@
       "Bring Me The Horizon"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 11
+      }
+    ]
   },
   {
-    "qrCodeId": "12",
     "spotifyTrackUri": "spotify:track:5BgnL6gHauuvxe4Ok6W1aC",
     "title": "LosT",
     "artist": "Bring Me The Horizon",
@@ -131,10 +185,15 @@
       "Bring Me The Horizon"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 12
+      }
+    ]
   },
   {
-    "qrCodeId": "13",
     "spotifyTrackUri": "spotify:track:7dRj3sTBYkNbEx5kdNHriv",
     "title": "MANTRA",
     "artist": "Bring Me The Horizon",
@@ -142,10 +201,15 @@
       "Bring Me The Horizon"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 13
+      }
+    ]
   },
   {
-    "qrCodeId": "14",
     "spotifyTrackUri": "spotify:track:0M3adYbGtyRHACP86dey1H",
     "title": "Throne",
     "artist": "Bring Me The Horizon",
@@ -153,10 +217,15 @@
       "Bring Me The Horizon"
     ],
     "year": 2015,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 14
+      }
+    ]
   },
   {
-    "qrCodeId": "15",
     "spotifyTrackUri": "spotify:track:6tVahG14lCjexVQnYWKgwF",
     "title": "liMOusIne (feat.AURORA)",
     "artist": "Bring Me The Horizon, AURORA",
@@ -165,10 +234,15 @@
       "AURORA"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 15
+      }
+    ]
   },
   {
-    "qrCodeId": "16",
     "spotifyTrackUri": "spotify:track:6uG3lOMamTpecbrxkihC1j",
     "title": "Doomed",
     "artist": "Maphra",
@@ -176,10 +250,15 @@
       "Maphra"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 16
+      }
+    ]
   },
   {
-    "qrCodeId": "17",
     "spotifyTrackUri": "spotify:track:2P8gpYwOOL37vKoDqCFXS9",
     "title": "ANGEL SONG (feat.David Draiman)",
     "artist": "NOTHING MORE, David Drainman",
@@ -188,10 +267,15 @@
       "David Drainman"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 17
+      }
+    ]
   },
   {
-    "qrCodeId": "18",
     "spotifyTrackUri": "spotify:track:4olevV9BVXIZpcI3g8E6kI",
     "title": "IF IT DOESN'T HURT",
     "artist": "NOTHING MORE",
@@ -199,10 +283,15 @@
       "NOTHING MORE"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 18
+      }
+    ]
   },
   {
-    "qrCodeId": "19",
     "spotifyTrackUri": "spotify:track:2CASGo9Wmd6Dxrq3ygnRjf",
     "title": "Jenny",
     "artist": "NOTHING MORE",
@@ -210,10 +299,15 @@
       "NOTHING MORE"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 19
+      }
+    ]
   },
   {
-    "qrCodeId": "20",
     "spotifyTrackUri": "spotify:track:03hfarABT4e4Nyb8u5KXpf",
     "title": "Go To War",
     "artist": "NOTHING MORE",
@@ -221,10 +315,15 @@
       "NOTHING MORE"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 20
+      }
+    ]
   },
   {
-    "qrCodeId": "21",
     "spotifyTrackUri": "spotify:track:4O3NC8soE6ELWtgIWjSD2B",
     "title": "WE'RE ALL GONNA DIE",
     "artist": "NOTHING MORE",
@@ -232,10 +331,15 @@
       "NOTHING MORE"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 21
+      }
+    ]
   },
   {
-    "qrCodeId": "22",
     "spotifyTrackUri": "spotify:track:076jgZgkx4YiJ4q0dN3Xsl",
     "title": "Blank Space",
     "artist": "I Prevail",
@@ -243,10 +347,15 @@
       "I Prevail"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 22
+      }
+    ]
   },
   {
-    "qrCodeId": "23",
     "spotifyTrackUri": "spotify:track:6Q1m1GyNxyOwZ2ud3p7XoS",
     "title": "Gasoline",
     "artist": "I Prevail",
@@ -254,10 +363,15 @@
       "I Prevail"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 23
+      }
+    ]
   },
   {
-    "qrCodeId": "24",
     "spotifyTrackUri": "spotify:track:0Rp8u7fAuFuERNplZXk3Vy",
     "title": "Violent Nature",
     "artist": "I Prevail",
@@ -265,10 +379,15 @@
       "I Prevail"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 24
+      }
+    ]
   },
   {
-    "qrCodeId": "25",
     "spotifyTrackUri": "spotify:track:2GFwwTIVLjnOrtP7m9luHC",
     "title": "Hurricane",
     "artist": "I Prevail",
@@ -276,10 +395,15 @@
       "I Prevail"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 25
+      }
+    ]
   },
   {
-    "qrCodeId": "26",
     "spotifyTrackUri": "spotify:track:0XX1yoKE6UQzweWOmgsIg2",
     "title": "FWYTYK",
     "artist": "I Prevail",
@@ -287,10 +411,15 @@
       "I Prevail"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 26
+      }
+    ]
   },
   {
-    "qrCodeId": "27",
     "spotifyTrackUri": "spotify:track:4UhMvTR5tHf2ecfoz0KV92",
     "title": "Self-Destruction",
     "artist": "I Prevail",
@@ -298,10 +427,15 @@
       "I Prevail"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 27
+      }
+    ]
   },
   {
-    "qrCodeId": "28",
     "spotifyTrackUri": "spotify:track:5ofoB8PFmocBXFBEWVb6Vz",
     "title": "Animals",
     "artist": "Architects",
@@ -309,10 +443,15 @@
       "Architects"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 28
+      }
+    ]
   },
   {
-    "qrCodeId": "29",
     "spotifyTrackUri": "spotify:track:5wTfzzRW8ddRdgW2kASbox",
     "title": "when we were young",
     "artist": "Architects",
@@ -320,10 +459,15 @@
       "Architects"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 29
+      }
+    ]
   },
   {
-    "qrCodeId": "30",
     "spotifyTrackUri": "spotify:track:65qBr6ToDUjTD1RiE1H4Gl",
     "title": "Seeing Red",
     "artist": "Architects",
@@ -331,10 +475,15 @@
       "Architects"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 30
+      }
+    ]
   },
   {
-    "qrCodeId": "31",
     "spotifyTrackUri": "spotify:track:6DLaYITCfzaNEAj0ZyGRad",
     "title": "Curse",
     "artist": "Architects",
@@ -342,10 +491,15 @@
       "Architects"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 31
+      }
+    ]
   },
   {
-    "qrCodeId": "32",
     "spotifyTrackUri": "spotify:track:3K7vovoUvysvYih4CNKIOc",
     "title": "A Work of Art",
     "artist": "Ice Nine Kills, SHAVO (System Of A Down)",
@@ -354,10 +508,15 @@
       "SHAVO (System Of A Down)"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 32
+      }
+    ]
   },
   {
-    "qrCodeId": "33",
     "spotifyTrackUri": "spotify:track:3AkCkuC8LuRFEnvyKBQUOg",
     "title": "Rainy Day",
     "artist": "Ice Nine Kills",
@@ -365,10 +524,15 @@
       "Ice Nine Kills"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 33
+      }
+    ]
   },
   {
-    "qrCodeId": "34",
     "spotifyTrackUri": "spotify:track:2mMNBgFRyEiRoGvrdoONeq",
     "title": "A Grave Mistake",
     "artist": "Ice Nine Kills",
@@ -376,10 +540,15 @@
       "Ice Nine Kills"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 34
+      }
+    ]
   },
   {
-    "qrCodeId": "35",
     "spotifyTrackUri": "spotify:track:3ESMv5bi8bCx9qeYXAITFD",
     "title": "The American Nightmare",
     "artist": "Ice Nine Kills",
@@ -387,10 +556,15 @@
       "Ice Nine Kills"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 35
+      }
+    ]
   },
   {
-    "qrCodeId": "36",
     "spotifyTrackUri": "spotify:track:14WYmNQWvR2TTWoRp8t9Ml",
     "title": "RATATATA",
     "artist": "BABYMETAL, Eletric Callboy",
@@ -399,10 +573,15 @@
       "Eletric Callboy"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 36
+      }
+    ]
   },
   {
-    "qrCodeId": "37",
     "spotifyTrackUri": "spotify:track:2Ulw4Lgy6ejrSjCj1hB2RF",
     "title": "Elevator Operator",
     "artist": "Electric Callboy",
@@ -410,10 +589,15 @@
       "Electric Callboy"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 37
+      }
+    ]
   },
   {
-    "qrCodeId": "38",
     "spotifyTrackUri": "spotify:track:0Vn099e0jlAgV0TE5sOre1",
     "title": "Revery",
     "artist": "Electric Callboy",
@@ -421,10 +605,15 @@
       "Electric Callboy"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 38
+      }
+    ]
   },
   {
-    "qrCodeId": "39",
     "spotifyTrackUri": "spotify:track:4omQCDK1Q3ypzkKHZmQaPt",
     "title": "Still Waiting",
     "artist": "Electric Callboy",
@@ -432,10 +621,15 @@
       "Electric Callboy"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 39
+      }
+    ]
   },
   {
-    "qrCodeId": "40",
     "spotifyTrackUri": "spotify:track:6OXlb1FnbySxMPPhbwiXic",
     "title": "Spaceman (feat.FiNCH)",
     "artist": "Electric Callboy",
@@ -443,10 +637,15 @@
       "Electric Callboy"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 40
+      }
+    ]
   },
   {
-    "qrCodeId": "41",
     "spotifyTrackUri": "spotify:track:6wQ8Kf2vDas39vKmkQbCUz",
     "title": "Hate/Love",
     "artist": "Electric Callboy",
@@ -454,10 +653,15 @@
       "Electric Callboy"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 41
+      }
+    ]
   },
   {
-    "qrCodeId": "42",
     "spotifyTrackUri": "spotify:track:1eIonuF1ri1cby0Av331tB",
     "title": "Nice Boi",
     "artist": "Electric Callboy",
@@ -465,10 +669,15 @@
       "Electric Callboy"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 42
+      }
+    ]
   },
   {
-    "qrCodeId": "43",
     "spotifyTrackUri": "spotify:track:7Cl5q3bk91eP6JTsV0gb2G",
     "title": "Incoming",
     "artist": "Dr.Peacock, Sefa",
@@ -477,10 +686,15 @@
       "Sefa"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 43
+      }
+    ]
   },
   {
-    "qrCodeId": "44",
     "spotifyTrackUri": "spotify:track:4l549wQMFj7HvlB7jzQnck",
     "title": "Infinity",
     "artist": "Sefa, D-Block & S-te-Fan",
@@ -489,10 +703,15 @@
       "D-Block & S-te-Fan"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 44
+      }
+    ]
   },
   {
-    "qrCodeId": "45",
     "spotifyTrackUri": "spotify:track:1Z2KN82eu6I9VctRAqOL1u",
     "title": "World of the Dream",
     "artist": "Sefa, Dr.Peacock",
@@ -501,10 +720,15 @@
       "Dr.Peacock"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 45
+      }
+    ]
   },
   {
-    "qrCodeId": "46",
     "spotifyTrackUri": "spotify:track:5DWoPJxISs9VMRCJBzujB6",
     "title": "Darkest Hour (The Clock)",
     "artist": "D-Block & S-te-Fan, Sub Zero Project",
@@ -513,10 +737,15 @@
       "Sub Zero Project"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 46
+      }
+    ]
   },
   {
-    "qrCodeId": "47",
     "spotifyTrackUri": "spotify:track:6CtHeORCTBgceaxVrWKgm0",
     "title": "It Will Be OK",
     "artist": "Sub Zero Project, Dual Damage",
@@ -525,10 +754,15 @@
       "Dual Damage"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 47
+      }
+    ]
   },
   {
-    "qrCodeId": "48",
     "spotifyTrackUri": "spotify:track:2Tbz9ZMUoqh6iCHafGYfV4",
     "title": "4 THE SCENE",
     "artist": "4444 OF A KIND, Sub Zero Project, D-Block & S-te-Fan",
@@ -538,10 +772,15 @@
       "D-Block & S-te-Fan"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 48
+      }
+    ]
   },
   {
-    "qrCodeId": "49",
     "spotifyTrackUri": "spotify:track:44DCjBHfvn5s6ZfLHpKmBi",
     "title": "Freaks",
     "artist": "Timmy Trumpet, Savage",
@@ -550,10 +789,15 @@
       "Savage"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 49
+      }
+    ]
   },
   {
-    "qrCodeId": "50",
     "spotifyTrackUri": "spotify:track:77x0eoeWHV5RDxMkprX7Wi",
     "title": "Vindicate",
     "artist": "Black Veil Brides",
@@ -561,10 +805,15 @@
       "Black Veil Brides"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 50
+      }
+    ]
   },
   {
-    "qrCodeId": "51",
     "spotifyTrackUri": "spotify:track:1RTYixE1DD3g3upEpmCJpa",
     "title": "In The Ende",
     "artist": "Black Veil Brides",
@@ -572,10 +821,15 @@
       "Black Veil Brides"
     ],
     "year": 2012,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 51
+      }
+    ]
   },
   {
-    "qrCodeId": "52",
     "spotifyTrackUri": "spotify:track:3FI0iAAAjmR31xpZEwbdys",
     "title": "Circle With Me",
     "artist": "Spiritbox",
@@ -583,10 +837,15 @@
       "Spiritbox"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 52
+      }
+    ]
   },
   {
-    "qrCodeId": "53",
     "spotifyTrackUri": "spotify:track:0rnei6XtEFfLo5EzciKXXo",
     "title": "The Beauty of Suffering",
     "artist": "Spiritbox",
@@ -594,10 +853,15 @@
       "Spiritbox"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 53
+      }
+    ]
   },
   {
-    "qrCodeId": "54",
     "spotifyTrackUri": "spotify:track:556awMv4WQP0h1VXMU8rSU",
     "title": "Eyes Wide Shut",
     "artist": "ILLENIUM, Avril Lavigne, Travis Barker",
@@ -607,10 +871,15 @@
       "Travis Barker"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 54
+      }
+    ]
   },
   {
-    "qrCodeId": "55",
     "spotifyTrackUri": "spotify:track:0jB2q9HnxNZWXyOTXkscvl",
     "title": "Shivering",
     "artist": "ILLENIUM, Spiritbox",
@@ -619,10 +888,15 @@
       "Spiritbox"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 55
+      }
+    ]
   },
   {
-    "qrCodeId": "56",
     "spotifyTrackUri": "spotify:track:5bG7kGH4z8hG2jJQLoyy0O",
     "title": "The Summoning",
     "artist": "Sleep Token",
@@ -630,10 +904,15 @@
       "Sleep Token"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 56
+      }
+    ]
   },
   {
-    "qrCodeId": "57",
     "spotifyTrackUri": "spotify:track:52pfTLXF1DMjkNtjpe0cZN",
     "title": "Alkaline",
     "artist": "Sleep Token",
@@ -641,10 +920,15 @@
       "Sleep Token"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 57
+      }
+    ]
   },
   {
-    "qrCodeId": "58",
     "spotifyTrackUri": "spotify:track:2GPdGwBnFfruzFbJPd7uQS",
     "title": "Jaws",
     "artist": "Sleep Token",
@@ -652,10 +936,15 @@
       "Sleep Token"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 58
+      }
+    ]
   },
   {
-    "qrCodeId": "59",
     "spotifyTrackUri": "spotify:track:3AdXwuFn7j21HNiFMXvZXt",
     "title": "Caramel",
     "artist": "Sleep Token",
@@ -663,10 +952,15 @@
       "Sleep Token"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 59
+      }
+    ]
   },
   {
-    "qrCodeId": "60",
     "spotifyTrackUri": "spotify:track:1g5Jqwo02PuitYfv19B6Jn",
     "title": "Black Hole",
     "artist": "We Came As Romans, Caleb Shomo",
@@ -675,10 +969,15 @@
       "Caleb Shomo"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 60
+      }
+    ]
   },
   {
-    "qrCodeId": "61",
     "spotifyTrackUri": "spotify:track:4q0OK0HRaLd2Wzz23GeApJ",
     "title": "Wasted Age",
     "artist": "We Came As Romans",
@@ -686,10 +985,15 @@
       "We Came As Romans"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 61
+      }
+    ]
   },
   {
-    "qrCodeId": "62",
     "spotifyTrackUri": "spotify:track:0i681kxcGhZdB1ZoB22tHi",
     "title": "sLeepwAlkeR",
     "artist": "The Pretty Wild",
@@ -697,10 +1001,15 @@
       "The Pretty Wild"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 62
+      }
+    ]
   },
   {
-    "qrCodeId": "63",
     "spotifyTrackUri": "spotify:track:6ZdNlJkkkSu7CQBwqqb1F0",
     "title": "Classico",
     "artist": "Tenacious D",
@@ -708,10 +1017,15 @@
       "Tenacious D"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 63
+      }
+    ]
   },
   {
-    "qrCodeId": "64",
     "spotifyTrackUri": "spotify:track:3USOTQdPtZlgVurwaqsdI5",
     "title": "Fuck Her Gently",
     "artist": "Tenacious D",
@@ -719,10 +1033,15 @@
       "Tenacious D"
     ],
     "year": 2001,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 64
+      }
+    ]
   },
   {
-    "qrCodeId": "65",
     "spotifyTrackUri": "spotify:track:3huUzljK6ZcZ22XUvubeC0",
     "title": "Numb",
     "artist": "Sleep Theory",
@@ -730,10 +1049,15 @@
       "Sleep Theory"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 65
+      }
+    ]
   },
   {
-    "qrCodeId": "66",
     "spotifyTrackUri": "spotify:track:0Ve1dre3NWquRzDge8hyyD",
     "title": "Paralyzed",
     "artist": "Sleep Theory",
@@ -741,10 +1065,15 @@
       "Sleep Theory"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 66
+      }
+    ]
   },
   {
-    "qrCodeId": "67",
     "spotifyTrackUri": "spotify:track:35N9LmzkCjMd2ZmAATzG6U",
     "title": "Stuck In My Head",
     "artist": "Sleep Theory",
@@ -752,10 +1081,15 @@
       "Sleep Theory"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 67
+      }
+    ]
   },
   {
-    "qrCodeId": "68",
     "spotifyTrackUri": "spotify:track:2BZY8Q6HAhRkNBe2yXpUiv",
     "title": "All That I Remember",
     "artist": "The Amity Affliction",
@@ -763,10 +1097,15 @@
       "The Amity Affliction"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 68
+      }
+    ]
   },
   {
-    "qrCodeId": "69",
     "spotifyTrackUri": "spotify:track:5iJ4r3UYxNwJFX0dkV3QAr",
     "title": "Done With Everything",
     "artist": "Line So Thin",
@@ -774,10 +1113,15 @@
       "Line So Thin"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 69
+      }
+    ]
   },
   {
-    "qrCodeId": "70",
     "spotifyTrackUri": "spotify:track:07SNyTzawbbC81CQivr2N0",
     "title": "Dial Tone",
     "artist": "Catch Your Breath",
@@ -785,10 +1129,15 @@
       "Catch Your Breath"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 70
+      }
+    ]
   },
   {
-    "qrCodeId": "71",
     "spotifyTrackUri": "spotify:track:6YzUGY1d1XZ7LRJhWuckrk",
     "title": "Ghost Inside The Shell",
     "artist": "Catch Your Breath",
@@ -796,10 +1145,15 @@
       "Catch Your Breath"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 71
+      }
+    ]
   },
   {
-    "qrCodeId": "72",
     "spotifyTrackUri": "spotify:track:20Ov4hI7Z5xh9NkLMMf0db",
     "title": "21 Gun Salute",
     "artist": "Catch Your Breath",
@@ -807,10 +1161,15 @@
       "Catch Your Breath"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 72
+      }
+    ]
   },
   {
-    "qrCodeId": "73",
     "spotifyTrackUri": "spotify:track:4dlVKl5DFsdo8hR8xpRtyK",
     "title": "Frontline",
     "artist": "Catch Your Breath",
@@ -818,10 +1177,15 @@
       "Catch Your Breath"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 73
+      }
+    ]
   },
   {
-    "qrCodeId": "74",
     "spotifyTrackUri": "spotify:track:4GKcaqt6PFor4siHXMO42e",
     "title": "Novacaine",
     "artist": "The Unlikely Candidates",
@@ -829,10 +1193,15 @@
       "The Unlikely Candidates"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 74
+      }
+    ]
   },
   {
-    "qrCodeId": "75",
     "spotifyTrackUri": "spotify:track:1PErUjtYRgYbEE5WgvNADp",
     "title": "November",
     "artist": "PatrickReza",
@@ -840,10 +1209,15 @@
       "PatrickReza"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 75
+      }
+    ]
   },
   {
-    "qrCodeId": "76",
     "spotifyTrackUri": "spotify:track:12VzUUrRwSGJmpAaFkjDcm",
     "title": "Bells",
     "artist": "The Unlikely Candidates",
@@ -851,10 +1225,15 @@
       "The Unlikely Candidates"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 76
+      }
+    ]
   },
   {
-    "qrCodeId": "77",
     "spotifyTrackUri": "spotify:track:4xDwCYhobDehSBGUmd5H6Y",
     "title": "FEEL NOTHING",
     "artist": "The Plot In You",
@@ -862,10 +1241,15 @@
       "The Plot In You"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 77
+      }
+    ]
   },
   {
-    "qrCodeId": "78",
     "spotifyTrackUri": "spotify:track:556JR8TWeOKA0OH9MJKb6B",
     "title": "THE ONE YOU LOVED",
     "artist": "The Plot In You",
@@ -873,10 +1257,15 @@
       "The Plot In You"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 78
+      }
+    ]
   },
   {
-    "qrCodeId": "79",
     "spotifyTrackUri": "spotify:track:06j7eVHrgRSt9eQSWhH3zK",
     "title": "Left Behind",
     "artist": "The Plot In You",
@@ -884,10 +1273,15 @@
       "The Plot In You"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 79
+      }
+    ]
   },
   {
-    "qrCodeId": "80",
     "spotifyTrackUri": "spotify:track:1SbiIP1m1P351gOqFh4UPy",
     "title": "bad luck",
     "artist": "We Came As Romans",
@@ -895,10 +1289,15 @@
       "We Came As Romans"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 80
+      }
+    ]
   },
   {
-    "qrCodeId": "81",
     "spotifyTrackUri": "spotify:track:3lfmqF0ULXRHlWxBeaHo3t",
     "title": "Hit That",
     "artist": "The Offspring",
@@ -906,10 +1305,15 @@
       "The Offspring"
     ],
     "year": 2003,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 81
+      }
+    ]
   },
   {
-    "qrCodeId": "82",
     "spotifyTrackUri": "spotify:track:4EchqUKQ3qAQuRNKmeIpnf",
     "title": "The Kids Aren't Alright",
     "artist": "The Offspring",
@@ -917,10 +1321,15 @@
       "The Offspring"
     ],
     "year": 1998,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 82
+      }
+    ]
   },
   {
-    "qrCodeId": "83",
     "spotifyTrackUri": "spotify:track:3SFXsFpeGmBTtQvKiwYMDA",
     "title": "Pretty Fly (For A White Guy)",
     "artist": "The Offspring",
@@ -928,10 +1337,15 @@
       "The Offspring"
     ],
     "year": 1998,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 83
+      }
+    ]
   },
   {
-    "qrCodeId": "84",
     "spotifyTrackUri": "spotify:track:6TfBA04WJ3X1d1wXhaCFVT",
     "title": "You're Gonna Go Far, Kid",
     "artist": "The Offspring",
@@ -939,10 +1353,15 @@
       "The Offspring"
     ],
     "year": 2008,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 84
+      }
+    ]
   },
   {
-    "qrCodeId": "85",
     "spotifyTrackUri": "spotify:track:08UbTMLOcCtDVLZYKMA1H9",
     "title": "Dead Throneone",
     "artist": "Arankai",
@@ -950,10 +1369,15 @@
       "Arankai"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 85
+      }
+    ]
   },
   {
-    "qrCodeId": "86",
     "spotifyTrackUri": "spotify:track:1FwQ5seq3gFcqLAsIu8QpE",
     "title": "Words Are Worthless",
     "artist": "Sleep Theory",
@@ -961,10 +1385,15 @@
       "Sleep Theory"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 86
+      }
+    ]
   },
   {
-    "qrCodeId": "87",
     "spotifyTrackUri": "spotify:track:0O26gtfjuscAOnQobjNPPL",
     "title": "To the Hellfire",
     "artist": "Lorna Shore",
@@ -972,10 +1401,15 @@
       "Lorna Shore"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 87
+      }
+    ]
   },
   {
-    "qrCodeId": "88",
     "spotifyTrackUri": "spotify:track:227jOVNY1MrE5MkUcQRhsk",
     "title": "Pain Remains 1: Dancing Like Flames",
     "artist": "Lorna Shore",
@@ -983,10 +1417,15 @@
       "Lorna Shore"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 88
+      }
+    ]
   },
   {
-    "qrCodeId": "89",
     "spotifyTrackUri": "spotify:track:5sG3G54H21hNfd5etlheoe",
     "title": "Satellite",
     "artist": "Rise Against",
@@ -994,10 +1433,15 @@
       "Rise Against"
     ],
     "year": 2011,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 89
+      }
+    ]
   },
   {
-    "qrCodeId": "90",
     "spotifyTrackUri": "spotify:track:2VGQ342iuqj6aSaYbyBQVJ",
     "title": "Prayer Of The Refugee",
     "artist": "Rise Against",
@@ -1005,10 +1449,15 @@
       "Rise Against"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 90
+      }
+    ]
   },
   {
-    "qrCodeId": "91",
     "spotifyTrackUri": "spotify:track:1vcxF91pWs9uNwDROuiCPB",
     "title": "Savior",
     "artist": "Rise Against",
@@ -1016,10 +1465,15 @@
       "Rise Against"
     ],
     "year": 2008,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 91
+      }
+    ]
   },
   {
-    "qrCodeId": "92",
     "spotifyTrackUri": "spotify:track:0KGIbrNYktDXYyHopcDI2L",
     "title": "Make Me Wanna Die",
     "artist": "The Pretty Reckless",
@@ -1027,10 +1481,15 @@
       "The Pretty Reckless"
     ],
     "year": 2010,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 92
+      }
+    ]
   },
   {
-    "qrCodeId": "93",
     "spotifyTrackUri": "spotify:track:7F5jxmwf1uWVqh6nbYz7rl",
     "title": "Heaven Knows",
     "artist": "The Pretty Reckless",
@@ -1038,10 +1497,15 @@
       "The Pretty Reckless"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 93
+      }
+    ]
   },
   {
-    "qrCodeId": "94",
     "spotifyTrackUri": "spotify:track:6p8eFfPw3nQkf37aT3AkmK",
     "title": "Fear of the Dark",
     "artist": "Iron Maiden",
@@ -1049,10 +1513,15 @@
       "Iron Maiden"
     ],
     "year": 1992,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 94
+      }
+    ]
   },
   {
-    "qrCodeId": "95",
     "spotifyTrackUri": "spotify:track:4OROzZUy6gOWN4UGQVaZMF",
     "title": "The Trooper",
     "artist": "Iron Maiden",
@@ -1060,10 +1529,15 @@
       "Iron Maiden"
     ],
     "year": 1983,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 95
+      }
+    ]
   },
   {
-    "qrCodeId": "96",
     "spotifyTrackUri": "spotify:track:3nlGByvetDcS1uomAoiBmy",
     "title": "The Number of the Beast",
     "artist": "Iron Maiden",
@@ -1071,10 +1545,15 @@
       "Iron Maiden"
     ],
     "year": 1982,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 96
+      }
+    ]
   },
   {
-    "qrCodeId": "97",
     "spotifyTrackUri": "spotify:track:3CIOopLwvyMvXk97ZEksKO",
     "title": "Ace of Spades",
     "artist": "Motörhead",
@@ -1082,10 +1561,15 @@
       "Motörhead"
     ],
     "year": 1980,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 97
+      }
+    ]
   },
   {
-    "qrCodeId": "98",
     "spotifyTrackUri": "spotify:track:71LmwNWHchuDe1QwrEKsB1",
     "title": "God Was Never on Your Side",
     "artist": "Motörhead",
@@ -1093,10 +1577,15 @@
       "Motörhead"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 98
+      }
+    ]
   },
   {
-    "qrCodeId": "99",
     "spotifyTrackUri": "spotify:track:5qFxuUIAwJlzO60vqOiL7y",
     "title": "Rainbow In The Dark",
     "artist": "Dio",
@@ -1104,10 +1593,15 @@
       "Dio"
     ],
     "year": 1983,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 99
+      }
+    ]
   },
   {
-    "qrCodeId": "100",
     "spotifyTrackUri": "spotify:track:0AUyNF6iFxMNQsNx2nhtrw",
     "title": "Blood // Water",
     "artist": "grandson",
@@ -1115,10 +1609,15 @@
       "grandson"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 100
+      }
+    ]
   },
   {
-    "qrCodeId": "101",
     "spotifyTrackUri": "spotify:track:3JyvSSU0VnlMUsQckyEVfX",
     "title": "Darkside",
     "artist": "grandson",
@@ -1126,10 +1625,15 @@
       "grandson"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 101
+      }
+    ]
   },
   {
-    "qrCodeId": "102",
     "spotifyTrackUri": "spotify:track:7noHzxuNmeIwYftylZfVRT",
     "title": "Heat Seaker",
     "artist": "DREAMERS, grandson",
@@ -1138,10 +1642,15 @@
       "grandson"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 102
+      }
+    ]
   },
   {
-    "qrCodeId": "103",
     "spotifyTrackUri": "spotify:track:3MjrueDQKVr6xDDseZwhEd",
     "title": "Figure It Out",
     "artist": "Royal Blood",
@@ -1149,10 +1658,15 @@
       "Royal Blood"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 103
+      }
+    ]
   },
   {
-    "qrCodeId": "104",
     "spotifyTrackUri": "spotify:track:6voIJ7OWwRabSZDC77D5Hp",
     "title": "Trouble's Coming",
     "artist": "Royal Blood",
@@ -1160,10 +1674,15 @@
       "Royal Blood"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 104
+      }
+    ]
   },
   {
-    "qrCodeId": "105",
     "spotifyTrackUri": "spotify:track:2y42xAsl6dfMeVXQgOYsUw",
     "title": "Wicked Game",
     "artist": "Chris Isaak",
@@ -1171,10 +1690,15 @@
       "Chris Isaak"
     ],
     "year": 1989,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 105
+      }
+    ]
   },
   {
-    "qrCodeId": "106",
     "spotifyTrackUri": "spotify:track:5WLjSDWo1VxEQzmsKpcBRe",
     "title": "Wings of a Butterfly",
     "artist": "HIM",
@@ -1182,10 +1706,15 @@
       "HIM"
     ],
     "year": 2005,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 106
+      }
+    ]
   },
   {
-    "qrCodeId": "107",
     "spotifyTrackUri": "spotify:track:3Te8uLyit6X3ncNW8Fp3K2",
     "title": "Immortals",
     "artist": "Fall Out Boy",
@@ -1193,10 +1722,15 @@
       "Fall Out Boy"
     ],
     "year": 2015,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 107
+      }
+    ]
   },
   {
-    "qrCodeId": "108",
     "spotifyTrackUri": "spotify:track:04aAxqtGp5pv12UXAg4pkq",
     "title": "Centuries",
     "artist": "Fall Out Boy",
@@ -1204,10 +1738,15 @@
       "Fall Out Boy"
     ],
     "year": 2015,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 108
+      }
+    ]
   },
   {
-    "qrCodeId": "109",
     "spotifyTrackUri": "spotify:track:60rHc4AkLlP4XVSATvBb6K",
     "title": "I Miss the Misery",
     "artist": "Halestorm",
@@ -1215,10 +1754,15 @@
       "Halestorm"
     ],
     "year": 2012,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 109
+      }
+    ]
   },
   {
-    "qrCodeId": "110",
     "spotifyTrackUri": "spotify:track:6oIjJi274wP86uqFxQRlKV",
     "title": "Do Not Disturb",
     "artist": "Halestorm",
@@ -1226,10 +1770,15 @@
       "Halestorm"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 110
+      }
+    ]
   },
   {
-    "qrCodeId": "111",
     "spotifyTrackUri": "spotify:track:0yNttAVwMr39qyODHNIkrY",
     "title": "Never Gonna Give You Up",
     "artist": "Rick Astley",
@@ -1237,10 +1786,15 @@
       "Rick Astley"
     ],
     "year": 1987,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 111
+      }
+    ]
   },
   {
-    "qrCodeId": "112",
     "spotifyTrackUri": "spotify:track:03jdl5GTBhKsgB1Yw8mVPh",
     "title": "In Between",
     "artist": "Beartooth",
@@ -1248,10 +1802,15 @@
       "Beartooth"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 112
+      }
+    ]
   },
   {
-    "qrCodeId": "113",
     "spotifyTrackUri": "spotify:track:0qLMogpL6n41qhzmFJnhfS",
     "title": "The Lines",
     "artist": "Beartooth",
@@ -1259,10 +1818,15 @@
       "Beartooth"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 113
+      }
+    ]
   },
   {
-    "qrCodeId": "114",
     "spotifyTrackUri": "spotify:track:4Xgono4pmRbojXlCIYh8or",
     "title": "Riptide",
     "artist": "Beartooth",
@@ -1270,10 +1834,15 @@
       "Beartooth"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 114
+      }
+    ]
   },
   {
-    "qrCodeId": "115",
     "spotifyTrackUri": "spotify:track:75jOZla67WCSH24GjJrq5r",
     "title": "Sunshine!",
     "artist": "Beartooth",
@@ -1281,10 +1850,15 @@
       "Beartooth"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 115
+      }
+    ]
   },
   {
-    "qrCodeId": "116",
     "spotifyTrackUri": "spotify:track:2wVKxqK3ZtXnmk1SI4Fwzt",
     "title": "Sick of Me",
     "artist": "Beartooth",
@@ -1292,10 +1866,15 @@
       "Beartooth"
     ],
     "year": 2016,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 116
+      }
+    ]
   },
   {
-    "qrCodeId": "117",
     "spotifyTrackUri": "spotify:track:6gfUOprNMeD8amncMOSFl0",
     "title": "Misery",
     "artist": "Memphis May Fire",
@@ -1303,10 +1882,15 @@
       "Memphis May Fire"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 117
+      }
+    ]
   },
   {
-    "qrCodeId": "118",
     "spotifyTrackUri": "spotify:track:31iAZuJu1Obz239eDpMfee",
     "title": "Make Believe",
     "artist": "Memphis May Fire",
@@ -1314,10 +1898,15 @@
       "Memphis May Fire"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 118
+      }
+    ]
   },
   {
-    "qrCodeId": "119",
     "spotifyTrackUri": "spotify:track:23GgTbzZ80ceqziBKCO7mJ",
     "title": "Overdose (feat.Blindside)",
     "artist": "Memphis May Fire, Blindside",
@@ -1326,10 +1915,15 @@
       "Blindside"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 119
+      }
+    ]
   },
   {
-    "qrCodeId": "120",
     "spotifyTrackUri": "spotify:track:5mLIqXC7aVVj2iDGWj9gKX",
     "title": "Hell Is Empty",
     "artist": "Memphis May Fire",
@@ -1337,10 +1931,15 @@
       "Memphis May Fire"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 120
+      }
+    ]
   },
   {
-    "qrCodeId": "121",
     "spotifyTrackUri": "spotify:track:5iIsClVGHkiXNum4RBo0d5",
     "title": "Shapeshifter",
     "artist": "Memphis May Fire",
@@ -1348,10 +1947,15 @@
       "Memphis May Fire"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 121
+      }
+    ]
   },
   {
-    "qrCodeId": "122",
     "spotifyTrackUri": "spotify:track:2lUECytCuzKCCDSsUdIqyC",
     "title": "Somebody",
     "artist": "Memphis May Fire",
@@ -1359,10 +1963,15 @@
       "Memphis May Fire"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 122
+      }
+    ]
   },
   {
-    "qrCodeId": "123",
     "spotifyTrackUri": "spotify:track:6qLEOZvf5gI7kWE63JE7p3",
     "title": "Interstate Love Song",
     "artist": "Stone Temple Pilots",
@@ -1370,10 +1979,15 @@
       "Stone Temple Pilots"
     ],
     "year": 1994,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 123
+      }
+    ]
   },
   {
-    "qrCodeId": "124",
     "spotifyTrackUri": "spotify:track:33iv3wnGMrrDugd7GBso1z",
     "title": "My Own Worst Enemy",
     "artist": "Lit",
@@ -1381,10 +1995,15 @@
       "Lit"
     ],
     "year": 1999,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 124
+      }
+    ]
   },
   {
-    "qrCodeId": "125",
     "spotifyTrackUri": "spotify:track:40i81AcCCxiVEFUWElcjZC",
     "title": "Sarcasm",
     "artist": "Get Scared",
@@ -1392,10 +2011,15 @@
       "Get Scared"
     ],
     "year": 2010,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 125
+      }
+    ]
   },
   {
-    "qrCodeId": "126",
     "spotifyTrackUri": "spotify:track:4JIYKZzKnlPhL28h0uixzZ",
     "title": "Don't You Dare Forget the Sun",
     "artist": "Get Scared",
@@ -1403,10 +2027,15 @@
       "Get Scared"
     ],
     "year": 2012,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 126
+      }
+    ]
   },
   {
-    "qrCodeId": "127",
     "spotifyTrackUri": "spotify:track:4Fqy2uZfTgX41UXWRcYqLk",
     "title": "Whore",
     "artist": "Get Scared",
@@ -1414,10 +2043,15 @@
       "Get Scared"
     ],
     "year": 2010,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 127
+      }
+    ]
   },
   {
-    "qrCodeId": "128",
     "spotifyTrackUri": "spotify:track:5vUEVVoVhN1sP60GBvlOEr",
     "title": "Kaugummi ist mega!",
     "artist": "Heavysaurus",
@@ -1425,10 +2059,15 @@
       "Heavysaurus"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 128
+      }
+    ]
   },
   {
-    "qrCodeId": "129",
     "spotifyTrackUri": "spotify:track:7FHL2ooavISHrd2RPY4Jk7",
     "title": "Bring mich zurück",
     "artist": "Saltatio Mortis",
@@ -1436,10 +2075,15 @@
       "Saltatio Mortis"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 129
+      }
+    ]
   },
   {
-    "qrCodeId": "130",
     "spotifyTrackUri": "spotify:track:2HYFX63wP3otVIvopRS99Z",
     "title": "Houdini",
     "artist": "Eminem",
@@ -1447,10 +2091,15 @@
       "Eminem"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 130
+      }
+    ]
   },
   {
-    "qrCodeId": "131",
     "spotifyTrackUri": "spotify:track:0fMWtRhzOoWoCo7dRHVEEa",
     "title": "FACK",
     "artist": "Eminem",
@@ -1458,10 +2107,15 @@
       "Eminem"
     ],
     "year": 2005,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 131
+      }
+    ]
   },
   {
-    "qrCodeId": "132",
     "spotifyTrackUri": "spotify:track:7lQ8MOhq6IN2w8EYcFNSUk",
     "title": "Without Me",
     "artist": "Eminem",
@@ -1469,10 +2123,15 @@
       "Eminem"
     ],
     "year": 2002,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 132
+      }
+    ]
   },
   {
-    "qrCodeId": "133",
     "spotifyTrackUri": "spotify:track:6dGnYIeXmHdcikdzNNDMm2",
     "title": "Here Comes The Sun",
     "artist": "The Beatles",
@@ -1480,10 +2139,15 @@
       "The Beatles"
     ],
     "year": 1969,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 133
+      }
+    ]
   },
   {
-    "qrCodeId": "134",
     "spotifyTrackUri": "spotify:track:4joiWvli4qJVEW6qZV2i2J",
     "title": "All My Loving",
     "artist": "The Beatles",
@@ -1491,10 +2155,15 @@
       "The Beatles"
     ],
     "year": 1963,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 134
+      }
+    ]
   },
   {
-    "qrCodeId": "137",
     "spotifyTrackUri": "spotify:track:0sNKiz82ATCvT3f3XVVUUj",
     "title": "Why Don't You Get A Job",
     "artist": "The Offspring",
@@ -1502,10 +2171,15 @@
       "The Offspring"
     ],
     "year": 1998,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 137
+      }
+    ]
   },
   {
-    "qrCodeId": "138",
     "spotifyTrackUri": "spotify:track:1TtNb5g06llFPkbcdgM9UW",
     "title": "Belong Forever",
     "artist": "Conditions",
@@ -1513,10 +2187,15 @@
       "Conditions"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 138
+      }
+    ]
   },
   {
-    "qrCodeId": "139",
     "spotifyTrackUri": "spotify:track:1Ly7xppUgLEZ4iwxRAR9Sf",
     "title": "Getting Along",
     "artist": "Royal Republic",
@@ -1524,10 +2203,15 @@
       "Royal Republic"
     ],
     "year": 2016,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 139
+      }
+    ]
   },
   {
-    "qrCodeId": "140",
     "spotifyTrackUri": "spotify:track:0Z3xhSOhrawLV81YdiDiiJ",
     "title": "Venus",
     "artist": "Shocking Blue",
@@ -1535,10 +2219,15 @@
       "Shocking Blue"
     ],
     "year": 1969,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 140
+      }
+    ]
   },
   {
-    "qrCodeId": "141",
     "spotifyTrackUri": "spotify:track:3ZhMxNCJcoYBj2wrO4VU3l",
     "title": "Tommy-Gun",
     "artist": "The Clash",
@@ -1546,10 +2235,15 @@
       "The Clash"
     ],
     "year": 1978,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 141
+      }
+    ]
   },
   {
-    "qrCodeId": "142",
     "spotifyTrackUri": "spotify:track:39shmbIHICJ2Wxnk1fPSdz",
     "title": "Should I Stay or Should I Go",
     "artist": "The Clash",
@@ -1557,10 +2251,15 @@
       "The Clash"
     ],
     "year": 1982,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 142
+      }
+    ]
   },
   {
-    "qrCodeId": "143",
     "spotifyTrackUri": "spotify:track:5jzma6gCzYtKB1DbEwFZKH",
     "title": "London Calling",
     "artist": "The Clash",
@@ -1568,10 +2267,15 @@
       "The Clash"
     ],
     "year": 1979,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 143
+      }
+    ]
   },
   {
-    "qrCodeId": "144",
     "spotifyTrackUri": "spotify:track:2isyujVLDSr4lYhIo7qCRw",
     "title": "Songs für Liam",
     "artist": "Kraftklub",
@@ -1579,10 +2283,15 @@
       "Kraftklub"
     ],
     "year": 2012,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 144
+      }
+    ]
   },
   {
-    "qrCodeId": "145",
     "spotifyTrackUri": "spotify:track:0ZtOSLwLq2dm8u5HscsCZu",
     "title": "Schüsse in die Luft",
     "artist": "Kraftklub",
@@ -1590,10 +2299,15 @@
       "Kraftklub"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 145
+      }
+    ]
   },
   {
-    "qrCodeId": "146",
     "spotifyTrackUri": "spotify:track:6bw2Ul0UTYQL60hagXxfNC",
     "title": "500K",
     "artist": "Kraftklub",
@@ -1601,10 +2315,15 @@
       "Kraftklub"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 146
+      }
+    ]
   },
   {
-    "qrCodeId": "147",
     "spotifyTrackUri": "spotify:track:40rvBMQizxkIqnjPdEWY1v",
     "title": "Down with the Sickness",
     "artist": "Disturbed",
@@ -1612,10 +2331,15 @@
       "Disturbed"
     ],
     "year": 2000,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 147
+      }
+    ]
   },
   {
-    "qrCodeId": "148",
     "spotifyTrackUri": "spotify:track:0Q4zzvZA2anhHTs0zjwQhy",
     "title": "What Are You Waiting For",
     "artist": "Disturbed",
@@ -1623,10 +2347,15 @@
       "Disturbed"
     ],
     "year": 2015,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 148
+      }
+    ]
   },
   {
-    "qrCodeId": "149",
     "spotifyTrackUri": "spotify:track:3UygY7qW2cvG9Llkay6i1i",
     "title": "Going Under",
     "artist": "Evanescene",
@@ -1634,10 +2363,15 @@
       "Evanescene"
     ],
     "year": 2003,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 149
+      }
+    ]
   },
   {
-    "qrCodeId": "150",
     "spotifyTrackUri": "spotify:track:0COqiPhxzoWICwFCS4eZcp",
     "title": "Bring Me To Life",
     "artist": "Evanescene",
@@ -1645,10 +2379,15 @@
       "Evanescene"
     ],
     "year": 2003,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 150
+      }
+    ]
   },
   {
-    "qrCodeId": "151",
     "spotifyTrackUri": "spotify:track:2RZWdE8kYPlCAcRUYDeuLC",
     "title": "Red Flag",
     "artist": "Billy Talent",
@@ -1656,10 +2395,15 @@
       "Billy Talent"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 151
+      }
+    ]
   },
   {
-    "qrCodeId": "152",
     "spotifyTrackUri": "spotify:track:3jUTjCISntIUFL8jnAjzgc",
     "title": "Fallen Leaves",
     "artist": "Billy Talent",
@@ -1667,10 +2411,15 @@
       "Billy Talent"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 152
+      }
+    ]
   },
   {
-    "qrCodeId": "153",
     "spotifyTrackUri": "spotify:track:78RNxc9EMBSlv5yWIOjIzs",
     "title": "Reckless Paradise",
     "artist": "Billy Talent",
@@ -1678,10 +2427,15 @@
       "Billy Talent"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 153
+      }
+    ]
   },
   {
-    "qrCodeId": "154",
     "spotifyTrackUri": "spotify:track:1oVkFAK42WNaRjuRTEVmUI",
     "title": "For You",
     "artist": "Billy Talent",
@@ -1689,10 +2443,15 @@
       "Billy Talent"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 154
+      }
+    ]
   },
   {
-    "qrCodeId": "155",
     "spotifyTrackUri": "spotify:track:5zA8vzDGqPl2AzZkEYQGKh",
     "title": "Uptown Girl",
     "artist": "Billy Joel",
@@ -1700,10 +2459,15 @@
       "Billy Joel"
     ],
     "year": 1983,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 155
+      }
+    ]
   },
   {
-    "qrCodeId": "156",
     "spotifyTrackUri": "spotify:track:3Cx4yrFaX8CeHwBMReOWXI",
     "title": "We Didn't Start the Fire",
     "artist": "Billy Joel",
@@ -1711,10 +2475,15 @@
       "Billy Joel"
     ],
     "year": 1989,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 156
+      }
+    ]
   },
   {
-    "qrCodeId": "157",
     "spotifyTrackUri": "spotify:track:4cG3ovmC8Hnp9ZsmSZI2O4",
     "title": "Movin' Out (Anthony's Song)",
     "artist": "Billy Joel",
@@ -1722,10 +2491,15 @@
       "Billy Joel"
     ],
     "year": 1977,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 157
+      }
+    ]
   },
   {
-    "qrCodeId": "158",
     "spotifyTrackUri": "spotify:track:1BY1Vd2Bt6JPOhMvsIwtVv",
     "title": "Dancing With Myself",
     "artist": "Billy Idol",
@@ -1733,10 +2507,15 @@
       "Billy Idol"
     ],
     "year": 1981,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 158
+      }
+    ]
   },
   {
-    "qrCodeId": "159",
     "spotifyTrackUri": "spotify:track:0bvpSvOYt4KTfZIZJmyFOs",
     "title": "White Wedding",
     "artist": "Billy Idol",
@@ -1744,10 +2523,15 @@
       "Billy Idol"
     ],
     "year": 1985,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 159
+      }
+    ]
   },
   {
-    "qrCodeId": "160",
     "spotifyTrackUri": "spotify:track:4TIJ7zSBNejpoIPaWpWRKc",
     "title": "Rebel Yell",
     "artist": "Billy Idol",
@@ -1755,10 +2539,15 @@
       "Billy Idol"
     ],
     "year": 1983,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 160
+      }
+    ]
   },
   {
-    "qrCodeId": "161",
     "spotifyTrackUri": "spotify:track:3CRDbSIZ4r5MsZ0YwxuEkn",
     "title": "Stressed Out",
     "artist": "Twenty One Pilots",
@@ -1766,10 +2555,15 @@
       "Twenty One Pilots"
     ],
     "year": 2015,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 161
+      }
+    ]
   },
   {
-    "qrCodeId": "162",
     "spotifyTrackUri": "spotify:track:6i0V12jOa3mr6uu4WYhUBr",
     "title": "Heathens",
     "artist": "Twenty One Pilots",
@@ -1777,10 +2571,15 @@
       "Twenty One Pilots"
     ],
     "year": 2016,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 162
+      }
+    ]
   },
   {
-    "qrCodeId": "163",
     "spotifyTrackUri": "spotify:track:2Z8WuEywRWYTKe1NybPQEW",
     "title": "Ride",
     "artist": "Twenty One Pilots",
@@ -1788,10 +2587,15 @@
       "Twenty One Pilots"
     ],
     "year": 2015,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 163
+      }
+    ]
   },
   {
-    "qrCodeId": "164",
     "spotifyTrackUri": "spotify:track:6GG73Jik4jUlQCkKg9JuGO",
     "title": "The Middle",
     "artist": "Jimmy Eat World",
@@ -1799,10 +2603,15 @@
       "Jimmy Eat World"
     ],
     "year": 2001,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 164
+      }
+    ]
   },
   {
-    "qrCodeId": "165",
     "spotifyTrackUri": "spotify:track:2WhDg8UWljoAl8oNh8uZbJ",
     "title": "Pain",
     "artist": "Jimmy Eat World",
@@ -1810,10 +2619,15 @@
       "Jimmy Eat World"
     ],
     "year": 2004,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 165
+      }
+    ]
   },
   {
-    "qrCodeId": "166",
     "spotifyTrackUri": "spotify:track:429IbFR4yp2J81CeTwF5iY",
     "title": "Sweetness",
     "artist": "Jimmy Eat World",
@@ -1821,10 +2635,15 @@
       "Jimmy Eat World"
     ],
     "year": 2001,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 166
+      }
+    ]
   },
   {
-    "qrCodeId": "167",
     "spotifyTrackUri": "spotify:track:59CfNbkERJ3NoTXDvoURjj",
     "title": "Boyfriend",
     "artist": "Dove Cameron",
@@ -1832,10 +2651,15 @@
       "Dove Cameron"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 167
+      }
+    ]
   },
   {
-    "qrCodeId": "168",
     "spotifyTrackUri": "spotify:track:62yJjFtgkhUrXktIoSjgP2",
     "title": "Radioactive",
     "artist": "Imagine Dragons",
@@ -1843,10 +2667,15 @@
       "Imagine Dragons"
     ],
     "year": 2012,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 168
+      }
+    ]
   },
   {
-    "qrCodeId": "169",
     "spotifyTrackUri": "spotify:track:2FY7b99s15jUprqC0M5NCT",
     "title": "Natural",
     "artist": "Imagine Dragons",
@@ -1854,10 +2683,15 @@
       "Imagine Dragons"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 169
+      }
+    ]
   },
   {
-    "qrCodeId": "170",
     "spotifyTrackUri": "spotify:track:6Qn5zhYkTa37e91HC1D7lb",
     "title": "Whatever It Takes",
     "artist": "Imagine Dragons",
@@ -1865,10 +2699,15 @@
       "Imagine Dragons"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 170
+      }
+    ]
   },
   {
-    "qrCodeId": "171",
     "spotifyTrackUri": "spotify:track:1r9xUipOqoNwggBpENDsvJ",
     "title": "Enemy",
     "artist": "Imagine Dragons, JID, Arcane, League of Legends",
@@ -1879,10 +2718,15 @@
       "League of Legends"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 171
+      }
+    ]
   },
   {
-    "qrCodeId": "172",
     "spotifyTrackUri": "spotify:track:7wfvl1kiZJNvhx6HNTyefX",
     "title": "Friction",
     "artist": "Television",
@@ -1890,10 +2734,15 @@
       "Television"
     ],
     "year": 1977,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 172
+      }
+    ]
   },
   {
-    "qrCodeId": "173",
     "spotifyTrackUri": "spotify:track:1CnN9udhDokm7lARZjMji2",
     "title": "Killer Queen",
     "artist": "Queen",
@@ -1901,10 +2750,15 @@
       "Queen"
     ],
     "year": 1974,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 173
+      }
+    ]
   },
   {
-    "qrCodeId": "174",
     "spotifyTrackUri": "spotify:track:6IAVxNFi1W88UhDeyvOsdo",
     "title": "Fat Bottomed Girls",
     "artist": "Queen",
@@ -1912,10 +2766,15 @@
       "Queen"
     ],
     "year": 1978,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 174
+      }
+    ]
   },
   {
-    "qrCodeId": "176",
     "spotifyTrackUri": "spotify:track:6xdLJrVj4vIXwhuG8TMopk",
     "title": "Crazy Little Thing Called Love",
     "artist": "Queen",
@@ -1923,10 +2782,15 @@
       "Queen"
     ],
     "year": 1980,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 176
+      }
+    ]
   },
   {
-    "qrCodeId": "177",
     "spotifyTrackUri": "spotify:track:5vdp5UmvTsnMEMESIF2Ym7",
     "title": "Another One Bites The Dust",
     "artist": "Queen",
@@ -1934,10 +2798,15 @@
       "Queen"
     ],
     "year": 1980,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 177
+      }
+    ]
   },
   {
-    "qrCodeId": "178",
     "spotifyTrackUri": "spotify:track:4F64QXRV1EGHSm5jIeMmcQ",
     "title": "Song 2",
     "artist": "Blur",
@@ -1945,10 +2814,15 @@
       "Blur"
     ],
     "year": 1997,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 178
+      }
+    ]
   },
   {
-    "qrCodeId": "179",
     "spotifyTrackUri": "spotify:track:003vvx7Niy0yvhvHt4a68B",
     "title": "Mr.Brightsight",
     "artist": "The Killers",
@@ -1956,10 +2830,15 @@
       "The Killers"
     ],
     "year": 2003,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 179
+      }
+    ]
   },
   {
-    "qrCodeId": "180",
     "spotifyTrackUri": "spotify:track:6PwjJ58I4t7Mae9xfZ9l9v",
     "title": "Somebody Told Me",
     "artist": "The Killers",
@@ -1967,10 +2846,15 @@
       "The Killers"
     ],
     "year": 2004,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 180
+      }
+    ]
   },
   {
-    "qrCodeId": "181",
     "spotifyTrackUri": "spotify:track:5NAiPIEzxAexFE3ucV18Q8",
     "title": "Run For Cover",
     "artist": "The Killers",
@@ -1978,10 +2862,15 @@
       "The Killers"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 181
+      }
+    ]
   },
   {
-    "qrCodeId": "182",
     "spotifyTrackUri": "spotify:track:0DnGfA1r8pAssJCuq4ojla",
     "title": "Still Goit The Blues",
     "artist": "Gary Moore",
@@ -1989,10 +2878,15 @@
       "Gary Moore"
     ],
     "year": 1990,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 182
+      }
+    ]
   },
   {
-    "qrCodeId": "183",
     "spotifyTrackUri": "spotify:track:0vJYFKg9z1IvZiQUyX19cD",
     "title": "Iron Man",
     "artist": "Black Sabbath",
@@ -2000,10 +2894,15 @@
       "Black Sabbath"
     ],
     "year": 1970,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 183
+      }
+    ]
   },
   {
-    "qrCodeId": "184",
     "spotifyTrackUri": "spotify:track:08mG3Y1vljYA6bvDt4Wqkj",
     "title": "Back In Black",
     "artist": "AC/DC",
@@ -2011,10 +2910,15 @@
       "AC/DC"
     ],
     "year": 1980,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 184
+      }
+    ]
   },
   {
-    "qrCodeId": "185",
     "spotifyTrackUri": "spotify:track:3Jnxngdff0lVu2rza1GVx6",
     "title": "Paranoid",
     "artist": "Black Sabbath",
@@ -2022,10 +2926,15 @@
       "Black Sabbath"
     ],
     "year": 1970,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 185
+      }
+    ]
   },
   {
-    "qrCodeId": "186",
     "spotifyTrackUri": "spotify:track:69QHm3pustz01CJRwdo20z",
     "title": "Hells Bells",
     "artist": "AC/DC",
@@ -2033,10 +2942,15 @@
       "AC/DC"
     ],
     "year": 1980,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 186
+      }
+    ]
   },
   {
-    "qrCodeId": "187",
     "spotifyTrackUri": "spotify:track:2SiXAy7TuUkycRVbbWDEpo",
     "title": "You Shook Me All Night Long",
     "artist": "AC/DC",
@@ -2044,10 +2958,15 @@
       "AC/DC"
     ],
     "year": 1980,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 187
+      }
+    ]
   },
   {
-    "qrCodeId": "188",
     "spotifyTrackUri": "spotify:track:2zYzyRzz6pRmhPzyfMEC8s",
     "title": "Highway to Hell",
     "artist": "AC/DC",
@@ -2055,10 +2974,15 @@
       "AC/DC"
     ],
     "year": 1979,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 188
+      }
+    ]
   },
   {
-    "qrCodeId": "189",
     "spotifyTrackUri": "spotify:track:57bgtoPSgt236HzfBOd8kj",
     "title": "Thunderstruck",
     "artist": "AC/DC",
@@ -2066,10 +2990,15 @@
       "AC/DC"
     ],
     "year": 1990,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 189
+      }
+    ]
   },
   {
-    "qrCodeId": "190",
     "spotifyTrackUri": "spotify:track:63T7DJ1AFDD6Bn8VzG6JE8",
     "title": "Paint It, Black",
     "artist": "The Rolling Stones",
@@ -2077,10 +3006,15 @@
       "The Rolling Stones"
     ],
     "year": 1966,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 190
+      }
+    ]
   },
   {
-    "qrCodeId": "191",
     "spotifyTrackUri": "spotify:track:7fSGbZLhWlAiCC3HDPAULu",
     "title": "(I Can't Get No) Satisfaction",
     "artist": "The Rolling Stones",
@@ -2088,10 +3022,15 @@
       "The Rolling Stones"
     ],
     "year": 1965,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 191
+      }
+    ]
   },
   {
-    "qrCodeId": "192",
     "spotifyTrackUri": "spotify:track:3dPQuX8Gs42Y7b454ybpMR",
     "title": "Seven Nation Army",
     "artist": "The White Stripes",
@@ -2099,10 +3038,15 @@
       "The White Stripes"
     ],
     "year": 2003,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 192
+      }
+    ]
   },
   {
-    "qrCodeId": "193",
     "spotifyTrackUri": "spotify:track:7aBAo2pO8LvrN8mGba7MvA",
     "title": "Icky Trump",
     "artist": "The White Stripes",
@@ -2110,10 +3054,15 @@
       "The White Stripes"
     ],
     "year": 2007,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 193
+      }
+    ]
   },
   {
-    "qrCodeId": "194",
     "spotifyTrackUri": "spotify:track:7snQQk1zcKl8gZ92AnueZW",
     "title": "Sweet Child O'Mine",
     "artist": "Guns N' Roses",
@@ -2121,10 +3070,15 @@
       "Guns N' Roses"
     ],
     "year": 1987,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 194
+      }
+    ]
   },
   {
-    "qrCodeId": "195",
     "spotifyTrackUri": "spotify:track:3YRCqOhFifThpSRFJ1VWFM",
     "title": "November Rain",
     "artist": "Guns N' Roses",
@@ -2132,10 +3086,15 @@
       "Guns N' Roses"
     ],
     "year": 1991,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 195
+      }
+    ]
   },
   {
-    "qrCodeId": "196",
     "spotifyTrackUri": "spotify:track:0G21yYKMZoHa30cYVi1iA8",
     "title": "Welcome To The Jungle",
     "artist": "Guns N' Roses",
@@ -2143,10 +3102,15 @@
       "Guns N' Roses"
     ],
     "year": 1987,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 196
+      }
+    ]
   },
   {
-    "qrCodeId": "197",
     "spotifyTrackUri": "spotify:track:6eN1f9KNmiWEhpE2RhQqB5",
     "title": "Paradise City",
     "artist": "Guns N' Roses",
@@ -2154,10 +3118,15 @@
       "Guns N' Roses"
     ],
     "year": 1987,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 197
+      }
+    ]
   },
   {
-    "qrCodeId": "198",
     "spotifyTrackUri": "spotify:track:1uvyZBs4IZYRebHIB1747m",
     "title": "Purple Rain",
     "artist": "Prince",
@@ -2165,10 +3134,15 @@
       "Prince"
     ],
     "year": 1984,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 198
+      }
+    ]
   },
   {
-    "qrCodeId": "199",
     "spotifyTrackUri": "spotify:track:62LJFaYihsdVrrkgUOJC05",
     "title": "Kiss",
     "artist": "Prince",
@@ -2176,10 +3150,15 @@
       "Prince"
     ],
     "year": 1986,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 199
+      }
+    ]
   },
   {
-    "qrCodeId": "200",
     "spotifyTrackUri": "spotify:track:0jqK7sGTLsHPkQrrcrGuKD",
     "title": "Still Waiting",
     "artist": "Sum41",
@@ -2187,10 +3166,15 @@
       "Sum41"
     ],
     "year": 2002,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 200
+      }
+    ]
   },
   {
-    "qrCodeId": "201",
     "spotifyTrackUri": "spotify:track:1HNE2PX70ztbEl6MLxrpNL",
     "title": "In Too Deep",
     "artist": "Sum41",
@@ -2198,10 +3182,15 @@
       "Sum41"
     ],
     "year": 2001,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 201
+      }
+    ]
   },
   {
-    "qrCodeId": "202",
     "spotifyTrackUri": "spotify:track:4KacUpvbA3Mfo05gttTjhN",
     "title": "Fat Lip",
     "artist": "Sum41",
@@ -2209,10 +3198,15 @@
       "Sum41"
     ],
     "year": 2001,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 202
+      }
+    ]
   },
   {
-    "qrCodeId": "203",
     "spotifyTrackUri": "spotify:track:23Vf9hNoBN8AacpUUHbiRy",
     "title": "War",
     "artist": "Sum41",
@@ -2220,10 +3214,15 @@
       "Sum41"
     ],
     "year": 2016,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 203
+      }
+    ]
   },
   {
-    "qrCodeId": "204",
     "spotifyTrackUri": "spotify:track:6VaXqmP5blLvhQD0J1yEB1",
     "title": "Burn",
     "artist": "TX2",
@@ -2231,10 +3230,15 @@
       "TX2"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 204
+      }
+    ]
   },
   {
-    "qrCodeId": "205",
     "spotifyTrackUri": "spotify:track:1BrgjqSg9du0lj3TUMLluL",
     "title": "To Hell and Back",
     "artist": "Sabaton",
@@ -2242,10 +3246,15 @@
       "Sabaton"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 205
+      }
+    ]
   },
   {
-    "qrCodeId": "206",
     "spotifyTrackUri": "spotify:track:36uTmaG8pmYQIPhWVPtPNE",
     "title": "Berserker",
     "artist": "Sabaton",
@@ -2253,10 +3262,15 @@
       "Sabaton"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 206
+      }
+    ]
   },
   {
-    "qrCodeId": "207",
     "spotifyTrackUri": "spotify:track:3cfOd4CMv2snFaKAnMdnvK",
     "title": "All Star",
     "artist": "Smash Mouth",
@@ -2264,10 +3278,15 @@
       "Smash Mouth"
     ],
     "year": 1999,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 207
+      }
+    ]
   },
   {
-    "qrCodeId": "208",
     "spotifyTrackUri": "spotify:track:0C9jZPUv4SuaXkuEQw6L40",
     "title": "Believer",
     "artist": "Smash Mouth",
@@ -2275,10 +3294,15 @@
       "Smash Mouth"
     ],
     "year": 2001,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 208
+      }
+    ]
   },
   {
-    "qrCodeId": "209",
     "spotifyTrackUri": "spotify:track:6W21LNLz9Sw7sUSNWMSHRu",
     "title": "Freak On a Leash",
     "artist": "Korn",
@@ -2286,10 +3310,15 @@
       "Korn"
     ],
     "year": 1998,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 209
+      }
+    ]
   },
   {
-    "qrCodeId": "210",
     "spotifyTrackUri": "spotify:track:2WSWm0zlL3CJRACHS5KXbB",
     "title": "Y'all Want a Single",
     "artist": "Korn",
@@ -2297,10 +3326,15 @@
       "Korn"
     ],
     "year": 2003,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 210
+      }
+    ]
   },
   {
-    "qrCodeId": "211",
     "spotifyTrackUri": "spotify:track:3o7TMr6RmIusYH7Kkg7ujR",
     "title": "Coming Undone",
     "artist": "Korn",
@@ -2308,10 +3342,15 @@
       "Korn"
     ],
     "year": 2005,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 211
+      }
+    ]
   },
   {
-    "qrCodeId": "212",
     "spotifyTrackUri": "spotify:track:4FxkQzIhsLAkuiqX5puvU6",
     "title": "Till It's Gone",
     "artist": "Yelawolf",
@@ -2319,10 +3358,15 @@
       "Yelawolf"
     ],
     "year": 2015,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 212
+      }
+    ]
   },
   {
-    "qrCodeId": "213",
     "spotifyTrackUri": "spotify:track:5toE2GI4iMIpelQtzKNT9Q",
     "title": "Riot",
     "artist": "Hollywood Undead",
@@ -2330,10 +3374,15 @@
       "Hollywood Undead"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 213
+      }
+    ]
   },
   {
-    "qrCodeId": "214",
     "spotifyTrackUri": "spotify:track:7J8D1BVioYBaKFUnDAHTak",
     "title": "Another Way Out",
     "artist": "Hollywood Undead",
@@ -2341,10 +3390,15 @@
       "Hollywood Undead"
     ],
     "year": 2012,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 214
+      }
+    ]
   },
   {
-    "qrCodeId": "215",
     "spotifyTrackUri": "spotify:track:1czaCgWLWgqp0eRIZ0BcXh",
     "title": "Everywhere I Go",
     "artist": "Hollywood Undead",
@@ -2352,10 +3406,15 @@
       "Hollywood Undead"
     ],
     "year": 2008,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 215
+      }
+    ]
   },
   {
-    "qrCodeId": "216",
     "spotifyTrackUri": "spotify:track:07BuyVse8pYAWd9DXD7B2D",
     "title": "Day Of The Dead",
     "artist": "Hollywood Undead",
@@ -2363,10 +3422,15 @@
       "Hollywood Undead"
     ],
     "year": 2015,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 216
+      }
+    ]
   },
   {
-    "qrCodeId": "217",
     "spotifyTrackUri": "spotify:track:7ACxUo21jtTHzy7ZEV56vU",
     "title": "Crazy Train",
     "artist": "Ozzy Osbourne",
@@ -2374,10 +3438,15 @@
       "Ozzy Osbourne"
     ],
     "year": 1980,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 217
+      }
+    ]
   },
   {
-    "qrCodeId": "218",
     "spotifyTrackUri": "spotify:track:0S3gpZzlT9Hb7CCSV2owX7",
     "title": "Mama, I'm Coming Home",
     "artist": "Ozzy Osbourne",
@@ -2385,10 +3454,15 @@
       "Ozzy Osbourne"
     ],
     "year": 1991,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 218
+      }
+    ]
   },
   {
-    "qrCodeId": "219",
     "spotifyTrackUri": "spotify:track:2E7W1X4maFFcjHrVrFA7Vs",
     "title": "Bark At The Moon",
     "artist": "Ozzy Osbourne",
@@ -2396,10 +3470,15 @@
       "Ozzy Osbourne"
     ],
     "year": 1983,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 219
+      }
+    ]
   },
   {
-    "qrCodeId": "220",
     "spotifyTrackUri": "spotify:track:0ntQJM78wzOLVeCUAW7Y45",
     "title": "Sex on Fire",
     "artist": "Kings of Leon",
@@ -2407,10 +3486,15 @@
       "Kings of Leon"
     ],
     "year": 2008,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 220
+      }
+    ]
   },
   {
-    "qrCodeId": "221",
     "spotifyTrackUri": "spotify:track:5VGlqQANWDKJFl0MBG3sg2",
     "title": "Use Somebody",
     "artist": "Kings of Leon",
@@ -2418,10 +3502,15 @@
       "Kings of Leon"
     ],
     "year": 2008,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 221
+      }
+    ]
   },
   {
-    "qrCodeId": "222",
     "spotifyTrackUri": "spotify:track:4pt5fDVTg5GhEvEtlz9dKk",
     "title": "I WANNA BE YOUR SLAVE",
     "artist": "Måneskin",
@@ -2429,10 +3518,15 @@
       "Måneskin"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 222
+      }
+    ]
   },
   {
-    "qrCodeId": "223",
     "spotifyTrackUri": "spotify:track:44Xyja7xYPlVC6v2CeweSi",
     "title": "GOSSIP (feat. Tom Morello)",
     "artist": "Måneskin, Tom Morello",
@@ -2441,10 +3535,15 @@
       "Tom Morello"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 223
+      }
+    ]
   },
   {
-    "qrCodeId": "224",
     "spotifyTrackUri": "spotify:track:5UHHuxxYFnuE5KBbpl4Hzu",
     "title": "HONEY (ARE YOU COMING?)",
     "artist": "Måneskin",
@@ -2452,10 +3551,15 @@
       "Måneskin"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 224
+      }
+    ]
   },
   {
-    "qrCodeId": "226",
     "spotifyTrackUri": "spotify:track:5anCkDvJ17aznvK5TED5uo",
     "title": "Hail to the King",
     "artist": "Avenged Sevenfold",
@@ -2463,10 +3567,15 @@
       "Avenged Sevenfold"
     ],
     "year": 2013,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 226
+      }
+    ]
   },
   {
-    "qrCodeId": "227",
     "spotifyTrackUri": "spotify:track:4UEo1b0wWrtHMC8bVqPiH8",
     "title": "Nightmare",
     "artist": "Avenged Sevenfold",
@@ -2474,10 +3583,15 @@
       "Avenged Sevenfold"
     ],
     "year": 2010,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 227
+      }
+    ]
   },
   {
-    "qrCodeId": "228",
     "spotifyTrackUri": "spotify:track:25R4HkFnzQvgMA6XOJuh4K",
     "title": "Houndin",
     "artist": "Layto",
@@ -2485,10 +3599,15 @@
       "Layto"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 228
+      }
+    ]
   },
   {
-    "qrCodeId": "229",
     "spotifyTrackUri": "spotify:track:4Ky0M6BP4lKfw7lyJabZxi",
     "title": "MY HEAD",
     "artist": "Layto",
@@ -2496,10 +3615,15 @@
       "Layto"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 229
+      }
+    ]
   },
   {
-    "qrCodeId": "230",
     "spotifyTrackUri": "spotify:track:1Lk13k8L1NPszPjKoNio3G",
     "title": "Hate Me",
     "artist": "Layto",
@@ -2507,10 +3631,15 @@
       "Layto"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 230
+      }
+    ]
   },
   {
-    "qrCodeId": "231",
     "spotifyTrackUri": "spotify:track:0ZdDkK1P1K00Vugp2e8Gfd",
     "title": "Little Poor Me",
     "artist": "Layto",
@@ -2518,10 +3647,15 @@
       "Layto"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 231
+      }
+    ]
   },
   {
-    "qrCodeId": "232",
     "spotifyTrackUri": "spotify:track:7uCBGNn991AM68fR4tSDco",
     "title": "Born For This",
     "artist": "The Score",
@@ -2529,10 +3663,15 @@
       "The Score"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 232
+      }
+    ]
   },
   {
-    "qrCodeId": "233",
     "spotifyTrackUri": "spotify:track:3SWqGa1J0M7hSBUDM0KePD",
     "title": "Legend",
     "artist": "The Score",
@@ -2540,10 +3679,15 @@
       "The Score"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 233
+      }
+    ]
   },
   {
-    "qrCodeId": "234",
     "spotifyTrackUri": "spotify:track:3CrsuTJomWZmeXIvKhV45l",
     "title": "Stronger",
     "artist": "The Score",
@@ -2551,10 +3695,15 @@
       "The Score"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 234
+      }
+    ]
   },
   {
-    "qrCodeId": "235",
     "spotifyTrackUri": "spotify:track:4Y4ldFPbe39m81tRLOcIWd",
     "title": "Head up",
     "artist": "The Score",
@@ -2562,10 +3711,15 @@
       "The Score"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 235
+      }
+    ]
   },
   {
-    "qrCodeId": "236",
     "spotifyTrackUri": "spotify:track:2EtDBM1HREttw143IwZvJ0",
     "title": "Dreamin (with blackbear)",
     "artist": "The Score",
@@ -2573,10 +3727,15 @@
       "The Score"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 236
+      }
+    ]
   },
   {
-    "qrCodeId": "237",
     "spotifyTrackUri": "spotify:track:30uCmqegKQnH5AbOE51gPD",
     "title": "Ghost",
     "artist": "Confetti",
@@ -2584,10 +3743,15 @@
       "Confetti"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 237
+      }
+    ]
   },
   {
-    "qrCodeId": "238",
     "spotifyTrackUri": "spotify:track:4DZ1owekDuxYANUMiqe4mA",
     "title": "Rob A Bank",
     "artist": "Confetti",
@@ -2595,10 +3759,15 @@
       "Confetti"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 238
+      }
+    ]
   },
   {
-    "qrCodeId": "239",
     "spotifyTrackUri": "spotify:track:3qiyyUfYe7CRYLucrPmulD",
     "title": "Baba O'Riley",
     "artist": "The Who",
@@ -2606,10 +3775,15 @@
       "The Who"
     ],
     "year": 1971,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 239
+      }
+    ]
   },
   {
-    "qrCodeId": "240",
     "spotifyTrackUri": "spotify:track:2X59ZxwE9x4pWnxsxKhr1E",
     "title": "Behind Blue Eyes",
     "artist": "The Who",
@@ -2617,10 +3791,15 @@
       "The Who"
     ],
     "year": 1971,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 240
+      }
+    ]
   },
   {
-    "qrCodeId": "241",
     "spotifyTrackUri": "spotify:track:2EMmHEhCZSMMEM85HTFJvj",
     "title": "My Generation",
     "artist": "The Who",
@@ -2628,10 +3807,15 @@
       "The Who"
     ],
     "year": 1965,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 241
+      }
+    ]
   },
   {
-    "qrCodeId": "242",
     "spotifyTrackUri": "spotify:track:0rme3FLbw5o1KLXpJzivjS",
     "title": "Rock Lobster",
     "artist": "B-52's",
@@ -2639,10 +3823,15 @@
       "B-52's"
     ],
     "year": 1979,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 242
+      }
+    ]
   },
   {
-    "qrCodeId": "243",
     "spotifyTrackUri": "spotify:track:0iysVaWrqhid3cthjqa0WW",
     "title": "Cantina Band",
     "artist": "John Williams, London Symphony Orchestra",
@@ -2651,10 +3840,15 @@
       "London Symphony Orchestra"
     ],
     "year": 1977,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 243
+      }
+    ]
   },
   {
-    "qrCodeId": "244",
     "spotifyTrackUri": "spotify:track:2RaA6kIcvomt77qlIgGhCT",
     "title": "Breaking the Law",
     "artist": "Judas Priest",
@@ -2662,10 +3856,15 @@
       "Judas Priest"
     ],
     "year": 1980,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 244
+      }
+    ]
   },
   {
-    "qrCodeId": "245",
     "spotifyTrackUri": "spotify:track:0L7zm6afBEtrNKo6C6Gj08",
     "title": "Painkiller",
     "artist": "Judas Priest",
@@ -2673,10 +3872,15 @@
       "Judas Priest"
     ],
     "year": 1990,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 245
+      }
+    ]
   },
   {
-    "qrCodeId": "246",
     "spotifyTrackUri": "spotify:track:78lgmZwycJ3nzsdgmPPGNx",
     "title": "Immigrant Song",
     "artist": "Led Zeppelin",
@@ -2684,10 +3888,15 @@
       "Led Zeppelin"
     ],
     "year": 1970,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 246
+      }
+    ]
   },
   {
-    "qrCodeId": "247",
     "spotifyTrackUri": "spotify:track:2HHtWyy5CgaQbC7XSoOb0e",
     "title": "Eye of the Tiger",
     "artist": "Survivor",
@@ -2695,10 +3904,15 @@
       "Survivor"
     ],
     "year": 1982,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 247
+      }
+    ]
   },
   {
-    "qrCodeId": "248",
     "spotifyTrackUri": "spotify:track:2VDkbdi2v07O8Eb9eIckbv",
     "title": "Stranglehold",
     "artist": "Ted Nugent",
@@ -2706,10 +3920,15 @@
       "Ted Nugent"
     ],
     "year": 1975,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 248
+      }
+    ]
   },
   {
-    "qrCodeId": "249",
     "spotifyTrackUri": "spotify:track:1HOMkjp0nHMaTnfAkslCQj",
     "title": "My Sharona",
     "artist": "The Knack",
@@ -2717,10 +3936,15 @@
       "The Knack"
     ],
     "year": 1979,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 249
+      }
+    ]
   },
   {
-    "qrCodeId": "250",
     "spotifyTrackUri": "spotify:track:4ENa9MbktJjV3HiTnlsg2b",
     "title": "Seventeen",
     "artist": "Winger",
@@ -2728,10 +3952,15 @@
       "Winger"
     ],
     "year": 1988,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 250
+      }
+    ]
   },
   {
-    "qrCodeId": "251",
     "spotifyTrackUri": "spotify:track:6ToM0uwxtPKo9CMpbPGYvM",
     "title": "Break on Through (To the Other Side)",
     "artist": "The Doors",
@@ -2739,10 +3968,15 @@
       "The Doors"
     ],
     "year": 1967,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 251
+      }
+    ]
   },
   {
-    "qrCodeId": "252",
     "spotifyTrackUri": "spotify:track:7e89621JPkKaeDSTQ3avtg",
     "title": "Sweet Home Alabama",
     "artist": "Lynyrd Skynyrd",
@@ -2750,10 +3984,15 @@
       "Lynyrd Skynyrd"
     ],
     "year": 1974,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 252
+      }
+    ]
   },
   {
-    "qrCodeId": "253",
     "spotifyTrackUri": "spotify:track:5EWPGh7jbTNO2wakv8LjUI",
     "title": "Free Bird",
     "artist": "Lynyrd Skynyrd",
@@ -2761,10 +4000,15 @@
       "Lynyrd Skynyrd"
     ],
     "year": 1973,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 253
+      }
+    ]
   },
   {
-    "qrCodeId": "254",
     "spotifyTrackUri": "spotify:track:4Yqy0GpeDEXLibWJCZyQew",
     "title": "Kickstart My Heart",
     "artist": "Mötley Crüe",
@@ -2772,10 +4016,15 @@
       "Mötley Crüe"
     ],
     "year": 1989,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 254
+      }
+    ]
   },
   {
-    "qrCodeId": "255",
     "spotifyTrackUri": "spotify:track:3439OLNIeD3y68kVuoZUO5",
     "title": "Girls, Girls, Girls",
     "artist": "Mötley Crüe",
@@ -2783,10 +4032,15 @@
       "Mötley Crüe"
     ],
     "year": 1987,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 255
+      }
+    ]
   },
   {
-    "qrCodeId": "256",
     "spotifyTrackUri": "spotify:track:5VHHDmQB0Cg6gU5MaP2zB9",
     "title": "All In The Name Of…",
     "artist": "Mötley Crüe",
@@ -2794,10 +4048,15 @@
       "Mötley Crüe"
     ],
     "year": 1987,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 256
+      }
+    ]
   },
   {
-    "qrCodeId": "257",
     "spotifyTrackUri": "spotify:track:3lPr8ghNDBLc2uZovNyLs9",
     "title": "Supermassive Black Hole",
     "artist": "Muse",
@@ -2805,10 +4064,15 @@
       "Muse"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 257
+      }
+    ]
   },
   {
-    "qrCodeId": "258",
     "spotifyTrackUri": "spotify:track:6Wi8Byfq6xH0lEkqZbOZg9",
     "title": "Won't Stand Down",
     "artist": "Muse",
@@ -2816,10 +4080,15 @@
       "Muse"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 258
+      }
+    ]
   },
   {
-    "qrCodeId": "259",
     "spotifyTrackUri": "spotify:track:507bYMYfbm6sUS9iEAaeSd",
     "title": "Broken",
     "artist": "Seether, Amy Lee",
@@ -2828,10 +4097,15 @@
       "Amy Lee"
     ],
     "year": 2004,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 259
+      }
+    ]
   },
   {
-    "qrCodeId": "260",
     "spotifyTrackUri": "spotify:track:4eAwB5pnKFTmsgc3zWoYO0",
     "title": "Fake It",
     "artist": "Seether",
@@ -2839,10 +4113,15 @@
       "Seether"
     ],
     "year": 2007,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 260
+      }
+    ]
   },
   {
-    "qrCodeId": "261",
     "spotifyTrackUri": "spotify:track:6rUp7v3l8yC4TKxAAR5Bmx",
     "title": "I Hate Everything About You",
     "artist": "Three Days Grace",
@@ -2850,10 +4129,15 @@
       "Three Days Grace"
     ],
     "year": 2003,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 261
+      }
+    ]
   },
   {
-    "qrCodeId": "262",
     "spotifyTrackUri": "spotify:track:5eFxwmqKrHpSQDOEIFYlgY",
     "title": "Animal I Have Become",
     "artist": "Three Days Grace",
@@ -2861,10 +4145,15 @@
       "Three Days Grace"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 262
+      }
+    ]
   },
   {
-    "qrCodeId": "263",
     "spotifyTrackUri": "spotify:track:19dNZyDyw00aKgr6S0Os6e",
     "title": "Lifetime",
     "artist": "Three Days Grace",
@@ -2872,10 +4161,15 @@
       "Three Days Grace"
     ],
     "year": 2002,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 263
+      }
+    ]
   },
   {
-    "qrCodeId": "264",
     "spotifyTrackUri": "spotify:track:6JfNf81zML3XVFXZbbtyZ8",
     "title": "Neurotic (feat. Lukas Rossi)",
     "artist": "Three Days Grace, Lukas Rossi",
@@ -2884,10 +4178,15 @@
       "Lukas Rossi"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 264
+      }
+    ]
   },
   {
-    "qrCodeId": "265",
     "spotifyTrackUri": "spotify:track:06q6bjg5MsQyBlVRJcZbiv",
     "title": "I Am An Outsider",
     "artist": "Three Days Grace",
@@ -2895,10 +4194,15 @@
       "Three Days Grace"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 265
+      }
+    ]
   },
   {
-    "qrCodeId": "266",
     "spotifyTrackUri": "spotify:track:5eALoO9RRACvoxvLKF9zt4",
     "title": "Riot",
     "artist": "Three Days Grace",
@@ -2906,10 +4210,15 @@
       "Three Days Grace"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 266
+      }
+    ]
   },
   {
-    "qrCodeId": "267",
     "spotifyTrackUri": "spotify:track:1uDoIHd5SWYKWvorJvMoWE",
     "title": "Break",
     "artist": "Three Days Grace",
@@ -2917,10 +4226,15 @@
       "Three Days Grace"
     ],
     "year": 2009,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 267
+      }
+    ]
   },
   {
-    "qrCodeId": "268",
     "spotifyTrackUri": "spotify:track:4BP3uh0hFLFRb5cjsgLqDh",
     "title": "Fortunate Son",
     "artist": "Creedence Clearwater Revival",
@@ -2928,10 +4242,15 @@
       "Creedence Clearwater Revival"
     ],
     "year": 1969,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 268
+      }
+    ]
   },
   {
-    "qrCodeId": "269",
     "spotifyTrackUri": "spotify:track:2LawezPeJhN4AWuSB0GtAU",
     "title": "Have You Ever Seen The Rain",
     "artist": "Creedence Clearwater Revival",
@@ -2939,10 +4258,15 @@
       "Creedence Clearwater Revival"
     ],
     "year": 1970,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 269
+      }
+    ]
   },
   {
-    "qrCodeId": "270",
     "spotifyTrackUri": "spotify:track:20OFwXhEXf12DzwXmaV7fj",
     "title": "Bad Moon Rising",
     "artist": "Creedence Clearwater Revival",
@@ -2950,10 +4274,15 @@
       "Creedence Clearwater Revival"
     ],
     "year": 1969,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 270
+      }
+    ]
   },
   {
-    "qrCodeId": "271",
     "spotifyTrackUri": "spotify:track:1DLRkp0qE8cui1o94OcOCx",
     "title": "Lookin' Out My Back Door",
     "artist": "Creedence Clearwater Revival",
@@ -2961,10 +4290,15 @@
       "Creedence Clearwater Revival"
     ],
     "year": 1970,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 271
+      }
+    ]
   },
   {
-    "qrCodeId": "272",
     "spotifyTrackUri": "spotify:track:5uMTA9SIe0sE4dnHHSHaYz",
     "title": "Cvicinity Of Obscenity",
     "artist": "System Of A Down",
@@ -2972,10 +4306,15 @@
       "System Of A Down"
     ],
     "year": 2005,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 272
+      }
+    ]
   },
   {
-    "qrCodeId": "273",
     "spotifyTrackUri": "spotify:track:0EYOdF5FCkgOJJla8DI2Md",
     "title": "B.Y.O.B.",
     "artist": "System Of A Down",
@@ -2983,10 +4322,15 @@
       "System Of A Down"
     ],
     "year": 2005,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 273
+      }
+    ]
   },
   {
-    "qrCodeId": "274",
     "spotifyTrackUri": "spotify:track:3RgDvs9Jpvn3kUuaTek1R5",
     "title": "I-E-A-I-A-I-O",
     "artist": "System Of A Down",
@@ -2994,10 +4338,15 @@
       "System Of A Down"
     ],
     "year": 2002,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 274
+      }
+    ]
   },
   {
-    "qrCodeId": "275",
     "spotifyTrackUri": "spotify:track:027C0HMpf0mTIYj4j8cK4E",
     "title": "On the Road Again",
     "artist": "The BossHoss",
@@ -3005,10 +4354,15 @@
       "The BossHoss"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 275
+      }
+    ]
   },
   {
-    "qrCodeId": "276",
     "spotifyTrackUri": "spotify:track:3R6WrsYpIuxJw7ZGHT5w85",
     "title": "Alone Again",
     "artist": "Asking Alexandria",
@@ -3016,10 +4370,15 @@
       "Asking Alexandria"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 276
+      }
+    ]
   },
   {
-    "qrCodeId": "277",
     "spotifyTrackUri": "spotify:track:5Gw8owErJLfkNxWCSwPQKJ",
     "title": "Alone In A Room",
     "artist": "Asking Alexandria",
@@ -3027,10 +4386,15 @@
       "Asking Alexandria"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 277
+      }
+    ]
   },
   {
-    "qrCodeId": "278",
     "spotifyTrackUri": "spotify:track:16k1Sy8C57wtcQNKQ20y7g",
     "title": "Find Myself",
     "artist": "Asking Alexandria",
@@ -3038,10 +4402,15 @@
       "Asking Alexandria"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 278
+      }
+    ]
   },
   {
-    "qrCodeId": "279",
     "spotifyTrackUri": "spotify:track:4M8UQs8bpAbJINwpBwZTGI",
     "title": "Down To Hell",
     "artist": "Asking Alexandria",
@@ -3049,10 +4418,15 @@
       "Asking Alexandria"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 279
+      }
+    ]
   },
   {
-    "qrCodeId": "280",
     "spotifyTrackUri": "spotify:track:2xLnCpQUbDL1Vsmfaoj089",
     "title": "The Violence",
     "artist": "Asking Alexandria",
@@ -3060,10 +4434,15 @@
       "Asking Alexandria"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 280
+      }
+    ]
   },
   {
-    "qrCodeId": "281",
     "spotifyTrackUri": "spotify:track:0hIrlDHawGdEw12lBSOWlP",
     "title": "Scars that I'm Hiding",
     "artist": "From Ashes To New",
@@ -3071,10 +4450,15 @@
       "From Ashes To New"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 281
+      }
+    ]
   },
   {
-    "qrCodeId": "282",
     "spotifyTrackUri": "spotify:track:4WTQHDAVAzbibRUcwzQfpp",
     "title": "Through It All",
     "artist": "From Ashes To New",
@@ -3082,10 +4466,15 @@
       "From Ashes To New"
     ],
     "year": 2016,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 282
+      }
+    ]
   },
   {
-    "qrCodeId": "283",
     "spotifyTrackUri": "spotify:track:2EIgrHayJ6eJrJVT5ZcwcC",
     "title": "Barely Breathing",
     "artist": "From Ashes To New",
@@ -3093,10 +4482,15 @@
       "From Ashes To New"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 283
+      }
+    ]
   },
   {
-    "qrCodeId": "284",
     "spotifyTrackUri": "spotify:track:4nPPy5XUiRPp2tXSth6ePl",
     "title": "My Name",
     "artist": "From Ashes To New",
@@ -3104,10 +4498,15 @@
       "From Ashes To New"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 284
+      }
+    ]
   },
   {
-    "qrCodeId": "285",
     "spotifyTrackUri": "spotify:track:5RBWMYMSe6ihNb0hC8ro8v",
     "title": "Killing Me Slowly",
     "artist": "Bad Wolves",
@@ -3115,10 +4514,15 @@
       "Bad Wolves"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 285
+      }
+    ]
   },
   {
-    "qrCodeId": "286",
     "spotifyTrackUri": "spotify:track:46adcVrmbwJF2saDmlpp1I",
     "title": "Comatose",
     "artist": "Bad Wolves",
@@ -3126,10 +4530,15 @@
       "Bad Wolves"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 286
+      }
+    ]
   },
   {
-    "qrCodeId": "287",
     "spotifyTrackUri": "spotify:track:4ddvYUYsefYyjGoajARAJm",
     "title": "Hungry For Life (feat. Chris Daughtry of Daughtry",
     "artist": "Bad Wolves, Daughtry",
@@ -3138,10 +4547,15 @@
       "Daughtry"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 287
+      }
+    ]
   },
   {
-    "qrCodeId": "288",
     "spotifyTrackUri": "spotify:track:0OzYhueF403FBct7orzGEg",
     "title": "If Tomorrow Never Comes",
     "artist": "Bad Wolves",
@@ -3149,10 +4563,15 @@
       "Bad Wolves"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 288
+      }
+    ]
   },
   {
-    "qrCodeId": "289",
     "spotifyTrackUri": "spotify:track:2iFgHPoa7FNHwgLnjXzu7F",
     "title": "Puppe",
     "artist": "Rammstein",
@@ -3160,10 +4579,15 @@
       "Rammstein"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 289
+      }
+    ]
   },
   {
-    "qrCodeId": "290",
     "spotifyTrackUri": "spotify:track:5Zuboc3Cj9Ldnc8HyUnNUK",
     "title": "Engel",
     "artist": "Rammstein",
@@ -3171,10 +4595,15 @@
       "Rammstein"
     ],
     "year": 1997,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 290
+      }
+    ]
   },
   {
-    "qrCodeId": "291",
     "spotifyTrackUri": "spotify:track:3gVhsZtseYtY1fMuyYq06F",
     "title": "Sonne",
     "artist": "Rammstein",
@@ -3182,10 +4611,15 @@
       "Rammstein"
     ],
     "year": 2001,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 291
+      }
+    ]
   },
   {
-    "qrCodeId": "292",
     "spotifyTrackUri": "spotify:track:0gzVVWrYrWkJJyZKE4K3pK",
     "title": "Ich hasse Kinder",
     "artist": "Till Lindemann",
@@ -3193,10 +4627,15 @@
       "Till Lindemann"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 292
+      }
+    ]
   },
   {
-    "qrCodeId": "293",
     "spotifyTrackUri": "spotify:track:2cwwUYTPOEfz0pam6tiVZz",
     "title": "Steh auf",
     "artist": "Lindemann",
@@ -3204,10 +4643,15 @@
       "Lindemann"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 293
+      }
+    ]
   },
   {
-    "qrCodeId": "294",
     "spotifyTrackUri": "spotify:track:11Ojp7JniVvwd0gmgvyKkd",
     "title": "Wrong Side of Heaven",
     "artist": "Five Finger Death Punch",
@@ -3215,10 +4659,15 @@
       "Five Finger Death Punch"
     ],
     "year": 2013,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 294
+      }
+    ]
   },
   {
-    "qrCodeId": "295",
     "spotifyTrackUri": "spotify:track:6efSwlK3LOlWOeKK9xlUKF",
     "title": "Jekyll and Hyde",
     "artist": "Five Finger Death Punch",
@@ -3226,10 +4675,15 @@
       "Five Finger Death Punch"
     ],
     "year": 2015,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 295
+      }
+    ]
   },
   {
-    "qrCodeId": "296",
     "spotifyTrackUri": "spotify:track:1UWGkn34CD31VQfdi4D8Zp",
     "title": "Bad Company",
     "artist": "Five Finger Death Punch",
@@ -3237,10 +4691,15 @@
       "Five Finger Death Punch"
     ],
     "year": 2009,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 296
+      }
+    ]
   },
   {
-    "qrCodeId": "297",
     "spotifyTrackUri": "spotify:track:12cZWGf5ZgLcKubEW9mx5q",
     "title": "HOPE",
     "artist": "NF",
@@ -3248,10 +4707,15 @@
       "NF"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 297
+      }
+    ]
   },
   {
-    "qrCodeId": "298",
     "spotifyTrackUri": "spotify:track:3oLe5ZILASG8vU5dxIMfLY",
     "title": "The Search",
     "artist": "NF",
@@ -3259,10 +4723,15 @@
       "NF"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 298
+      }
+    ]
   },
   {
-    "qrCodeId": "299",
     "spotifyTrackUri": "spotify:track:2vPZ4Lklyu75zBR3SgbFNI",
     "title": "Snuff",
     "artist": "Slipknot",
@@ -3270,10 +4739,15 @@
       "Slipknot"
     ],
     "year": 2008,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 299
+      }
+    ]
   },
   {
-    "qrCodeId": "300",
     "spotifyTrackUri": "spotify:track:61mWefnWQOLf90gepjOCb3",
     "title": "Duality",
     "artist": "Slipknot",
@@ -3281,10 +4755,15 @@
       "Slipknot"
     ],
     "year": 2004,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 300
+      }
+    ]
   },
   {
-    "qrCodeId": "301",
     "spotifyTrackUri": "spotify:track:3RAFcUBrCNaboRXoP3S5t1",
     "title": "Psychosocial",
     "artist": "Slipknot",
@@ -3292,10 +4771,15 @@
       "Slipknot"
     ],
     "year": 2008,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 301
+      }
+    ]
   },
   {
-    "qrCodeId": "302",
     "spotifyTrackUri": "spotify:track:5mpUKTdskZea0gStWzeHUZ",
     "title": "Unsainted",
     "artist": "Slipknot",
@@ -3303,10 +4787,15 @@
       "Slipknot"
     ],
     "year": 2019,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 302
+      }
+    ]
   },
   {
-    "qrCodeId": "303",
     "spotifyTrackUri": "spotify:track:0X1sqQ652p1sceKM2nJlIJ",
     "title": "Runaway",
     "artist": "Bon Jovi",
@@ -3314,10 +4803,15 @@
       "Bon Jovi"
     ],
     "year": 1984,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 303
+      }
+    ]
   },
   {
-    "qrCodeId": "304",
     "spotifyTrackUri": "spotify:track:72hcFp4tYkd3dbNA9dZ3Pv",
     "title": "Bad Medicine",
     "artist": "Bon Jovi",
@@ -3325,10 +4819,15 @@
       "Bon Jovi"
     ],
     "year": 1988,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 304
+      }
+    ]
   },
   {
-    "qrCodeId": "305",
     "spotifyTrackUri": "spotify:track:1zng9uqqXoPkmU05nsAlsw",
     "title": "Bed Of Roses",
     "artist": "Bon Jovi",
@@ -3336,10 +4835,15 @@
       "Bon Jovi"
     ],
     "year": 1992,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 305
+      }
+    ]
   },
   {
-    "qrCodeId": "306",
     "spotifyTrackUri": "spotify:track:0v1XpBHnsbkCn7iJ9Ucr1l",
     "title": "It's My Life",
     "artist": "Bon Jovi",
@@ -3347,10 +4851,15 @@
       "Bon Jovi"
     ],
     "year": 2000,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 306
+      }
+    ]
   },
   {
-    "qrCodeId": "307",
     "spotifyTrackUri": "spotify:track:0ee1DiZF94NSqqpG0XHUzH",
     "title": "Livin' On A Prayer",
     "artist": "Bon Jovi",
@@ -3358,10 +4867,15 @@
       "Bon Jovi"
     ],
     "year": 1986,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 307
+      }
+    ]
   },
   {
-    "qrCodeId": "308",
     "spotifyTrackUri": "spotify:track:2TofEeQobQ9YoK7EFds698",
     "title": "You Give Love A Bad Name",
     "artist": "Bon Jovi",
@@ -3369,10 +4883,15 @@
       "Bon Jovi"
     ],
     "year": 1986,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 308
+      }
+    ]
   },
   {
-    "qrCodeId": "309",
     "spotifyTrackUri": "spotify:track:0gmbgwZ8iqyMPmXefof8Yf",
     "title": "How You Remind Me",
     "artist": "Nickelback",
@@ -3380,10 +4899,15 @@
       "Nickelback"
     ],
     "year": 2001,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 309
+      }
+    ]
   },
   {
-    "qrCodeId": "310",
     "spotifyTrackUri": "spotify:track:1jq28NGw6wdtFKx8MBPy6C",
     "title": "Burn It to the Ground",
     "artist": "Nickelback",
@@ -3391,10 +4915,15 @@
       "Nickelback"
     ],
     "year": 2008,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 310
+      }
+    ]
   },
   {
-    "qrCodeId": "311",
     "spotifyTrackUri": "spotify:track:6wO0vMRAJB0r1lEWBJZNOq",
     "title": "Something In Your Mouth",
     "artist": "Nickelback",
@@ -3402,10 +4931,15 @@
       "Nickelback"
     ],
     "year": 2008,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 311
+      }
+    ]
   },
   {
-    "qrCodeId": "312",
     "spotifyTrackUri": "spotify:track:3RlsVPIIs5KFhLFhxZ4iDF",
     "title": "Rockstar",
     "artist": "Nickelback",
@@ -3413,10 +4947,15 @@
       "Nickelback"
     ],
     "year": 2005,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 312
+      }
+    ]
   },
   {
-    "qrCodeId": "313",
     "spotifyTrackUri": "spotify:track:1Yuim9eHBfG8YUJII28XDF",
     "title": "Figured You Out",
     "artist": "Nickelback",
@@ -3424,10 +4963,15 @@
       "Nickelback"
     ],
     "year": 2003,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 313
+      }
+    ]
   },
   {
-    "qrCodeId": "314",
     "spotifyTrackUri": "spotify:track:4PkJ7c9y1CwpuVOiJODnCZ",
     "title": "Someday",
     "artist": "Nickelback",
@@ -3435,10 +4979,15 @@
       "Nickelback"
     ],
     "year": 2003,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 314
+      }
+    ]
   },
   {
-    "qrCodeId": "315",
     "spotifyTrackUri": "spotify:track:66MVVLdLcbSJvvflXbdDP4",
     "title": "Vex",
     "artist": "aurorawave",
@@ -3446,10 +4995,15 @@
       "aurorawave"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 315
+      }
+    ]
   },
   {
-    "qrCodeId": "316",
     "spotifyTrackUri": "spotify:track:0kZpg64mTDk3V6jhGGEd7M",
     "title": "Am I Demon",
     "artist": "Danzig",
@@ -3457,10 +5011,15 @@
       "Danzig"
     ],
     "year": 1988,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 316
+      }
+    ]
   },
   {
-    "qrCodeId": "317",
     "spotifyTrackUri": "spotify:track:7txxAtOMwLLnQTpKeBL6bp",
     "title": "Mother",
     "artist": "Danzig",
@@ -3468,10 +5027,15 @@
       "Danzig"
     ],
     "year": 1988,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 317
+      }
+    ]
   },
   {
-    "qrCodeId": "318",
     "spotifyTrackUri": "spotify:track:0S51t2Lz2wwwiy2J9MRAmx",
     "title": "Que Rico",
     "artist": "Galactixx, Zany",
@@ -3480,10 +5044,15 @@
       "Zany"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 318
+      }
+    ]
   },
   {
-    "qrCodeId": "319",
     "spotifyTrackUri": "spotify:track:6imuV9QY9Z1AY2YQAbFl66",
     "title": "Cute Aggression",
     "artist": "Anthony Vincent",
@@ -3491,10 +5060,15 @@
       "Anthony Vincent"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 319
+      }
+    ]
   },
   {
-    "qrCodeId": "320",
     "spotifyTrackUri": "spotify:track:1p1nO35bbi4ZlQgjIA4oa4",
     "title": "The Kill (Bury Me)",
     "artist": "Thirty Seconds To Mars",
@@ -3502,10 +5076,15 @@
       "Thirty Seconds To Mars"
     ],
     "year": 2005,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 320
+      }
+    ]
   },
   {
-    "qrCodeId": "321",
     "spotifyTrackUri": "spotify:track:1PW9WuBd8eSJQwXPohnJw8",
     "title": "WORSHIP",
     "artist": "Saint Vice",
@@ -3513,10 +5092,15 @@
       "Saint Vice"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 321
+      }
+    ]
   },
   {
-    "qrCodeId": "322",
     "spotifyTrackUri": "spotify:track:1rC8X5z0RpDlwM2jmIXyNb",
     "title": "Thank You For Hating Me",
     "artist": "Citizen Soldier",
@@ -3524,10 +5108,15 @@
       "Citizen Soldier"
     ],
     "year": 2021,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 322
+      }
+    ]
   },
   {
-    "qrCodeId": "323",
     "spotifyTrackUri": "spotify:track:1eWApCIO2Xkj3QHnzFY283",
     "title": "The Dark of You",
     "artist": "Brekaing Benjamin",
@@ -3535,10 +5124,15 @@
       "Brekaing Benjamin"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 323
+      }
+    ]
   },
   {
-    "qrCodeId": "324",
     "spotifyTrackUri": "spotify:track:10ASBwZsp7oUUDsJEYz3uS",
     "title": "Dance With The Devil",
     "artist": "Brekaing Benjamin",
@@ -3546,10 +5140,15 @@
       "Brekaing Benjamin"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 324
+      }
+    ]
   },
   {
-    "qrCodeId": "325",
     "spotifyTrackUri": "spotify:track:7ezIUoHieQUZ2b3czrPp82",
     "title": "When Everything Means Nothing",
     "artist": "Fit For A King",
@@ -3557,10 +5156,15 @@
       "Fit For A King"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 325
+      }
+    ]
   },
   {
-    "qrCodeId": "326",
     "spotifyTrackUri": "spotify:track:5t8NXa2fugcTPsTfhVILmS",
     "title": "Pisces",
     "artist": "Jinjer",
@@ -3568,10 +5172,15 @@
       "Jinjer"
     ],
     "year": 2016,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 326
+      }
+    ]
   },
   {
-    "qrCodeId": "327",
     "spotifyTrackUri": "spotify:track:78fUyqhfdpL5aaD12QSGCi",
     "title": "DOA [Feat.Joyner Lucas]",
     "artist": "I Prevail, Joyner Lucas",
@@ -3580,10 +5189,15 @@
       "Joyner Lucas"
     ],
     "year": 2020,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 327
+      }
+    ]
   },
   {
-    "qrCodeId": "328",
     "spotifyTrackUri": "spotify:track:4PEg5E16B6vpvAJlvpsl9T",
     "title": "3days",
     "artist": "MYTCH",
@@ -3591,10 +5205,15 @@
       "MYTCH"
     ],
     "year": 2022,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 328
+      }
+    ]
   },
   {
-    "qrCodeId": "329",
     "spotifyTrackUri": "spotify:track:40iSNyZxyKsoP05bMpHspa",
     "title": "Amen",
     "artist": "Devil May Care, IMPVLSE",
@@ -3603,10 +5222,15 @@
       "IMPVLSE"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 329
+      }
+    ]
   },
   {
-    "qrCodeId": "330",
     "spotifyTrackUri": "spotify:track:6zKF4293k44ItKWJJgrhXv",
     "title": "My Curse",
     "artist": "Killswitch Engage",
@@ -3614,10 +5238,15 @@
       "Killswitch Engage"
     ],
     "year": 2007,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 330
+      }
+    ]
   },
   {
-    "qrCodeId": "331",
     "spotifyTrackUri": "spotify:track:2hEYslbdYWFSIA6JboUvnR",
     "title": "DEVIL",
     "artist": "Shinedown",
@@ -3625,10 +5254,15 @@
       "Shinedown"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 331
+      }
+    ]
   },
   {
-    "qrCodeId": "332",
     "spotifyTrackUri": "spotify:track:5XQNN3cHwYRzPv08CHuQNZ",
     "title": "Monster",
     "artist": "Skillet",
@@ -3636,10 +5270,15 @@
       "Skillet"
     ],
     "year": 2009,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 332
+      }
+    ]
   },
   {
-    "qrCodeId": "333",
     "spotifyTrackUri": "spotify:track:68anMFG8tbuCIWUDzT4tbM",
     "title": "Beast In Black",
     "artist": "Beast In Black",
@@ -3647,10 +5286,15 @@
       "Beast In Black"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 333
+      }
+    ]
   },
   {
-    "qrCodeId": "334",
     "spotifyTrackUri": "spotify:track:1IT0WQk5J8NsaeII8ktdlZ",
     "title": "King For A Day",
     "artist": "Pierce The Veil, Kellin Quinn",
@@ -3659,10 +5303,15 @@
       "Kellin Quinn"
     ],
     "year": 2012,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 334
+      }
+    ]
   },
   {
-    "qrCodeId": "335",
     "spotifyTrackUri": "spotify:track:5peQc4JegazWwfMmonSxAx",
     "title": "Take This Life",
     "artist": "In Flames",
@@ -3670,10 +5319,15 @@
       "In Flames"
     ],
     "year": 2006,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 335
+      }
+    ]
   },
   {
-    "qrCodeId": "336",
     "spotifyTrackUri": "spotify:track:2PnlsTsOTLE5jnBnNe2K0A",
     "title": "Emptiness Machine",
     "artist": "Linkin Park",
@@ -3681,10 +5335,15 @@
       "Linkin Park"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 336
+      }
+    ]
   },
   {
-    "qrCodeId": "337",
     "spotifyTrackUri": "spotify:track:06dBzUBULISVMFBeNKbbRA",
     "title": "Even If It Kills Me",
     "artist": "Papa Roach",
@@ -3692,10 +5351,15 @@
       "Papa Roach"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 337
+      }
+    ]
   },
   {
-    "qrCodeId": "338",
     "spotifyTrackUri": "spotify:track:5t3X72EbaFti38zPMlqeTC",
     "title": "Fake Ass Friends",
     "artist": "Set It Off",
@@ -3703,10 +5367,15 @@
       "Set It Off"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 338
+      }
+    ]
   },
   {
-    "qrCodeId": "339",
     "spotifyTrackUri": "spotify:track:3tZuwUQH8QIdAU4mdWdBdR",
     "title": "Overthinking",
     "artist": "Hands Like Houses",
@@ -3714,10 +5383,15 @@
       "Hands Like Houses"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 339
+      }
+    ]
   },
   {
-    "qrCodeId": "340",
     "spotifyTrackUri": "spotify:track:25GC50HslaaruyrKjdu0lP",
     "title": "Your Betrayel",
     "artist": "Bullet For My Valentine",
@@ -3725,10 +5399,15 @@
       "Bullet For My Valentine"
     ],
     "year": 2010,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 340
+      }
+    ]
   },
   {
-    "qrCodeId": "341",
     "spotifyTrackUri": "spotify:track:2BZ973nCW5OT1k1psRBsyU",
     "title": "The Void",
     "artist": "Parkway Drive",
@@ -3736,10 +5415,15 @@
       "Parkway Drive"
     ],
     "year": 2018,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 341
+      }
+    ]
   },
   {
-    "qrCodeId": "342",
     "spotifyTrackUri": "spotify:track:5VToMJACRoeT0YZNs5CYyp",
     "title": "Drop Dead Cynical",
     "artist": "Amaranthe",
@@ -3747,10 +5431,15 @@
       "Amaranthe"
     ],
     "year": 2014,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 342
+      }
+    ]
   },
   {
-    "qrCodeId": "343",
     "spotifyTrackUri": "spotify:track:4JsDHMv5PVO8N07DbDq33r",
     "title": "All I Want",
     "artist": "A Day To Remember",
@@ -3758,10 +5447,15 @@
       "A Day To Remember"
     ],
     "year": 2010,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 343
+      }
+    ]
   },
   {
-    "qrCodeId": "344",
     "spotifyTrackUri": "spotify:track:0i8JFpqe9cKwnrcvoNgl1L",
     "title": "Feel Invincible",
     "artist": "Skillet",
@@ -3769,10 +5463,15 @@
       "Skillet"
     ],
     "year": 2016,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 344
+      }
+    ]
   },
   {
-    "qrCodeId": "345",
     "spotifyTrackUri": "spotify:track:2QusYlHgyVRNu05c36wWlJ",
     "title": "Sail",
     "artist": "DevilDriver",
@@ -3780,10 +5479,15 @@
       "DevilDriver"
     ],
     "year": 2013,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 345
+      }
+    ]
   },
   {
-    "qrCodeId": "346",
     "spotifyTrackUri": "spotify:track:1yU2FZMr2FGch9F8t8iO41",
     "title": "IF I WASN'T ME",
     "artist": "Ninth Key, Ekoh, Lø Spirit",
@@ -3793,10 +5497,15 @@
       "Lø Spirit"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 346
+      }
+    ]
   },
   {
-    "qrCodeId": "347",
     "spotifyTrackUri": "spotify:track:0JKhtLEsm4Rij2HK6LyLYc",
     "title": "HURT (feat. The Warning)",
     "artist": "Dead Poet Society, The Warning",
@@ -3805,10 +5514,15 @@
       "The Warning"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 347
+      }
+    ]
   },
   {
-    "qrCodeId": "348",
     "spotifyTrackUri": "spotify:track:03A89GAR9MPybXei4sZiYh",
     "title": "Hell You Call A Dream",
     "artist": "The Warning",
@@ -3816,10 +5530,15 @@
       "The Warning"
     ],
     "year": 2024,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 348
+      }
+    ]
   },
   {
-    "qrCodeId": "349",
     "spotifyTrackUri": "spotify:track:42GKyvz5KBsHTBaLpo3cqJ",
     "title": "Zombie",
     "artist": "YOUNGBLUD",
@@ -3827,10 +5546,15 @@
       "YOUNGBLUD"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 349
+      }
+    ]
   },
   {
-    "qrCodeId": "350",
     "spotifyTrackUri": "spotify:track:2fVIQFxGHSJHR5RYG4SMpI",
     "title": "Misery",
     "artist": "The World Alive",
@@ -3838,10 +5562,15 @@
       "The World Alive"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 350
+      }
+    ]
   },
   {
-    "qrCodeId": "351",
     "spotifyTrackUri": "spotify:track:4K1ciO9ZtIGaLoCzBQABjr",
     "title": "I Fink U Freeky - Metal version",
     "artist": "Leo",
@@ -3849,10 +5578,15 @@
       "Leo"
     ],
     "year": 2017,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 351
+      }
+    ]
   },
   {
-    "qrCodeId": "352",
     "spotifyTrackUri": "spotify:track:3Rl6ZdCKla9YxvN0ezdt7Z",
     "title": "Immortalis Dominum",
     "artist": "DOMINUM",
@@ -3860,10 +5594,15 @@
       "DOMINUM"
     ],
     "year": 2023,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 352
+      }
+    ]
   },
   {
-    "qrCodeId": "353",
     "spotifyTrackUri": "spotify:track:7hm7YOaz4CHZYAiYBDbf4m",
     "title": "SHALLOW",
     "artist": "Magnolia Park",
@@ -3871,10 +5610,15 @@
       "Magnolia Park"
     ],
     "year": 2025,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 353
+      }
+    ]
   },
   {
-    "qrCodeId": "354",
     "spotifyTrackUri": "spotify:track:5zwngdtBYzTqYJT9gXxAdF",
     "title": "Mourning",
     "artist": "Spiritbox",
@@ -3882,10 +5626,15 @@
       "Spiritbox"
     ],
     "year": 2026,
-    "category": "Rock & Techno"
+    "tags": [],
+    "editions": [
+      {
+        "version": "RT",
+        "no": 354
+      }
+    ]
   },
   {
-    "qrCodeId": "1001",
     "spotifyTrackUri": "spotify:track:23ihGIrYOSzNNGJ6STAxI4",
     "title": "7 Years",
     "artist": "Lukas Graham",
@@ -3893,10 +5642,15 @@
       "Lukas Graham"
     ],
     "year": 2015,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 1
+      }
+    ]
   },
   {
-    "qrCodeId": "1002",
     "spotifyTrackUri": "spotify:track:7gHs73wELdeycvS48JfIos",
     "title": "Faded",
     "artist": "Alan Walker",
@@ -3904,10 +5658,15 @@
       "Alan Walker"
     ],
     "year": 2015,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 2
+      }
+    ]
   },
   {
-    "qrCodeId": "1003",
     "spotifyTrackUri": "spotify:track:7wGoVu4Dady5GV0Sv4UIsx",
     "title": "rockstar (feat. 21Savage)",
     "artist": "Post Melone, 21 Savage",
@@ -3916,10 +5675,15 @@
       "21 Savage"
     ],
     "year": 2018,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 3
+      }
+    ]
   },
   {
-    "qrCodeId": "1004",
     "spotifyTrackUri": "spotify:track:1j4kHkkpqZRBwE0A4CN4Yv",
     "title": "Dusk Till Dawn (feat. Sia)",
     "artist": "ZAYN, Sia",
@@ -3928,10 +5692,15 @@
       "Sia"
     ],
     "year": 2017,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 4
+      }
+    ]
   },
   {
-    "qrCodeId": "1005",
     "spotifyTrackUri": "spotify:track:0KKkJNfGyhkQ5aFogxQAPU",
     "title": "That's What I Like",
     "artist": "Bruno Mars",
@@ -3939,10 +5708,15 @@
       "Bruno Mars"
     ],
     "year": 2016,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 5
+      }
+    ]
   },
   {
-    "qrCodeId": "1006",
     "spotifyTrackUri": "spotify:track:7fa9MBXhVfQ8P8Df9OEbD8",
     "title": "Girls Like You (feat.Cardi B) - Cardi B Version",
     "artist": "Maroon 5, Cardi B",
@@ -3951,10 +5725,15 @@
       "Cardi B"
     ],
     "year": 2018,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 6
+      }
+    ]
   },
   {
-    "qrCodeId": "1007",
     "spotifyTrackUri": "spotify:track:5hZ88EF0tdJNs83F0nB2Ew",
     "title": "Hey, Soul Sister",
     "artist": "Train",
@@ -3962,10 +5741,15 @@
       "Train"
     ],
     "year": 2010,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 7
+      }
+    ]
   },
   {
-    "qrCodeId": "1008",
     "spotifyTrackUri": "spotify:track:1IivtUqnUfW9jH3pM08D8U",
     "title": "Oh Jonny",
     "artist": "Jan Delay",
@@ -3973,10 +5757,15 @@
       "Jan Delay"
     ],
     "year": 2009,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 8
+      }
+    ]
   },
   {
-    "qrCodeId": "1009",
     "spotifyTrackUri": "spotify:track:5W0QXlczwMD9OA8HFn464q",
     "title": "New Day‘s Dawn",
     "artist": "The Wilshires",
@@ -3984,10 +5773,15 @@
       "The Wilshires"
     ],
     "year": 2008,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 9
+      }
+    ]
   },
   {
-    "qrCodeId": "1010",
     "spotifyTrackUri": "spotify:track:6Voxhl4CTHB3dfdA73HdIz",
     "title": "Mercy",
     "artist": "Duffy",
@@ -3995,10 +5789,15 @@
       "Duffy"
     ],
     "year": 2008,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 10
+      }
+    ]
   },
   {
-    "qrCodeId": "1011",
     "spotifyTrackUri": "spotify:track:12yGwtB2h9NlzeOKYfVYTF",
     "title": "Don't Matter",
     "artist": "Akon",
@@ -4006,10 +5805,15 @@
       "Akon"
     ],
     "year": 2006,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 11
+      }
+    ]
   },
   {
-    "qrCodeId": "1012",
     "spotifyTrackUri": "spotify:track:5HQVUIKwCEXpe7JIHyY734",
     "title": "Young, Wild & Free (feat.Bruno Mars)",
     "artist": "Snoop Dogg, Wiz Khalifa, Bruno Mars",
@@ -4019,10 +5823,15 @@
       "Bruno Mars"
     ],
     "year": 2011,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 12
+      }
+    ]
   },
   {
-    "qrCodeId": "1013",
     "spotifyTrackUri": "spotify:track:1PgYN6hOBCpnftBXE1dCux",
     "title": "Mr.Lonely",
     "artist": "Bobby Vinton",
@@ -4030,10 +5839,15 @@
       "Bobby Vinton"
     ],
     "year": 1964,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 13
+      }
+    ]
   },
   {
-    "qrCodeId": "1014",
     "spotifyTrackUri": "spotify:track:3TlIt0ReIxPsVZcOEivT5U",
     "title": "It's not ususual",
     "artist": "Tom Jones",
@@ -4041,10 +5855,15 @@
       "Tom Jones"
     ],
     "year": 1965,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 14
+      }
+    ]
   },
   {
-    "qrCodeId": "1015",
     "spotifyTrackUri": "spotify:track:5JnHzjo25FY1fMQMQVOawB",
     "title": "She's A Lady",
     "artist": "Tom Jones",
@@ -4052,10 +5871,15 @@
       "Tom Jones"
     ],
     "year": 1971,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 15
+      }
+    ]
   },
   {
-    "qrCodeId": "1016",
     "spotifyTrackUri": "spotify:track:7GHKA8GIMcND6c5nN1sFnD",
     "title": "Sexbomb",
     "artist": "Tom Jones, Mousse T.",
@@ -4064,10 +5888,15 @@
       "Mousse T."
     ],
     "year": 1999,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 16
+      }
+    ]
   },
   {
-    "qrCodeId": "1017",
     "spotifyTrackUri": "spotify:track:2v8B8d17Xxu9uLU5sNiHSL",
     "title": "Delilah",
     "artist": "Tom Jones",
@@ -4075,10 +5904,15 @@
       "Tom Jones"
     ],
     "year": 1968,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 17
+      }
+    ]
   },
   {
-    "qrCodeId": "1018",
     "spotifyTrackUri": "spotify:track:1cPXTv2bgjAUf9yHtJwOds",
     "title": "Der Himmel brennt",
     "artist": "Wolfgang Petry",
@@ -4086,10 +5920,15 @@
       "Wolfgang Petry"
     ],
     "year": 1982,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 18
+      }
+    ]
   },
   {
-    "qrCodeId": "1019",
     "spotifyTrackUri": "spotify:track:5FZbuJXZ4iagv6rrbM04Dg",
     "title": "Weiß' der Geier",
     "artist": "Wolfgang Petry",
@@ -4097,10 +5936,15 @@
       "Wolfgang Petry"
     ],
     "year": 1997,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 19
+      }
+    ]
   },
   {
-    "qrCodeId": "1020",
     "spotifyTrackUri": "spotify:track:3ZRF3eovpxdEgpbhSoSEm4",
     "title": "Ganz oder gar nicht",
     "artist": "Wolfgang Petry",
@@ -4108,10 +5952,15 @@
       "Wolfgang Petry"
     ],
     "year": 1980,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 20
+      }
+    ]
   },
   {
-    "qrCodeId": "1021",
     "spotifyTrackUri": "spotify:track:332a06bB3JJwBInHPw9v3C",
     "title": "Ruhrgebiet",
     "artist": "Wolfgang Petry",
@@ -4119,10 +5968,15 @@
       "Wolfgang Petry"
     ],
     "year": 1993,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 21
+      }
+    ]
   },
   {
-    "qrCodeId": "1022",
     "spotifyTrackUri": "spotify:track:2XVQdI3m0giGxNrwUhV3yP",
     "title": "Funkytown",
     "artist": "Lipps Inc.",
@@ -4130,10 +5984,15 @@
       "Lipps Inc."
     ],
     "year": 1979,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 22
+      }
+    ]
   },
   {
-    "qrCodeId": "1023",
     "spotifyTrackUri": "spotify:track:7gREIuHognJFspylIDJ94p",
     "title": "Vienna",
     "artist": "Billy Joel",
@@ -4141,10 +6000,15 @@
       "Billy Joel"
     ],
     "year": 1977,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 23
+      }
+    ]
   },
   {
-    "qrCodeId": "1024",
     "spotifyTrackUri": "spotify:track:70C4NyhjD5OZUMzvWZ3njJ",
     "title": "Paino Man",
     "artist": "Billy Joel",
@@ -4152,10 +6016,15 @@
       "Billy Joel"
     ],
     "year": 1973,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 24
+      }
+    ]
   },
   {
-    "qrCodeId": "1025",
     "spotifyTrackUri": "spotify:track:23OXdR7YuUBVWh5hSnYJau",
     "title": "Chlorine",
     "artist": "Twenty One Pilots",
@@ -4163,10 +6032,15 @@
       "Twenty One Pilots"
     ],
     "year": 2018,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 25
+      }
+    ]
   },
   {
-    "qrCodeId": "1026",
     "spotifyTrackUri": "spotify:track:3nrUKnd4qaIwHzess0o839",
     "title": "when in rome",
     "artist": "Dove Cameron",
@@ -4174,10 +6048,15 @@
       "Dove Cameron"
     ],
     "year": 2026,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 26
+      }
+    ]
   },
   {
-    "qrCodeId": "1027",
     "spotifyTrackUri": "spotify:track:7pKfPomDEeI4TPT6EOYjn9",
     "title": "Imagine",
     "artist": "John Lennon",
@@ -4185,10 +6064,15 @@
       "John Lennon"
     ],
     "year": 1971,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 27
+      }
+    ]
   },
   {
-    "qrCodeId": "1028",
     "spotifyTrackUri": "spotify:track:6hFi0gXP8KItwMqfBgf44b",
     "title": "Bad Liar",
     "artist": "Imagine Dragons",
@@ -4196,10 +6080,15 @@
       "Imagine Dragons"
     ],
     "year": 2019,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 28
+      }
+    ]
   },
   {
-    "qrCodeId": "1029",
     "spotifyTrackUri": "spotify:track:5qaEfEh1AtSdrdrByCP7qR",
     "title": "Demons",
     "artist": "Imagine Dragons",
@@ -4207,10 +6096,15 @@
       "Imagine Dragons"
     ],
     "year": 2012,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 29
+      }
+    ]
   },
   {
-    "qrCodeId": "1030",
     "spotifyTrackUri": "spotify:track:0Wnzdtso3gHPcSFZwT2Pi9",
     "title": "Dream",
     "artist": "Imagine Dragons",
@@ -4218,10 +6112,15 @@
       "Imagine Dragons"
     ],
     "year": 2015,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 30
+      }
+    ]
   },
   {
-    "qrCodeId": "1031",
     "spotifyTrackUri": "spotify:track:2wNEcJHnFxoKZIrxjxF5jL",
     "title": "Changes",
     "artist": "Black Sabbath",
@@ -4229,10 +6128,15 @@
       "Black Sabbath"
     ],
     "year": 1972,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 31
+      }
+    ]
   },
   {
-    "qrCodeId": "1032",
     "spotifyTrackUri": "spotify:track:0O45fw2L5vsWpdsOdXwNAR",
     "title": "SexyBack (feat.Timbaland)",
     "artist": "Justin Timberlake, Timbaland",
@@ -4241,10 +6145,15 @@
       "Timbaland"
     ],
     "year": 2006,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 32
+      }
+    ]
   },
   {
-    "qrCodeId": "1033",
     "spotifyTrackUri": "spotify:track:26rdOwwjC2UnweK3xeS58u",
     "title": "GDFR (feat.Sage The Gemini & Lookas)",
     "artist": "Flo Rida, Sage The Gemini, Lookas",
@@ -4254,10 +6163,15 @@
       "Lookas"
     ],
     "year": 2015,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 33
+      }
+    ]
   },
   {
-    "qrCodeId": "1034",
     "spotifyTrackUri": "spotify:track:13lZDbwonGhOflQLQIfdtZ",
     "title": "We're Going to Be Friends",
     "artist": "The White Stripes",
@@ -4265,10 +6179,15 @@
       "The White Stripes"
     ],
     "year": 2001,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 34
+      }
+    ]
   },
   {
-    "qrCodeId": "1035",
     "spotifyTrackUri": "spotify:track:03UrZgTINDqvnUMbbIMhql",
     "title": "Gangnam Style",
     "artist": "PSY",
@@ -4276,10 +6195,15 @@
       "PSY"
     ],
     "year": 2012,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 35
+      }
+    ]
   },
   {
-    "qrCodeId": "1036",
     "spotifyTrackUri": "spotify:track:53QA7j4pHWAtbE3D0Glh7Q",
     "title": "You and Me",
     "artist": "Yelawolf",
@@ -4287,10 +6211,15 @@
       "Yelawolf"
     ],
     "year": 2019,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 36
+      }
+    ]
   },
   {
-    "qrCodeId": "1037",
     "spotifyTrackUri": "spotify:track:42gZM6AQ9BDMaTyTmMDVlN",
     "title": "Theme From Schindler'S List",
     "artist": "John Williams, Itzhak Perlman, Bosten Symphony Orchestra",
@@ -4300,10 +6229,15 @@
       "Bosten Symphony Orchestra"
     ],
     "year": 1993,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 37
+      }
+    ]
   },
   {
-    "qrCodeId": "1038",
     "spotifyTrackUri": "spotify:track:1cNf5WAYWuQwGoJyfsHcEF",
     "title": "Across the Stars (Love Theme from \"Star Wars: Attack of the Clones\")",
     "artist": "John Williams, London Symphony Orchestra",
@@ -4312,10 +6246,15 @@
       "London Symphony Orchestra"
     ],
     "year": 2002,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 38
+      }
+    ]
   },
   {
-    "qrCodeId": "1039",
     "spotifyTrackUri": "spotify:track:1WA5av9UlqPNOKcaUdWbGM",
     "title": "Somewhere In My Memory (From \"Home Alone\" Soundtrack)",
     "artist": "John Williams",
@@ -4323,10 +6262,15 @@
       "John Williams"
     ],
     "year": 1990,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 39
+      }
+    ]
   },
   {
-    "qrCodeId": "1040",
     "spotifyTrackUri": "spotify:track:2TZbQZXOuR8osP2AK8yYMN",
     "title": "Theme From Jurassic Park",
     "artist": "John Williams",
@@ -4334,10 +6278,15 @@
       "John Williams"
     ],
     "year": 1993,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 40
+      }
+    ]
   },
   {
-    "qrCodeId": "1041",
     "spotifyTrackUri": "spotify:track:1n8NKQRg8LVHy7oUhUgbFF",
     "title": "Hedwig Theme",
     "artist": "John Williams",
@@ -4345,10 +6294,15 @@
       "John Williams"
     ],
     "year": 2001,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 41
+      }
+    ]
   },
   {
-    "qrCodeId": "1042",
     "spotifyTrackUri": "spotify:track:5jkFvD4UJrmdoezzT1FRoP",
     "title": "Rasputin",
     "artist": "Boney M.",
@@ -4356,10 +6310,15 @@
       "Boney M."
     ],
     "year": 1978,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 42
+      }
+    ]
   },
   {
-    "qrCodeId": "1043",
     "spotifyTrackUri": "spotify:track:3WMbD1OyfKuwWDWMNbPQ4g",
     "title": "Daddy Cool",
     "artist": "Boney M.",
@@ -4367,10 +6326,15 @@
       "Boney M."
     ],
     "year": 1976,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 43
+      }
+    ]
   },
   {
-    "qrCodeId": "1044",
     "spotifyTrackUri": "spotify:track:5CQ30WqJwcep0pYcV4AMNc",
     "title": "Stairway to Heaven",
     "artist": "Led Zeppelin",
@@ -4378,10 +6342,15 @@
       "Led Zeppelin"
     ],
     "year": 1971,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 44
+      }
+    ]
   },
   {
-    "qrCodeId": "1045",
     "spotifyTrackUri": "spotify:track:2jUW5AElcfJFEP7UxYMRBv",
     "title": "Alabama Song",
     "artist": "Lotte Lenya",
@@ -4389,10 +6358,15 @@
       "Lotte Lenya"
     ],
     "year": 1930,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 45
+      }
+    ]
   },
   {
-    "qrCodeId": "1046",
     "spotifyTrackUri": "spotify:track:6ZFbXIJkuI1dVNWvzJzown",
     "title": "Time",
     "artist": "Hans Zimmer",
@@ -4400,10 +6374,15 @@
       "Hans Zimmer"
     ],
     "year": 2010,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 46
+      }
+    ]
   },
   {
-    "qrCodeId": "1047",
     "spotifyTrackUri": "spotify:track:65dzaZqMOZadoKteEzzkuE",
     "title": "Themes (From \"Pirates of the Caribbean\")",
     "artist": "Hans Zimmer",
@@ -4411,10 +6390,15 @@
       "Hans Zimmer"
     ],
     "year": 2007,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 47
+      }
+    ]
   },
   {
-    "qrCodeId": "1048",
     "spotifyTrackUri": "spotify:track:6BPWnJFxZB0fUhB0vmbhhM",
     "title": "Zou bisou bisou",
     "artist": "Gillian Hills",
@@ -4422,10 +6406,15 @@
       "Gillian Hills"
     ],
     "year": 1961,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 48
+      }
+    ]
   },
   {
-    "qrCodeId": "1049",
     "spotifyTrackUri": "spotify:track:2GyH5rvdnfkjzsTFaWrrov",
     "title": "On the Road Again",
     "artist": "Willie Nelson",
@@ -4433,10 +6422,15 @@
       "Willie Nelson"
     ],
     "year": 1980,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 49
+      }
+    ]
   },
   {
-    "qrCodeId": "1050",
     "spotifyTrackUri": "spotify:track:1bZPw1iBFH4YWyWel2n6dk",
     "title": "Don't gimme That",
     "artist": "The BossHoss, The Tijuana Wonderbrass",
@@ -4445,10 +6439,15 @@
       "The Tijuana Wonderbrass"
     ],
     "year": 2011,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 50
+      }
+    ]
   },
   {
-    "qrCodeId": "1051",
     "spotifyTrackUri": "spotify:track:3i5qVV8azKqGFK4Gzdt5YS",
     "title": "If You Want Love",
     "artist": "NF",
@@ -4456,10 +6455,15 @@
       "NF"
     ],
     "year": 2017,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 51
+      }
+    ]
   },
   {
-    "qrCodeId": "1052",
     "spotifyTrackUri": "spotify:track:12yHvSYFXI7PGzNecUvIDu",
     "title": "Saturday Night's Alright (For Fighting)",
     "artist": "John Elton",
@@ -4467,10 +6471,15 @@
       "John Elton"
     ],
     "year": 1973,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 52
+      }
+    ]
   },
   {
-    "qrCodeId": "1053",
     "spotifyTrackUri": "spotify:track:7Aobt67JnaF7qN8jCCKvHq",
     "title": "Do You Want To Know A Secret",
     "artist": "The Beatles",
@@ -4478,10 +6487,15 @@
       "The Beatles"
     ],
     "year": 1963,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 53
+      }
+    ]
   },
   {
-    "qrCodeId": "1054",
     "spotifyTrackUri": "spotify:track:70HNt0eoBVqr4ss68U8x3B",
     "title": "You're Going To Lose That Girl",
     "artist": "The Beatles",
@@ -4489,10 +6503,15 @@
       "The Beatles"
     ],
     "year": 1965,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 54
+      }
+    ]
   },
   {
-    "qrCodeId": "1055",
     "spotifyTrackUri": "spotify:track:7nhWtCc3v6Vem80gYPlppQ",
     "title": "Cool Cat",
     "artist": "Queen",
@@ -4500,10 +6519,15 @@
       "Queen"
     ],
     "year": 1982,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 55
+      }
+    ]
   },
   {
-    "qrCodeId": "1056",
     "spotifyTrackUri": "spotify:track:7exHT4swWOKL5addPeqkLP",
     "title": "THE LONIEST",
     "artist": "Måneskin",
@@ -4511,10 +6535,15 @@
       "Måneskin"
     ],
     "year": 2023,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 56
+      }
+    ]
   },
   {
-    "qrCodeId": "1057",
     "spotifyTrackUri": "spotify:track:4Dm32oO01YpIubCHaAtKkN",
     "title": "My Life Would Suck WithoutYou",
     "artist": "Kelly Clarkson",
@@ -4522,10 +6551,15 @@
       "Kelly Clarkson"
     ],
     "year": 2009,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 57
+      }
+    ]
   },
   {
-    "qrCodeId": "1058",
     "spotifyTrackUri": "spotify:track:1BqnZOkYJbvYLOhN0qPJDm",
     "title": "Ma Baker",
     "artist": "Boney M.",
@@ -4533,10 +6567,15 @@
       "Boney M."
     ],
     "year": 1977,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 58
+      }
+    ]
   },
   {
-    "qrCodeId": "1059",
     "spotifyTrackUri": "spotify:track:6Vhbt2Ig0RvFD28l50WAg5",
     "title": "Scheissegal",
     "artist": "KAFFKIEZ",
@@ -4544,10 +6583,15 @@
       "KAFFKIEZ"
     ],
     "year": 2022,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 59
+      }
+    ]
   },
   {
-    "qrCodeId": "1060",
     "spotifyTrackUri": "spotify:track:07OayKPWL9AcstRh4dt0YP",
     "title": "Lass Das Licht An (feat.Deichkind)",
     "artist": "Seeed, Deichkind",
@@ -4556,10 +6600,15 @@
       "Deichkind"
     ],
     "year": 2019,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 60
+      }
+    ]
   },
   {
-    "qrCodeId": "1061",
     "spotifyTrackUri": "spotify:track:1QV6tiMFM6fSOKOGLMHYYg",
     "title": "Poker Face",
     "artist": "Lady Gaga",
@@ -4567,10 +6616,15 @@
       "Lady Gaga"
     ],
     "year": 2008,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 61
+      }
+    ]
   },
   {
-    "qrCodeId": "1062",
     "spotifyTrackUri": "spotify:track:1ynmMEK1fkyiZ6Z6F3ThEt",
     "title": "Centerfold",
     "artist": "The J. Geils Band",
@@ -4578,10 +6632,15 @@
       "The J. Geils Band"
     ],
     "year": 1981,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 62
+      }
+    ]
   },
   {
-    "qrCodeId": "1063",
     "spotifyTrackUri": "spotify:track:29bhnde7Gvnp7rvY9zsq5S",
     "title": "SHUM",
     "artist": "Go_A",
@@ -4589,10 +6648,15 @@
       "Go_A"
     ],
     "year": 2021,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 63
+      }
+    ]
   },
   {
-    "qrCodeId": "1064",
     "spotifyTrackUri": "spotify:track:0mJqokq68Ama6TLAKUk7Ai",
     "title": "Colonel Hathis Marsch",
     "artist": "Peter Cornehlsen-Chor, U.A",
@@ -4601,10 +6665,15 @@
       "U.A"
     ],
     "year": 1968,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 64
+      }
+    ]
   },
   {
-    "qrCodeId": "1065",
     "spotifyTrackUri": "spotify:track:21pySLskKIKrhDziCX5ojQ",
     "title": "When I Grow Up",
     "artist": "The Pussycat Dolls",
@@ -4612,10 +6681,15 @@
       "The Pussycat Dolls"
     ],
     "year": 2008,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 65
+      }
+    ]
   },
   {
-    "qrCodeId": "1066",
     "spotifyTrackUri": "spotify:track:6A3d5JdnSmW7EVmil842LP",
     "title": "I'm Not Okay",
     "artist": "Citizen Soldier",
@@ -4623,10 +6697,15 @@
       "Citizen Soldier"
     ],
     "year": 2020,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 66
+      }
+    ]
   },
   {
-    "qrCodeId": "1067",
     "spotifyTrackUri": "spotify:track:20ZJ8Uwdf7zi5rlaiQeAW7",
     "title": "Burden",
     "artist": "Citizen Soldier",
@@ -4634,10 +6713,15 @@
       "Citizen Soldier"
     ],
     "year": 2024,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 67
+      }
+    ]
   },
   {
-    "qrCodeId": "1068",
     "spotifyTrackUri": "spotify:track:4RXFtrJ0yvE36aL5UFcBPU",
     "title": "Heute ist ein grandioser Tag",
     "artist": "Manuel Straube",
@@ -4645,10 +6729,15 @@
       "Manuel Straube"
     ],
     "year": 2007,
-    "category": "Guilty & Random"
+    "tags": [],
+    "editions": [
+      {
+        "version": "GR",
+        "no": 68
+      }
+    ]
   },
   {
-    "qrCodeId": "2001",
     "spotifyTrackUri": "spotify:track:3MG41H7SMuPeHwAFvZEpHa",
     "title": "Hundi",
     "artist": "Alexander Marcus",
@@ -4656,10 +6745,15 @@
       "Alexander Marcus"
     ],
     "year": 2014,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 1
+      }
+    ]
   },
   {
-    "qrCodeId": "2002",
     "spotifyTrackUri": "spotify:track:0BnRoiQbiSYb4K4y3aQWbg",
     "title": "Elektriker",
     "artist": "Alexander Marcus",
@@ -4667,10 +6761,15 @@
       "Alexander Marcus"
     ],
     "year": 2014,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 2
+      }
+    ]
   },
   {
-    "qrCodeId": "2003",
     "spotifyTrackUri": "spotify:track:2mcp35XbhA2G3umIOpjzzs",
     "title": "Italia",
     "artist": "Alexander Marcus",
@@ -4678,10 +6777,15 @@
       "Alexander Marcus"
     ],
     "year": 2023,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 3
+      }
+    ]
   },
   {
-    "qrCodeId": "2004",
     "spotifyTrackUri": "spotify:track:44d9pjbVJH3lakrwnMdaAa",
     "title": "Homo Dance",
     "artist": "Alexander Marcus",
@@ -4689,10 +6793,15 @@
       "Alexander Marcus"
     ],
     "year": 2009,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 4
+      }
+    ]
   },
   {
-    "qrCodeId": "2005",
     "spotifyTrackUri": "spotify:track:79NbPbOkrhyGdy1eaFOPJB",
     "title": "Karate",
     "artist": "Alexander Marcus",
@@ -4700,10 +6809,15 @@
       "Alexander Marcus"
     ],
     "year": 2026,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 5
+      }
+    ]
   },
   {
-    "qrCodeId": "2006",
     "spotifyTrackUri": "spotify:track:6NEXKFlaP8kEHQ8HnUYUF5",
     "title": "Heike",
     "artist": "Alexander Marcus",
@@ -4711,10 +6825,15 @@
       "Alexander Marcus"
     ],
     "year": 2021,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 6
+      }
+    ]
   },
   {
-    "qrCodeId": "2007",
     "spotifyTrackUri": "spotify:track:7qqYAPp0vFBF5JRYFhe8xq",
     "title": "Birgitt willst du mich",
     "artist": "Jan Jester",
@@ -4722,10 +6841,15 @@
       "Jan Jester"
     ],
     "year": 2018,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 7
+      }
+    ]
   },
   {
-    "qrCodeId": "2008",
     "spotifyTrackUri": "spotify:track:215QyuAg9IjQQywT9mbv82",
     "title": "Leb wohl Birgitt",
     "artist": "Jan Jester",
@@ -4733,10 +6857,15 @@
       "Jan Jester"
     ],
     "year": 2020,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 8
+      }
+    ]
   },
   {
-    "qrCodeId": "2010",
     "spotifyTrackUri": "spotify:track:3eN9iafrVs6Hm4kiKPqVCT",
     "title": "In the Netto",
     "artist": "Rise Against The Spülmaschine",
@@ -4744,10 +6873,15 @@
       "Rise Against The Spülmaschine"
     ],
     "year": 2025,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 10
+      }
+    ]
   },
   {
-    "qrCodeId": "2011",
     "spotifyTrackUri": "spotify:track:47TowaOiORxgMkRVKSvLty",
     "title": "Flies mal das Bad",
     "artist": "Rise Against The Spülmaschine",
@@ -4755,10 +6889,15 @@
       "Rise Against The Spülmaschine"
     ],
     "year": 2020,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 11
+      }
+    ]
   },
   {
-    "qrCodeId": "2012",
     "spotifyTrackUri": "spotify:track:3RvaeZEz92t1TVu5bfhMWw",
     "title": "Ich breche in die Nacht",
     "artist": "Christian Steiffen",
@@ -4766,10 +6905,15 @@
       "Christian Steiffen"
     ],
     "year": 2019,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 12
+      }
+    ]
   },
   {
-    "qrCodeId": "2013",
     "spotifyTrackUri": "spotify:track:3pCt4cgz16KaAGOg2zOECE",
     "title": "Ich habe Haschisch probiert",
     "artist": "Christian Steiffen",
@@ -4777,10 +6921,15 @@
       "Christian Steiffen"
     ],
     "year": 2013,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 13
+      }
+    ]
   },
   {
-    "qrCodeId": "2014",
     "spotifyTrackUri": "spotify:track:49RnMMretBCApdz6XyufiC",
     "title": "Sexualverkehr",
     "artist": "Christian Steiffen",
@@ -4788,10 +6937,15 @@
       "Christian Steiffen"
     ],
     "year": 2013,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 14
+      }
+    ]
   },
   {
-    "qrCodeId": "2015",
     "spotifyTrackUri": "spotify:track:3ArvZ1OofM9mHx2ovr7t7f",
     "title": "Verliebt, verlobt, verheiratet, vertan",
     "artist": "Christian Steiffen",
@@ -4799,10 +6953,15 @@
       "Christian Steiffen"
     ],
     "year": 2019,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 15
+      }
+    ]
   },
   {
-    "qrCodeId": "2016",
     "spotifyTrackUri": "spotify:track:0Z46VzSP58wimxMwSt4S5L",
     "title": "mein Penis ist klein",
     "artist": "Torwi",
@@ -4810,10 +6969,15 @@
       "Torwi"
     ],
     "year": 2022,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 16
+      }
+    ]
   },
   {
-    "qrCodeId": "2017",
     "spotifyTrackUri": "spotify:track:3KKchMzYTbkRrBwedMyr7J",
     "title": "Muschileckinspektor",
     "artist": "Diggi Baby",
@@ -4821,10 +6985,15 @@
       "Diggi Baby"
     ],
     "year": 2019,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 17
+      }
+    ]
   },
   {
-    "qrCodeId": "2018",
     "spotifyTrackUri": "spotify:track:71W4cs3TSdVxmcTXDhHtuF",
     "title": "Mein Stammbaum ist ein Kreis",
     "artist": "Knasterbart",
@@ -4832,10 +7001,15 @@
       "Knasterbart"
     ],
     "year": 2014,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 18
+      }
+    ]
   },
   {
-    "qrCodeId": "2019",
     "spotifyTrackUri": "spotify:track:3nAtFbrAqvsgZGraCCHMAP",
     "title": "Genug getrunken",
     "artist": "Saltatio Mortis, Knasterbart",
@@ -4844,10 +7018,15 @@
       "Knasterbart"
     ],
     "year": 2024,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 19
+      }
+    ]
   },
   {
-    "qrCodeId": "2020",
     "spotifyTrackUri": "spotify:track:7iM0yTR5xtcHfwD026guQn",
     "title": "KEiNE REGELN",
     "artist": "FiNCH, Saltatio Mortis",
@@ -4856,10 +7035,15 @@
       "Saltatio Mortis"
     ],
     "year": 2023,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 20
+      }
+    ]
   },
   {
-    "qrCodeId": "2021",
     "spotifyTrackUri": "spotify:track:2FiJGvN3fiXMwms9IftNV0",
     "title": "LiEBE AUF DER RÜCKBANK",
     "artist": "FiNCH, Tream",
@@ -4868,10 +7052,15 @@
       "Tream"
     ],
     "year": 2023,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 21
+      }
+    ]
   },
   {
-    "qrCodeId": "2022",
     "spotifyTrackUri": "spotify:track:5uqm4bs1nASe2NzlzmWcif",
     "title": "Direkt Bock",
     "artist": "FiNCH",
@@ -4879,10 +7068,15 @@
       "FiNCH"
     ],
     "year": 2022,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 22
+      }
+    ]
   },
   {
-    "qrCodeId": "2023",
     "spotifyTrackUri": "spotify:track:2SdKkfUfwbzciPt2rQFQTd",
     "title": "FiNCHiBOY",
     "artist": "FiNCH Asozial",
@@ -4890,10 +7084,15 @@
       "FiNCH Asozial"
     ],
     "year": 2019,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 23
+      }
+    ]
   },
   {
-    "qrCodeId": "2024",
     "spotifyTrackUri": "spotify:track:6rbA3dkztABvbvS3WW6Ndz",
     "title": "Fick mich Finch",
     "artist": "FiNCH Asozial",
@@ -4901,10 +7100,15 @@
       "FiNCH Asozial"
     ],
     "year": 2021,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 24
+      }
+    ]
   },
   {
-    "qrCodeId": "2025",
     "spotifyTrackUri": "spotify:track:7Gm9bwrqdUkENiaHEEq3bM",
     "title": "Sex & Gewalt",
     "artist": "FiNCH, MC Bomber",
@@ -4913,10 +7117,15 @@
       "MC Bomber"
     ],
     "year": 2018,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 25
+      }
+    ]
   },
   {
-    "qrCodeId": "2026",
     "spotifyTrackUri": "spotify:track:2yS3Akk9j8xwIWyWNjOD3q",
     "title": "Marabu",
     "artist": "INFOTZRICO",
@@ -4924,10 +7133,15 @@
       "INFOTZRICO"
     ],
     "year": 2018,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 26
+      }
+    ]
   },
   {
-    "qrCodeId": "2027",
     "spotifyTrackUri": "spotify:track:0oGs6nzPf6kpOv0sZ90FmG",
     "title": "Flötenmann",
     "artist": "INFOTZRICO, Brian",
@@ -4936,10 +7150,15 @@
       "Brian"
     ],
     "year": 2020,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 27
+      }
+    ]
   },
   {
-    "qrCodeId": "2028",
     "spotifyTrackUri": "spotify:track:1w48DmVmyWHUS5leQ5FJdd",
     "title": "Blau wie das Meer",
     "artist": "Mr. Hurley & Die Pulveraffen",
@@ -4947,10 +7166,15 @@
       "Mr. Hurley & Die Pulveraffen"
     ],
     "year": 2012,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 28
+      }
+    ]
   },
   {
-    "qrCodeId": "2029",
     "spotifyTrackUri": "spotify:track:78GGicNaDYuELs8scSSOFV",
     "title": "Speckmatrose",
     "artist": "Rebel Rouge",
@@ -4958,10 +7182,15 @@
       "Rebel Rouge"
     ],
     "year": 2008,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 29
+      }
+    ]
   },
   {
-    "qrCodeId": "2030",
     "spotifyTrackUri": "spotify:track:2zpQ30BpR6teeCeivQoo5p",
     "title": "Motherlover",
     "artist": "The Lonely Island, Justin Timberlake",
@@ -4970,10 +7199,15 @@
       "Justin Timberlake"
     ],
     "year": 2011,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 30
+      }
+    ]
   },
   {
-    "qrCodeId": "2031",
     "spotifyTrackUri": "spotify:track:60VtX59NsRINDnObbDtH7G",
     "title": "Dick In A Box",
     "artist": "The Lonely Island, Justin Timberlake",
@@ -4982,10 +7216,15 @@
       "Justin Timberlake"
     ],
     "year": 2009,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 31
+      }
+    ]
   },
   {
-    "qrCodeId": "2032",
     "spotifyTrackUri": "spotify:track:1LpjlPR8Gv52B04UQNLZAw",
     "title": "Finest Girl (Bin Laden Song)",
     "artist": "The Lonely Island",
@@ -4993,10 +7232,15 @@
       "The Lonely Island"
     ],
     "year": 2016,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 32
+      }
+    ]
   },
   {
-    "qrCodeId": "2033",
     "spotifyTrackUri": "spotify:track:2kQuhkFX7uSVepCD3h29g5",
     "title": "Smack That",
     "artist": "Akon, Eminem",
@@ -5005,10 +7249,15 @@
       "Eminem"
     ],
     "year": 2006,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 33
+      }
+    ]
   },
   {
-    "qrCodeId": "2034",
     "spotifyTrackUri": "spotify:track:04jwGK12TvxP5XfRBeqkyy",
     "title": "Titte",
     "artist": "Traube Minze Tayfun",
@@ -5016,10 +7265,15 @@
       "Traube Minze Tayfun"
     ],
     "year": 2018,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 34
+      }
+    ]
   },
   {
-    "qrCodeId": "2035",
     "spotifyTrackUri": "spotify:track:17y6ciM5IdN2Et1OAomiz8",
     "title": "Chakalaka (Bum Bum)",
     "artist": "Traube Minze Tayfun",
@@ -5027,10 +7281,15 @@
       "Traube Minze Tayfun"
     ],
     "year": 2025,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 35
+      }
+    ]
   },
   {
-    "qrCodeId": "2036",
     "spotifyTrackUri": "spotify:track:0vlaKoOTn8euQQgcIBcU73",
     "title": "Heilpraktiker",
     "artist": "Das Lumpenpack",
@@ -5038,10 +7297,15 @@
       "Das Lumpenpack"
     ],
     "year": 2017,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 36
+      }
+    ]
   },
   {
-    "qrCodeId": "2037",
     "spotifyTrackUri": "spotify:track:0BLmi9RfDyv9UMxVM0m2EN",
     "title": "Hauch mich mal an",
     "artist": "Das Lumpenpack",
@@ -5049,10 +7313,15 @@
       "Das Lumpenpack"
     ],
     "year": 2019,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 37
+      }
+    ]
   },
   {
-    "qrCodeId": "2038",
     "spotifyTrackUri": "spotify:track:1WpzWood5j5iFzoFprHdOP",
     "title": "MAMA GEHT'S FANTASTISCH",
     "artist": "LARI LUKE und Das Lumpenpack",
@@ -5060,10 +7329,15 @@
       "LARI LUKE und Das Lumpenpack"
     ],
     "year": 2025,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 38
+      }
+    ]
   },
   {
-    "qrCodeId": "2039",
     "spotifyTrackUri": "spotify:track:4FzZlkhENnyFTFRcWlXVXY",
     "title": "Grillen!",
     "artist": "Eure Mütter",
@@ -5071,10 +7345,15 @@
       "Eure Mütter"
     ],
     "year": 2014,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 39
+      }
+    ]
   },
   {
-    "qrCodeId": "2040",
     "spotifyTrackUri": "spotify:track:6YHwwVxKJ1CAhvamqhoua6",
     "title": "Billige Reize",
     "artist": "Eure Mütter",
@@ -5082,10 +7361,15 @@
       "Eure Mütter"
     ],
     "year": 2010,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 40
+      }
+    ]
   },
   {
-    "qrCodeId": "2041",
     "spotifyTrackUri": "spotify:track:6hqlYEhHAH3G0Q0T5y9esU",
     "title": "Mein Sack",
     "artist": "Eure Mütter",
@@ -5093,10 +7377,15 @@
       "Eure Mütter"
     ],
     "year": 2007,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 41
+      }
+    ]
   },
   {
-    "qrCodeId": "2042",
     "spotifyTrackUri": "spotify:track:6ofryJf7O4cdAHKIQMyfhf",
     "title": "Nicht wecken (Heute)",
     "artist": "Alligatoah",
@@ -5104,10 +7393,15 @@
       "Alligatoah"
     ],
     "year": 2019,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 42
+      }
+    ]
   },
   {
-    "qrCodeId": "2043",
     "spotifyTrackUri": "spotify:track:7wICpOcmRjrBYuo6dZaKVN",
     "title": "Musik ist keine Lösung",
     "artist": "Alligatoah",
@@ -5115,10 +7409,15 @@
       "Alligatoah"
     ],
     "year": 2016,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 43
+      }
+    ]
   },
   {
-    "qrCodeId": "2044",
     "spotifyTrackUri": "spotify:track:1EC0COi0MYuxILNfvvVIkI",
     "title": "Fick ihn doch",
     "artist": "Alligatoah",
@@ -5126,10 +7425,15 @@
       "Alligatoah"
     ],
     "year": 2013,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 44
+      }
+    ]
   },
   {
-    "qrCodeId": "2045",
     "spotifyTrackUri": "spotify:track:4VxwozEv5dVKR1ZlrviqKm",
     "title": "Trostpreis",
     "artist": "Alligatoah",
@@ -5137,10 +7441,15 @@
       "Alligatoah"
     ],
     "year": 2011,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 45
+      }
+    ]
   },
   {
-    "qrCodeId": "2046",
     "spotifyTrackUri": "spotify:track:61VCobeZACmaVggLSl3d7Y",
     "title": "Dunkel wars",
     "artist": "Alligatoah",
@@ -5148,10 +7457,15 @@
       "Alligatoah"
     ],
     "year": 2016,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 46
+      }
+    ]
   },
   {
-    "qrCodeId": "2047",
     "spotifyTrackUri": "spotify:track:3QN1kcUYlHrtyph4B0nzvz",
     "title": "Mit dir schlafen",
     "artist": "Alligatoah",
@@ -5159,10 +7473,15 @@
       "Alligatoah"
     ],
     "year": 2022,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 47
+      }
+    ]
   },
   {
-    "qrCodeId": "2048",
     "spotifyTrackUri": "spotify:track:7rsE2eXXUbekAmpHkpiKxM",
     "title": "Ein Problem mit Alkohol",
     "artist": "Alligatoah",
@@ -5170,10 +7489,15 @@
       "Alligatoah"
     ],
     "year": 2018,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 48
+      }
+    ]
   },
   {
-    "qrCodeId": "2049",
     "spotifyTrackUri": "spotify:track:5aWfNDHGTiN3czlX82BClw",
     "title": "Als gelesen markiert",
     "artist": "Trailerpark",
@@ -5181,10 +7505,15 @@
       "Trailerpark"
     ],
     "year": 2017,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 49
+      }
+    ]
   },
   {
-    "qrCodeId": "2050",
     "spotifyTrackUri": "spotify:track:0bL6NBwkgHdqGy20Q3Yqrv",
     "title": "Rapetrain",
     "artist": "Trailerpark",
@@ -5192,10 +7521,15 @@
       "Trailerpark"
     ],
     "year": 2017,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 50
+      }
+    ]
   },
   {
-    "qrCodeId": "2051",
     "spotifyTrackUri": "spotify:track:78YPh9k0ANzDMIDTprLsdc",
     "title": "Bleib in der Schule",
     "artist": "Trailerpark",
@@ -5203,10 +7537,15 @@
       "Trailerpark"
     ],
     "year": 2014,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 51
+      }
+    ]
   },
   {
-    "qrCodeId": "2052",
     "spotifyTrackUri": "spotify:track:3aAtX1l2Re788MXcHiWrOH",
     "title": "Sexualethisch desorientiert",
     "artist": "Trailerpark",
@@ -5214,10 +7553,15 @@
       "Trailerpark"
     ],
     "year": 2014,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 52
+      }
+    ]
   },
   {
-    "qrCodeId": "2053",
     "spotifyTrackUri": "spotify:track:6wQG1qdTRIDrX6czaqGZRe",
     "title": "Sterben kannst du überall",
     "artist": "Trailerpark",
@@ -5225,10 +7569,15 @@
       "Trailerpark"
     ],
     "year": 2017,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 53
+      }
+    ]
   },
   {
-    "qrCodeId": "2054",
     "spotifyTrackUri": "spotify:track:4Z3GtsDgpEuP3Xrid8KKju",
     "title": "Falsche Band",
     "artist": "Trailerpark",
@@ -5236,10 +7585,15 @@
       "Trailerpark"
     ],
     "year": 2017,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 54
+      }
+    ]
   },
   {
-    "qrCodeId": "2055",
     "spotifyTrackUri": "spotify:track:2TMEmU4Q149gHnFoA8sUC7",
     "title": "Der Hunde Song",
     "artist": "K.I.Z",
@@ -5247,10 +7601,15 @@
       "K.I.Z"
     ],
     "year": 2021,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 55
+      }
+    ]
   },
   {
-    "qrCodeId": "2056",
     "spotifyTrackUri": "spotify:track:2ymY47YVw04CjWumhQX9bY",
     "title": "Ficki Ficki",
     "artist": "K.I.Z",
@@ -5258,10 +7617,15 @@
       "K.I.Z"
     ],
     "year": 2013,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 56
+      }
+    ]
   },
   {
-    "qrCodeId": "2057",
     "spotifyTrackUri": "spotify:track:6ONKZO5NqZvQpCpNdVnMhC",
     "title": "Ich ficke euch (alle)",
     "artist": "K.I.Z",
@@ -5269,10 +7633,15 @@
       "K.I.Z"
     ],
     "year": 2021,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 57
+      }
+    ]
   },
   {
-    "qrCodeId": "2058",
     "spotifyTrackUri": "spotify:track:6uPLFAfq72cAYjHelYSMT3",
     "title": "Definition von Glück",
     "artist": "K.I.Z",
@@ -5280,10 +7649,15 @@
       "K.I.Z"
     ],
     "year": 2021,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 58
+      }
+    ]
   },
   {
-    "qrCodeId": "2059",
     "spotifyTrackUri": "spotify:track:43KphFvvgQwyn8w4JaATIG",
     "title": "Lifehack",
     "artist": "K.I.Z, Mehnersmos",
@@ -5292,10 +7666,15 @@
       "Mehnersmos"
     ],
     "year": 2020,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 59
+      }
+    ]
   },
   {
-    "qrCodeId": "2060",
     "spotifyTrackUri": "spotify:track:1y2VNaNXAKYMiIwyVnIbfX",
     "title": "Ehrenlos",
     "artist": "K.I.Z",
@@ -5303,10 +7682,15 @@
       "K.I.Z"
     ],
     "year": 2015,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 60
+      }
+    ]
   },
   {
-    "qrCodeId": "2061",
     "spotifyTrackUri": "spotify:track:6pM9iFfuczz1Cds30zkPnS",
     "title": "Hätt ich gewusst",
     "artist": "Mehnersmos",
@@ -5314,10 +7698,15 @@
       "Mehnersmos"
     ],
     "year": 2024,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 61
+      }
+    ]
   },
   {
-    "qrCodeId": "2062",
     "spotifyTrackUri": "spotify:track:4zfQShUtVvysHKDDw08sMd",
     "title": "3 Uhr Nachts",
     "artist": "Mehnersmos, DJ Arschlochficker",
@@ -5326,10 +7715,15 @@
       "DJ Arschlochficker"
     ],
     "year": 2022,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 62
+      }
+    ]
   },
   {
-    "qrCodeId": "2063",
     "spotifyTrackUri": "spotify:track:7pbU4vJyxiVvDSPmQ2FDf8",
     "title": "Bier",
     "artist": "102 Boyz, BHZ",
@@ -5338,10 +7732,15 @@
       "BHZ"
     ],
     "year": 2018,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 63
+      }
+    ]
   },
   {
-    "qrCodeId": "2064",
     "spotifyTrackUri": "spotify:track:3cLXgIlvugVKpWBmO5v9oy",
     "title": "Nullkommaneun",
     "artist": "SSIO",
@@ -5349,10 +7748,15 @@
       "SSIO"
     ],
     "year": 2016,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 64
+      }
+    ]
   },
   {
-    "qrCodeId": "2065",
     "spotifyTrackUri": "spotify:track:59BhNnVBBXKhUjONX7jlrk",
     "title": "Nuttööö",
     "artist": "SSIO",
@@ -5360,10 +7764,15 @@
       "SSIO"
     ],
     "year": 2013,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 65
+      }
+    ]
   },
   {
-    "qrCodeId": "2066",
     "spotifyTrackUri": "spotify:track:0icvYVcUU8bX4FEW1ielNB",
     "title": "Alles wird aus Hack gemacht",
     "artist": "Ralf \"Ralle\" Peterson feat. Hack Norris",
@@ -5371,10 +7780,15 @@
       "Ralf \"Ralle\" Peterson feat. Hack Norris"
     ],
     "year": 2012,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 66
+      }
+    ]
   },
   {
-    "qrCodeId": "2067",
     "spotifyTrackUri": "spotify:track:5fPlVGT8dkKjXwHAuXi39X",
     "title": "Auflaufform",
     "artist": "Monsters of Liedermaching",
@@ -5382,10 +7796,15 @@
       "Monsters of Liedermaching"
     ],
     "year": 2001,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 67
+      }
+    ]
   },
   {
-    "qrCodeId": "2068",
     "spotifyTrackUri": "spotify:track:1rH6clY9IGPlrUV8XqAc13",
     "title": "Frösche weinen nie",
     "artist": "Monsters of Liedermaching",
@@ -5393,10 +7812,15 @@
       "Monsters of Liedermaching"
     ],
     "year": 2007,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 68
+      }
+    ]
   },
   {
-    "qrCodeId": "2069",
     "spotifyTrackUri": "spotify:track:1m0e7RsVs3tdbKk8xNwE6m",
     "title": "Salamandervorhautdiät",
     "artist": "Monsters of Liedermaching",
@@ -5404,10 +7828,15 @@
       "Monsters of Liedermaching"
     ],
     "year": 2012,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 69
+      }
+    ]
   },
   {
-    "qrCodeId": "2070",
     "spotifyTrackUri": "spotify:track:5U270h9FnT36klDuebMFGl",
     "title": "Blasenschwäche",
     "artist": "Monsters of Liedermaching",
@@ -5415,10 +7844,15 @@
       "Monsters of Liedermaching"
     ],
     "year": 2008,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 70
+      }
+    ]
   },
   {
-    "qrCodeId": "2071",
     "spotifyTrackUri": "spotify:track:0ZGX7Ku6rDqEi6o1r34IHM",
     "title": "Cola Korn",
     "artist": "Monsters of Liedermaching",
@@ -5426,10 +7860,15 @@
       "Monsters of Liedermaching"
     ],
     "year": 2016,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 71
+      }
+    ]
   },
   {
-    "qrCodeId": "2072",
     "spotifyTrackUri": "spotify:track:44SaaPSEzfHk6dpSnD80pS",
     "title": "Ja, Schatz!",
     "artist": "Bodo Wartke",
@@ -5437,10 +7876,15 @@
       "Bodo Wartke"
     ],
     "year": 2009,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 72
+      }
+    ]
   },
   {
-    "qrCodeId": "2073",
     "spotifyTrackUri": "spotify:track:6Bkwuby3utwkeNmZmcNWkm",
     "title": "Fehlende Worte",
     "artist": "Bodo Wartke",
@@ -5448,10 +7892,15 @@
       "Bodo Wartke"
     ],
     "year": 2011,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 73
+      }
+    ]
   },
   {
-    "qrCodeId": "2074",
     "spotifyTrackUri": "spotify:track:5KTBaWu8IOczQ0sPWzZ7MY",
     "title": "Dicke Titten",
     "artist": "Rammstein",
@@ -5459,10 +7908,15 @@
       "Rammstein"
     ],
     "year": 2022,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 74
+      }
+    ]
   },
   {
-    "qrCodeId": "2075",
     "spotifyTrackUri": "spotify:track:50AB24h51HlBrp6PqOg50k",
     "title": "Pussy",
     "artist": "Rammstein",
@@ -5470,10 +7924,15 @@
       "Rammstein"
     ],
     "year": 2009,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 75
+      }
+    ]
   },
   {
-    "qrCodeId": "2076",
     "spotifyTrackUri": "spotify:track:1IHCEJ8tsYLYy7n65C0CVe",
     "title": "Praise Abort",
     "artist": "Lindemann",
@@ -5481,10 +7940,15 @@
       "Lindemann"
     ],
     "year": 2015,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 76
+      }
+    ]
   },
   {
-    "qrCodeId": "2077",
     "spotifyTrackUri": "spotify:track:1MdoOsbJFyPHWjX9YAGETZ",
     "title": "Va Bene",
     "artist": "Rudi Kartell",
@@ -5492,10 +7956,15 @@
       "Rudi Kartell"
     ],
     "year": 2026,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 77
+      }
+    ]
   },
   {
-    "qrCodeId": "2078",
     "spotifyTrackUri": "spotify:track:0upFohXrGxIIAjyaJmCkMU",
     "title": "Tokyo Drift (Fast & Furious)",
     "artist": "Teriyaki Boyz",
@@ -5503,10 +7972,15 @@
       "Teriyaki Boyz"
     ],
     "year": 2006,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 78
+      }
+    ]
   },
   {
-    "qrCodeId": "2079",
     "spotifyTrackUri": "spotify:track:0CcWxrn7HwLOcekJ4sEJKk",
     "title": "Haltet das Maul",
     "artist": "Mittel Alta",
@@ -5514,10 +7988,15 @@
       "Mittel Alta"
     ],
     "year": 2026,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 79
+      }
+    ]
   },
   {
-    "qrCodeId": "2080",
     "spotifyTrackUri": "spotify:track:65z0KM2f3kCAJaYtI5YlXK",
     "title": "Der Chef ist tot",
     "artist": "Mittel Alta",
@@ -5525,10 +8004,15 @@
       "Mittel Alta"
     ],
     "year": 2025,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 80
+      }
+    ]
   },
   {
-    "qrCodeId": "2081",
     "spotifyTrackUri": "spotify:track:1nh6vbCjVjYThoR1nWAc8s",
     "title": "Lohn Isch Da",
     "artist": "Teddy Teclebrhan, Antoine Burtz",
@@ -5537,10 +8021,15 @@
       "Antoine Burtz"
     ],
     "year": 2019,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 81
+      }
+    ]
   },
   {
-    "qrCodeId": "2082",
     "spotifyTrackUri": "spotify:track:3sJf4IPGVSfuIg3biPUwBg",
     "title": "Ich bin cool",
     "artist": "Mehnersmoos",
@@ -5548,10 +8037,15 @@
       "Mehnersmoos"
     ],
     "year": 2024,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 82
+      }
+    ]
   },
   {
-    "qrCodeId": "2083",
     "spotifyTrackUri": "spotify:track:2Uu4AnnMTJpevC0IrwAuOW",
     "title": "Bananaphone",
     "artist": "Raffi",
@@ -5559,6 +8053,12 @@
       "Raffi"
     ],
     "year": 1994,
-    "category": "Kurios"
+    "tags": [],
+    "editions": [
+      {
+        "version": "KU",
+        "no": 83
+      }
+    ]
   }
 ]

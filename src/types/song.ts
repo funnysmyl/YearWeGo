@@ -14,26 +14,82 @@ export type SpotifyTrackUri = `spotify:track:${string}`;
 export type AlbumType = "album" | "single" | "compilation";
 
 /**
+ * Vorkommen eines Songs in einer Hitster-Version.
+ *
+ * Beispiel: { version: "RT", no: 7 } ist die gedruckte Karte RT-7.
+ */
+export type Edition = {
+  /**
+   * Kürzel der Hitster-Version, z. B. "RT".
+   */
+  version: string;
+
+  /**
+   * Kartennummer innerhalb der Version, ab 1.
+   */
+  no: number;
+};
+
+/**
+ * Eine Hitster-Version (ein Blatt der Excel), wie sie in
+ * src/data/versions.json steht.
+ */
+export type HitsterVersion = {
+  /**
+   * Kürzel aus zwei Buchstaben, z. B. "RT".
+   */
+  code: string;
+
+  /**
+   * Name des Blatts in Hitster.xlsx.
+   */
+  sheet: string;
+
+  /**
+   * Anzeigename in der App.
+   */
+  name: string;
+
+  /**
+   * Kartenmuster der Songseite, z. B. "bubbles".
+   */
+  style: string;
+
+  /**
+   * Beschreibung, kann leer sein.
+   */
+  description: string;
+
+  /**
+   * Ob die Version in der App angeboten wird.
+   */
+  active: boolean;
+
+  /**
+   * Anzahl der Karten dieser Version.
+   */
+  cardCount: number;
+};
+
+/**
  * Repräsentiert einen Song innerhalb der App.
  *
- * Die qrCodeId identifiziert die physische Spielkarte.
- * Die spotifyTrackUri identifiziert den zugehörigen Spotify-Track.
+ * Die spotifyTrackUri identifiziert den Spotify-Track.
+ * Songs aus Hitster-Versionen stehen einmal pro Track in
+ * songs.json; in editions steht, unter welcher Nummer sie in
+ * welcher Version gedruckt sind.
  *
  * Titel, Interpret und Erscheinungsjahr werden erst nach
  * der Auflösung einer Karte angezeigt.
  */
 export type Song = {
   /**
-   * Eindeutige ID der physischen Spielkarte.
+   * Kennung eines Songs aus einer Playlist: "pl-<Spotify-Track-ID>".
    *
-   * Diese ID wird im QR-Code gespeichert.
-   *
-   * Beispiel: "001"
-   *
-   * Songs aus Playlists haben keine gedruckte Karte.
-   * Dort lautet die ID "pl-<Spotify-Track-ID>".
+   * Songs aus Hitster-Versionen haben keine qrCodeId, ihre
+   * Kartennummern stehen in editions (z. B. RT-7).
    */
-  qrCodeId: string;
+  qrCodeId?: string;
 
   /**
    * Spotify-URI des Songs.
@@ -62,14 +118,24 @@ export type Song = {
   year: number;
 
   /**
-   * Einzelne Interpreten, falls bekannt (Songs aus Playlists).
+   * Einzelne Interpreten.
    * artist enthält dieselben Namen, mit ", " verbunden.
    */
   artists?: string[];
 
   /**
-   * Kategorie des Songs, bei Songs aus Playlists
-   * der Name der Playlist.
+   * Hitster-Versionen und Kartennummern dieses Songs
+   * (nur Songs aus songs.json).
+   */
+  editions?: Edition[];
+
+  /**
+   * Schlagwörter aus der Spalte "Tags" der Excel, z. B. "80er".
+   */
+  tags?: string[];
+
+  /**
+   * Bei Songs aus Playlists der Name der Playlist.
    */
   category?: string;
 
