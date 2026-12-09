@@ -34,18 +34,21 @@ jeder erzeugte QR-Code nach dem Erzeugen wieder eingelesen und mit dem
 Spotify-Link verglichen.
 
 Muster der Songseite: kommt aus versions.json ("style" = Spalte „Muster“ im
-    Blatt „Versionen“): bubbles, verlauf oder leder. Unbekannte oder leere
-    Muster werden mit Hinweis als bubbles gedruckt. Mit --stil lassen sich alle
-    Karten auf ein Muster zwingen. Bubbles und Verlauf sind pro Karte
-    verschieden (berechnet aus z. B. "RT-7"), eine Karte sieht bei jedem
-    Nachdruck aber gleich aus.
+    Blatt „Versionen“): bubbles, verlauf, leder oder tapete. Unbekannte oder
+    leere Muster werden mit Hinweis als bubbles gedruckt. Mit --stil lassen
+    sich alle Karten auf ein Muster zwingen. Bubbles, Verlauf und Tapete sind
+    pro Karte verschieden (berechnet aus z. B. "RT-7"), eine Karte sieht bei
+    jedem Nachdruck aber gleich aus.
+    tapete = 70er-Tapete: versetzte runde Ornamente (Ringe, Blüten oder
+    Bögen) Ton in Ton mit warmem Akzent; Ornament, Raster und Drehung
+    wechseln pro Karte.
 
 Ausgabe (nichts wird überschrieben, bei gleichem Namen _v2, _v3 …):
     ausgabe/druck/     2026-12-14_Druck_alle_500-Karten_25-Boegen_A3.pdf (+ _Inhalt.csv)
                        2026-12-14_Druck_BO_120-Karten_6-Boegen_A3.pdf
                        2026-12-14_Druck_neue_RT_20-Karten_1-Bogen_A3.pdf
     ausgabe/test/      2026-12-14_Testbogen_20-Karten_1-Bogen_A3.pdf (+ _Inhalt.csv)
-    ausgabe/vorschau/  2026-12-14_Stile-Vorschau.pdf (1 Seite: alle Farben × 3 Muster)
+    ausgabe/vorschau/  2026-12-14_Stile-Vorschau.pdf (1 Seite: alle Farben × alle Muster)
     ausgabe/pruefung/  fehlende_qr.txt (und pruefliste.csv aus Schritt 1)
     ausgabe/qr-bilder/ einzelne QR-PNGs (nur mit --qr-bilder)
 
@@ -62,7 +65,7 @@ Aufruf im Projektordner:
 
 Optionen:
   --version    KÜRZEL  nur diese Version(en), mehrfach möglich (Standard: alle aktiven)
-  --stil       verlauf | leder | bubbles  alle Karten in diesem Muster
+  --stil       verlauf | leder | bubbles | tapete  alle Karten in diesem Muster
                                           (Standard: Muster aus versions.json)
   --sheet      A4 | A3 | SRA3                       (Standard: A3)
   --qr         erzeugen | auto | png                (Standard: erzeugen)
@@ -183,6 +186,13 @@ def mix(hx: str, other, t: float) -> Color:
     """Farbe mit Weiß (other=1) oder Schwarz (other=0) mischen."""
     r, g, b = hex_rgb(hx)
     return Color(r + (other - r) * t, g + (other - g) * t, b + (other - b) * t)
+
+
+def blend(hx: str, other_hx: str, t: float) -> Color:
+    """Farbe mit einer zweiten Farbe mischen (t = Anteil der zweiten Farbe)."""
+    r, g, b = hex_rgb(hx)
+    r2, g2, b2 = hex_rgb(other_hx)
+    return Color(r + (r2 - r) * t, g + (g2 - g) * t, b + (b2 - b) * t)
 
 
 # --------------------------------------------------------------------------
@@ -375,7 +385,94 @@ def bg_bubbles(c, x, y, card, hx, song):
     c.restoreState()
 
 
-STYLES = {"verlauf": bg_gradient, "leder": bg_leather, "bubbles": bg_bubbles}
+# Warmer Akzent der Tapete (Senf/Orange der 70er), wird nur beigemischt,
+# damit die Jahresfarbe der Grundton bleibt.
+TAPETE_AKZENT = "#E0A040"
+
+
+def bg_tapete(c, x, y, card, hx, song):
+    """70er-Tapete: versetzte runde Ornamente, Ton in Ton mit warmem Akzent."""
+    b = BLEED
+    rnd = card_random(song, "tapete")
+    bg_flat(c, x, y, card, hx, song)
+
+    # Farbtöne: alle aus der Jahresfarbe abgeleitet
+    tones = [mix(hx, 1, 0.22), blend(hx, TAPETE_AKZENT, 0.45), mix(hx, 0, 0.35),
+             blend(hx, TAPETE_AKZENT, 0.25)]
+    rnd.shuffle(tones)
+    motif = rnd.choice(["ringe", "blueten", "boegen"])
+    step = card / rnd.choice([2.2, 2.6, 3.0, 3.4])     # Rasterabstand in mm
+    radius = step * rnd.uniform(0.40, 0.48)
+    angle = rnd.choice([0, 0, 15, 30, 45])             # Drehung des ganzen Musters
+    ox, oy = rnd.uniform(0, step), rnd.uniform(0, step)
+
+    c.saveState()
+    cx, cy = x + card / 2, y + card / 2
+    c.translate(cx * mm, cy * mm)
+    c.rotate(angle)
+    reach = (card / 2 + b) * 1.45 + step              # deckt die Karte auch gedreht ab
+    # Bögen liegen als Schuppen übereinander (halber Reihenabstand, von oben
+    # nach unten gezeichnet), Ringe und Blüten im versetzten Wabenraster.
+    row_step = step / 2 if motif == "boegen" else step * 0.87
+    if motif == "boegen":
+        radius = step / 2
+    rows = int(2 * reach / row_step) + 2
+    cols = int(2 * reach / step) + 2
+    for j in range(rows):
+        py = reach - oy - j * row_step
+        shift = step / 2 if j % 2 else 0
+        for i in range(cols):
+            px = -reach + ox + shift + i * step
+            _tapete_ornament(c, px, py, radius, motif, tones, j + i, HexColor(hx))
+    c.restoreState()
+
+    # leichte Abdunklung, damit das Muster ruhig bleibt und weiße Schrift lesbar ist
+    c.saveState()
+    c.setFillColor(black)
+    c.setFillAlpha(0.22)
+    c.rect((x - b) * mm, (y - b) * mm, (card + 2 * b) * mm, (card + 2 * b) * mm,
+           stroke=0, fill=1)
+    c.restoreState()
+
+
+def _tapete_ornament(c, px, py, radius, motif, tones, k, ground):
+    """Ein Ornament der Tapete um den Punkt (px, py) in mm."""
+    c.saveState()
+    c.setFillAlpha(0.5)
+    c.setStrokeAlpha(0.5)
+    if motif == "ringe":
+        # konzentrische Kreise in wechselnden Tönen
+        for n, f in enumerate((1.0, 0.72, 0.46, 0.2)):
+            c.setFillColor(tones[(k + n) % len(tones)])
+            c.circle(px * mm, py * mm, radius * f * mm, stroke=0, fill=1)
+    elif motif == "blueten":
+        # Blüte: sechs Kreise im Kreis, Ring und Mittelpunkt
+        c.setFillColor(tones[k % len(tones)])
+        for a in range(6):
+            w = math.radians(a * 60)
+            c.circle((px + math.cos(w) * radius * 0.5) * mm,
+                     (py + math.sin(w) * radius * 0.5) * mm, radius * 0.42 * mm,
+                     stroke=0, fill=1)
+        c.setStrokeColor(tones[(k + 1) % len(tones)])
+        c.setLineWidth(radius * 0.1 * mm)
+        c.circle(px * mm, py * mm, radius * 0.95 * mm, stroke=1, fill=0)
+        c.setFillColor(tones[(k + 2) % len(tones)])
+        c.circle(px * mm, py * mm, radius * 0.22 * mm, stroke=0, fill=1)
+    else:
+        # Bögen: Schuppen aus Regenbogen-Ringen, die nächste Reihe deckt die
+        # untere Hälfte ab, sichtbar bleiben die Bögen
+        c.setFillAlpha(1.0)
+        c.setFillColor(ground)
+        c.circle(px * mm, py * mm, radius * mm, stroke=0, fill=1)
+        c.setFillAlpha(0.5)
+        for n, f in enumerate((0.92, 0.68, 0.44, 0.2)):
+            c.setFillColor(tones[n % len(tones)])
+            c.circle(px * mm, py * mm, radius * f * mm, stroke=0, fill=1)
+    c.restoreState()
+
+
+STYLES = {"verlauf": bg_gradient, "leder": bg_leather, "bubbles": bg_bubbles,
+          "tapete": bg_tapete}
 
 # Muster für Versionen ohne (bekanntes) Muster in versions.json.
 STANDARD_STIL = "bubbles"
@@ -667,7 +764,7 @@ def draw_back(c, x, y, card, song, fonts, style):
     STYLES[style](c, x, y, card, hx, song)
     c.restoreState()
 
-    shadow = style in ("leder", "bubbles", "verlauf")
+    shadow = style in ("leder", "bubbles", "verlauf", "tapete")
     pad = SAFE + (1.5 if style == "leder" else 0)
     max_w = (card - 2 * pad - 2) * mm
     cx = (x + card / 2) * mm
@@ -726,10 +823,10 @@ def draw_label(c, text, fonts):
 
 
 def render_preview(path, fonts, versions, card=65):
-    """Übersicht auf einer Seite: alle Jahresfarben in den drei Stilen.
+    """Übersicht auf einer Seite: alle Jahresfarben in allen Mustern (eine Spalte je Muster).
 
     Jede Zeile nutzt eine andere Beispielkarte, deshalb sieht man in der
-    Verlauf- und Bubbles-Spalte auch gleich, wie unterschiedlich die
+    Verlauf-, Bubbles- und Tapete-Spalte auch gleich, wie unterschiedlich die
     einzelnen Karten ausfallen.
     """
     gap, top_pad = 6, 22
@@ -818,7 +915,7 @@ def main():
     ap.add_argument("--protokoll", default="gedruckt.json")
     ap.add_argument("--test", action="store_true",
                     help="1 Testbogen mit Karten aus allen (gewählten) Versionen")
-    ap.add_argument("--vorschau", action="store_true", help="Farb-/Stil-Übersicht erzeugen")
+    ap.add_argument("--vorschau", action="store_true", help="Farb-/Muster-Übersicht erzeugen")
     args = ap.parse_args()
 
     mode = args.qr or {"ueberspringen": "png", "erzeugen": "auto"}.get(args.fehlende_qr,
