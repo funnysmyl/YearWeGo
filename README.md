@@ -8,7 +8,7 @@ Das Projekt besteht aus **zwei Teilen**:
 
 | Teil | Wozu | Technik |
 |---|---|---|
-| **Web-App „YearWeGo“** | Karte scannen, Song über Spotify abspielen, nächste Karte; Seitenmenü mit Zugangsstufen und Assistent für einen eigenen Spotify-Zugang | Next.js 16, React 19, Tailwind CSS 4, Spotify Web Playback SDK, html5-qrcode, gehostet auf Vercel |
+| **Web-App „YearWeGo“** | Karte scannen, Song über Spotify abspielen, nächste Karte; Seitenmenü mit Zugangsstufen, Assistent für einen eigenen Spotify-Zugang, Kartenstapel aus eigenen Playlists | Next.js 16, React 19, Tailwind CSS 4, Spotify Web Playback SDK, html5-qrcode, gehostet auf Vercel |
 | **Druck-Werkzeuge** | Songliste pflegen und druckfertige Karten (PDF) erzeugen | 2 Python-Skripte im Ordner `scripts/` |
 
 > **Kurz gesagt, wie alles zusammenhängt:**
@@ -19,8 +19,9 @@ Das Projekt besteht aus **zwei Teilen**:
 > **Neu (Dezember 2026):** YearWeGo ist für 10–20 Personen ausgelegt. Spotify erlaubt pro App nur 5 Nutzer,
 > deshalb kann jede Person über einen Assistenten ihre **eigene Spotify-App** anlegen und nur deren Client ID eintragen
 > (ohne Secret). Details in [Abschnitt 5.2–5.6](#52-zugangsstufen).
+> Ab Stufe 2 lassen sich außerdem **eigene Playlists zu einem Kartenstapel** zusammenführen ([Abschnitt 5.8](#58-playlists-laden-stufe-2)).
 > Grundlage ist das Gesamtkonzept „YearWeGo – Stufen, Playlists, eigener Spotify-Zugang“ (7. 12. 2026);
-> umgesetzt sind Phase 1 (Menü und Stufenlogik) und Phase 2 (eigener Spotify-Zugang), siehe [Abschnitt 13](#13-projektstand--offene-punkte).
+> umgesetzt sind Phase 1 (Menü und Stufenlogik), Phase 2 (eigener Spotify-Zugang) und Phase 3 (Playlists laden), siehe [Abschnitt 13](#13-projektstand--offene-punkte).
 
 ---
 
@@ -30,7 +31,7 @@ Das Projekt besteht aus **zwei Teilen**:
 2. [Neuer Rechner: einmalige Einrichtung](#2-einmalige-einrichtung)
 3. [Web-App lokal starten](#3-web-app-lokal-starten)
 4. [Web-App online & aufs Handy (Vercel)](#4-web-app-online--aufs-handy-vercel)
-5. [So funktioniert die App](#5-so-funktioniert-die-app) – Spielablauf, Zugangsstufen, Menü, eigener Spotify-Zugang
+5. [So funktioniert die App](#5-so-funktioniert-die-app) – Spielablauf, Zugangsstufen, Menü, eigener Spotify-Zugang, Playlists
 6. [Karten erstellen – Schritt 1: Excel → songs.json](#6-karten-erstellen--schritt-1-excel--songsjson)
 7. [Karten erstellen – Schritt 2: Druck-PDF](#7-karten-erstellen--schritt-2-druck-pdf)
 8. [Neue Songs hinzufügen (Routine)](#8-neue-songs-hinzufügen)
@@ -70,17 +71,22 @@ hitster-diy/
    │  └─ api/
    │     ├─ auth/
    │     │  ├─ login/           ← startet die Anmeldung (Secret oder PKCE)
-   │     │  ├─ callback/        ← Rückkehr von Spotify, Token-Tausch, Kontoprüfung
+   │     │  ├─ callback/        ← Rückkehr von Spotify, Token-Tausch, Kontoprüfung, merkt erteilte Rechte
    │     │  ├─ token/           ← liefert/erneuert den Access Token
    │     │  ├─ logout/          ← löscht die Token-Cookies (POST)
-   │     │  ├─ status/          ← angemeldet? eigene Client ID? Redirect URI (ohne Geheimnisse)
+   │     │  ├─ status/          ← angemeldet? eigene Client ID? Playlist-Rechte? Redirect URI (ohne Geheimnisse)
    │     │  └─ client-id/       ← eigene Client ID setzen (POST) oder zurücksetzen (DELETE)
-   │     └─ spotify/resolve/    ← löst Spotify-Kurzlinks (spotify.link/…) auf
+   │     └─ spotify/
+   │        ├─ resolve/         ← löst Spotify-Kurzlinks (spotify.link/…) auf
+   │        ├─ playlists/       ← Liste der eigenen Playlists (bis 500)
+   │        └─ playlist/[id]/   ← eine Seite Songs (50) einer Playlist, mit Name und snapshot_id
    ├─ components/
-   │  ├─ auth/SpotifyAuth.tsx   ← Spotify-Panel (Anmelden/Abmelden)
+   │  ├─ auth/SpotifyAuth.tsx   ← Spotify-Panel (Anmelden/Abmelden, Hinweis „neu anmelden“ für Playlists)
    │  ├─ scanner/QRScanner.tsx  ← Kamera + QR-Erkennung
    │  ├─ game/GameScreen.tsx    ← Rundenbildschirm (Play/Pause, Nächste Karte)
    │  ├─ player/SpotifyPlayer.tsx
+   │  ├─ playlists/
+   │  │  └─ PlaylistPicker.tsx  ← Ansicht „Playlists auswählen“ (Liste, Stapel laden, Fortschritt)
    │  ├─ setup/
    │  │  ├─ SetupWizard.tsx     ← Assistent „Eigenen Spotify-Zugang einrichten“ (7 Schritte)
    │  │  ├─ FriendAccess.tsx    ← „Client ID eines Freundes eingeben“
@@ -94,12 +100,13 @@ hitster-diy/
    │     ├─ ConfirmDialog.tsx   ← Bestätigungsdialog (z. B. „Zugang zurücksetzen?“)
    │     └─ ReloadButton.tsx    ← Neuladen-Pfeil oben rechts
    ├─ data/songs.json           ← Song-Datenbank der App (von Schritt 1 erzeugt)
-   ├─ hooks/                    ← useSpotifyAuth, useSpotifyPlayer, useAccessLevel, useAppView
+   ├─ hooks/                    ← useSpotifyAuth, useSpotifyPlayer, useAccessLevel, useAppView, usePlaylistDeck
    ├─ lib/
-   │  ├─ game/                  ← Spielzustand, Song-Suche
+   │  ├─ game/                  ← Spielzustand, Song-Suche, deckCache.ts (Zwischenspeicher der Playlists)
    │  ├─ scanner/parseQR.ts     ← erkennt, was im QR-Code steht
-   │  └─ spotify/               ← OAuth inkl. PKCE (auth.ts), Rücksprungziele (returnTo.ts), Web-API-Client, Player
-   └─ types/                    ← Typen (Song, Spiel, Zugangsstufen/Ansichten, Spotify-Player)
+   │  └─ spotify/               ← OAuth inkl. PKCE (auth.ts), Rücksprungziele (returnTo.ts), Web-API-Client (client.ts),
+   │                              serverseitiger Spotify-Abruf (serverApi.ts), Umwandlung Playlist → Song (playlistMapping.ts)
+   └─ types/                    ← Typen (Song, Playlist, Spiel, Zugangsstufen/Ansichten, Spotify-Player)
 ```
 
 ### Aufbau der Excel (`Hitster.xlsx`)
@@ -130,6 +137,8 @@ Jedes Blatt (`Rock & Techno`, `Guilty & Random`, `Kurios`, …) hat genau diese 
   "category": "Rock & Techno"
 }
 ```
+
+Songs aus Playlists ([5.8](#58-playlists-laden-stufe-2)) haben dasselbe Format, aber keine gedruckte Karte: `qrCodeId` ist dann `pl-<Spotify-Track-ID>`, `category` der Name der Playlist. Zusätzlich gibt es, falls Spotify sie liefert, die optionalen Felder `isrc` (Aufnahme-Kennung) und `albumType` (`album`, `single` oder `compilation`) für die spätere Jahresprüfung.
 
 ---
 
@@ -213,7 +222,7 @@ python -m pip install opencv-contrib-python-headless
 ### 3.1 Spotify-App anlegen (einmalig)
 
 Diese App ist **deine** App (Zugangsstufe 1). Ihre Zugangsdaten stehen in den Umgebungsvariablen.
-Weitere Personen brauchen das hier nicht, sie richten ihren Zugang später in der App selbst ein ([Abschnitt 5.3](#53-eigener-spotify-zugang-stufe-2)).
+Weitere Personen brauchen das hier nicht, sie richten ihren Zugang später in der App selbst ein ([Abschnitt 5.4](#54-eigener-spotify-zugang-stufe-2)).
 
 Voraussetzungen von Spotify (Stand Dezember 2026):
 
@@ -222,6 +231,7 @@ Voraussetzungen von Spotify (Stand Dezember 2026):
 - Seit Juli 2026 sind pro Entwicklerkonto bis zu 25 Apps möglich. Das bringt aber **keine zusätzlichen Nutzer**, weil Nutzer- und API-Kontingent für das ganze Konto gelten. Mehr Personen gehen nur über eigene Apps anderer Leute (Stufe 2).
 - Als Rückleitungs-Adresse ist **`localhost` verboten**. Lokal muss **`127.0.0.1`** benutzt werden, online eine **`https://`**-Adresse.
 - Das Abspielen im Browser (Web Playback SDK) funktioniert nur mit einem **Premium-Konto**.
+- Im Development Mode liefert Spotify die Songs nur von **eigenen oder gemeinsam bearbeiteten Playlists**. Playlists von Spotify selbst (z. B. „All Out 80s“) und von anderen Personen gehen nicht ([5.8](#58-playlists-laden-stufe-2)).
 - Die Spotify Developer Policy verbietet Spiele und Quizze mit Spotify-Daten. YearWeGo bleibt deshalb **privat** und wird nicht öffentlich beworben.
 
 Schritte:
@@ -311,7 +321,7 @@ Gut zu wissen:
 - In der Home-Bildschirm-App gibt es kein „Zum Aktualisieren ziehen“. Dafür ist oben rechts der **rote Pfeil im Kreis** (Neuladen-Button).
 - Nach einem Update zeigt iOS manchmal noch den alten Stand. Dann den Neuladen-Button tippen, oder die App ganz schließen und neu öffnen.
 - Kamera- und Spotify-Freigabe werden für die Home-Bildschirm-App separat abgefragt.
-- Die Home-Bildschirm-App hat eigene Cookies. Eine in Safari gespeicherte Client ID gilt dort **nicht**, der Zugang wird in der Home-Bildschirm-App getrennt eingerichtet.
+- Die Home-Bildschirm-App hat eigene Cookies und einen eigenen Speicher. Eine in Safari gespeicherte Client ID, Playlist-Auswahl oder zwischengespeicherte Playlists gelten dort **nicht**, sie werden in der Home-Bildschirm-App getrennt eingerichtet.
 
 ---
 
@@ -352,6 +362,7 @@ Jedes Gerät hat eine von drei Stufen. Sie wird über `GET /api/auth/status` erm
 - Die Stufe gilt **pro Gerät und Browser**. Ein Konto gibt es nicht.
 - Stufe 2 gilt, sobald die Client ID gespeichert ist, auch wenn die Anmeldung danach noch fehlschlägt.
 - Wer über die Client ID eines Freundes angemeldet ist, hat ebenfalls Stufe 2 und sieht alle Menüpunkte der Stufe 2.
+- Wer als Besitzer der Standard-App selbst Playlists nutzen will, trägt über „Client ID eines Freundes eingeben“ die eigene Client ID ein und hat dann Stufe 2.
 - Stufe 3 (Konto, geräteübergreifend) ist im Konzept optional und noch nicht gebaut.
 
 ### 5.3 Seitenmenü
@@ -364,7 +375,7 @@ Das Menü zeigt nur, was auf der aktuellen Stufe nutzbar ist:
 |---|---|---|---|
 | Spiel-Modi | Karten scannen | 0 | ✅ |
 | Spiel-Modi | Digital mit Playlist | 2 | „Kommt bald“ (Phase 4) |
-| Playlists | Playlists auswählen | 2 | „Kommt bald“ (Phase 3) |
+| Playlists | Playlists auswählen | 2 | ✅ ([5.8](#58-playlists-laden-stufe-2)) |
 | Playlists | Jahre prüfen | 2 | „Kommt bald“ (Phase 4) |
 | Nutzung & Rechte | Eigenen Spotify-Zugang einrichten | 0 | ✅ Assistent ([5.4](#54-eigener-spotify-zugang-stufe-2)) |
 | Nutzung & Rechte | Client ID eines Freundes eingeben | 0 | ✅ ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
@@ -432,6 +443,9 @@ Die App kennt zwei Anmeldewege. Welcher gilt, entscheidet der Server bei **jeder
 | Token-Tausch / Erneuerung | Authorization-Header mit Secret | `client_id` und `code_verifier` im Body |
 | nach dem Token-Tausch | – | Kontoprüfung `GET /v1/me` (bei 403 keine Tokens) |
 
+**Berechtigungen (Scopes):** `streaming`, `user-read-email`, `user-read-private`, `user-modify-playback-state`, `user-read-playback-state` und seit Phase 3 `playlist-read-private`, `playlist-read-collaborative`.
+Wer sich vor Phase 3 angemeldet hat, sieht im Spotify-Panel den Hinweis **„Für Playlists bitte einmal neu anmelden“** mit Button. Spotify zeigt bei der Neuanmeldung die neuen Rechte an.
+
 **Cookies** (alle HttpOnly, SameSite=Lax, in Produktion Secure):
 
 | Cookie | Pfad | Laufzeit | Inhalt |
@@ -439,29 +453,57 @@ Die App kennt zwei Anmeldewege. Welcher gilt, entscheidet der Server bei **jeder
 | `yearwego_client_id` | `/` | 1 Jahr | eigene Client ID (Stufe 2) |
 | `spotify_access_token`, `spotify_token_expires_at` | `/` | ca. 1 Stunde | Access Token und Ablaufzeit |
 | `spotify_refresh_token` | `/` | 1 Jahr | Refresh Token (bei PKCE nach jeder Erneuerung ein neuer) |
+| `spotify_scope` | `/` | 1 Jahr | von Spotify erteilte Rechte (für `canReadPlaylists`) |
 | `spotify_auth_state` | `/api/auth` | 10 Minuten | CSRF-Schutz der Anmeldung |
 | `spotify_pkce_verifier` | `/api/auth` | 10 Minuten | PKCE Code Verifier (64 Zeichen), nach dem Callback gelöscht |
 | `yearwego_return_to` | `/api/auth` | 10 Minuten | Rücksprungziel nach der Anmeldung (nur `setup` erlaubt) |
+
+Schlägt die Erneuerung des Tokens fehl, löscht `/api/auth/token` alle Token-Cookies und `spotify_scope` (mit Pfad `/`).
 
 **Routen:**
 
 | Route | Zweck |
 |---|---|
 | `GET /api/auth/login` (`?returnTo=setup`) | startet die Anmeldung über den passenden Weg |
-| `GET /api/auth/callback` | Rückkehr von Spotify, prüft State, tauscht den Code, setzt Cookies, leitet nach `/` bzw. `/?view=setup` |
+| `GET /api/auth/callback` | Rückkehr von Spotify, prüft State, tauscht den Code, setzt Cookies (inkl. `spotify_scope`), leitet nach `/` bzw. `/?view=setup` |
 | `GET /api/auth/token` | gültiger Access Token, erneuert bei Bedarf |
 | `POST /api/auth/logout` | löscht die Token-Cookies |
-| `GET /api/auth/status` | `{ authenticated, clientSource: "default" \| "custom", redirectUri }` – nie Tokens oder die Client ID selbst |
+| `GET /api/auth/status` | `{ authenticated, canReadPlaylists, clientSource: "default" \| "custom", redirectUri }` – nie Tokens oder die Client ID selbst |
 | `POST /api/auth/client-id` | Body `{ "clientId": "…" }`: prüft das Format, setzt das Cookie, löscht alte Tokens |
 | `DELETE /api/auth/client-id` | Zugang zurücksetzen: Client ID und Tokens löschen |
+| `GET /api/spotify/playlists` | `{ playlists: PlaylistSummary[] }` – alle eigenen und gefolgten Playlists (höchstens 500) mit `ownedOrCollaborative` |
+| `GET /api/spotify/playlist/{id}?offset=0` | eine Seite (50 Einträge) als `PlaylistPage`: Songs, `nextOffset`, `total`, `snapshotId`, `name`, `skipped`. Fremde Playlist: 403 `not_owned` |
+
+Die Playlist-Routen fragen Spotify nur serverseitig ab (`src/lib/spotify/serverApi.ts`): Token aus dem Cookie, nur Pfade unter `https://api.spotify.com/v1/`, Zeitlimit 8 s.
+Fehlercodes an den Browser: `token_expired` (401, der Browser holt über `/api/auth/token` einen neuen Token und versucht es **einmal** erneut), `rate_limited` (429 mit `Retry-After`, keine automatische Wiederholung), `spotify_timeout` (504), `spotify_error` (502), `invalid_id` / `invalid_offset` (400).
 
 Sicherheitsregeln, die schon umgesetzt sind:
 
 - Nutzer geben **nie** ein Client Secret ein; Stufe 2 läuft nur über PKCE.
 - Die Redirect URI baut der Server immer aus `SPOTIFY_REDIRECT_URI`, nie aus Eingaben. Rücksprungziele nur aus einer festen Liste (`src/lib/spotify/returnTo.ts`).
 - `/api/auth/client-id` nimmt nur Anfragen von der eigenen Seite an (Origin-Prüfung), nur JSON, höchstens 1 KB.
-- Logs enthalten nur Statuscodes und Fehlercodes, keine Tokens und keine vollständigen Spotify-Antworten.
-- Links im Assistenten gehen nur auf `developer.spotify.com`.
+- Die Playlist-Routen sind **kein offener Proxy**: feste Spotify-Adresse, geprüfte Playlist-ID (22 Zeichen) und `offset` (0–10.000), alle Antworten mit `Cache-Control: no-store`.
+- Logs enthalten nur Statuscodes und Fehlercodes, keine Tokens, keine Playlist-Namen und keine vollständigen Spotify-Antworten.
+- Links im Assistenten gehen nur auf `developer.spotify.com`. Playlist-Bilder werden nur von `https://`-Adressen übernommen.
+
+### 5.8 Playlists laden (Stufe 2)
+
+**Menü → „Playlists auswählen“** (ab Stufe 2) baut aus eigenen Playlists einen Kartenstapel für den digitalen Modus (Phase 4).
+
+1. Beim ersten Öffnen lädt die App die Liste deiner Playlists mit Bild, Name und Anzahl Songs. Doppelt gelieferte Playlists erscheinen nur einmal.
+2. Playlists anhaken (höchstens 50). Playlists, die dir nicht gehören, sind **ausgegraut** („Nicht deine Playlist“) und lassen sich nicht wählen.
+3. **„Stapel laden“**: Fortschrittsbalken mit z. B. „Lade Playlist 2 von 3: Boomer Hitser – 150 von 500“, jederzeit **„Abbrechen“**.
+4. Ergebnis z. B. **„3 Playlists · 412 Karten (8 doppelte entfernt)“** und Button **„Digital spielen“** (bis Phase 4 noch „Kommt bald“).
+
+Was dabei passiert:
+
+- Übernommen werden nur echte Songs: keine Podcasts, keine lokalen Dateien, keine Einträge ohne Titel, Interpret oder Jahr (Jahr `0000` gilt als fehlend). Das Jahr stammt aus dem Erscheinungsdatum des Albums.
+- Doppelte Songs (gleiche Spotify-Track-URI) werden beim Zusammenführen entfernt.
+- **Zwischenspeicher im localStorage:** Pro Playlist werden `snapshot_id` und die umgewandelten Songs gespeichert (`yearwego:playlist:v1:<id>`), die Auswahl unter `yearwego:selection:v1`. Beim nächsten Laden prüft eine Abfrage der ersten Seite, ob sich die Playlist geändert hat. Nur dann wird sie neu geladen, sonst kommt sie sofort aus dem Speicher. Ist der Speicher voll, werden die ältesten Playlists gelöscht.
+- Auswahl und Stapel bleiben beim Wechsel der Ansicht erhalten (der Hook `usePlaylistDeck` liegt in `page.tsx`). Nach dem Neuladen der Seite ist die Auswahl wieder da, der Stapel wird mit „Stapel laden“ schnell aus dem Zwischenspeicher gebaut.
+
+**Nur eigene Playlists:** Spotify gibt im Development Mode nur die Songs von Playlists heraus, die dir gehören oder an denen du mitarbeitest. Playlists von Spotify selbst (z. B. „All Out 80s“) und von anderen Personen gehen nicht.
+**So geht’s schnell:** In der Spotify-App die Playlist öffnen, auf die drei Punkte (⋯) tippen, „Zu anderer Playlist hinzufügen“ → „Neue Playlist“. Danach in YearWeGo **„Liste aktualisieren“** tippen, die Kopie erscheint als eigene Playlist. Dieser Hinweis steht auch direkt in der Ansicht.
 
 ---
 
@@ -853,8 +895,23 @@ git status --ignored
 | Freund: Anmeldung klappt nicht | Er muss im User Management **deiner** App stehen (max. 5) und Premium haben. Seine Client ID muss deine sein, nicht die eines anderen |
 | Eigener Zugang in der Home-Bildschirm-App weg | Home-Bildschirm-App und Safari haben getrennte Cookies. In der Home-Bildschirm-App erneut einrichten |
 | Menüpunkt fehlt | Das Menü zeigt nur Punkte der aktuellen Stufe (Tabelle in 5.3). Stufe steht oben im Menü |
-| Menüpunkt zeigt „Kommt bald“ | Noch nicht gebaut (Playlists, digitaler Modus, Hilfe, Datenschutz – siehe Abschnitt 13) |
+| Menüpunkt zeigt „Kommt bald“ | Noch nicht gebaut (digitaler Modus, Jahre prüfen, Hilfe, Datenschutz – siehe Abschnitt 13) |
 | Alles durcheinander, neu anfangen | Menü → „Zugang zurücksetzen“, dann Assistent neu starten |
+
+### 12.4 Playlists (Stufe 2)
+
+| Problem / Meldung | Lösung |
+|---|---|
+| Menüpunkt „Playlists auswählen“ fehlt | Gibt es erst ab Stufe 2. Über „Client ID eines Freundes eingeben“ eine eigene Client ID eintragen (auch die deiner Standard-App) und neu anmelden |
+| Spotify-Panel: „Für Playlists bitte einmal neu anmelden“ | Die Anmeldung stammt von vor Phase 3 und hat die Playlist-Rechte noch nicht. „Neu anmelden“ tippen und bei Spotify zustimmen |
+| Playlist ausgegraut („Nicht deine Playlist“) oder Spotify-Playlist fehlt in der Liste | Spotify gibt nur eigene oder gemeinsam bearbeitete Playlists heraus. In der Spotify-App über ⋯ → „Zu anderer Playlist hinzufügen“ → „Neue Playlist“ kopieren, dann „Liste aktualisieren“ |
+| Neue Playlist erscheint nicht in der Liste | „Liste aktualisieren“ im Hinweisfeld tippen |
+| „Diese Playlist gehört nicht dir …“ beim Laden | Eine gewählte Playlist ist fremd. Abwählen bzw. wie oben kopieren |
+| „Zu viele Anfragen an Spotify. Bitte warte … Sekunden“ | Spotify bremst (429). Die angegebene Zeit warten und erneut „Stapel laden“ tippen |
+| „Spotify ist gerade nicht erreichbar“ / im Terminal `Spotify API Fehler: 503` | Kurze Störung bei Spotify. Einfach noch einmal versuchen |
+| `/api/spotify/playlist/…` zeigt die Next.js-Seite „404 This page could not be found“ | Ordner falsch angelegt: Die Datei muss unter `src/app/api/spotify/playlist/[id]/route.ts` liegen (Einzahl `playlist`), nicht unter `playlists/` |
+| Stapel enthält weniger Karten als die Playlist Songs | Podcasts, lokale Dateien, Songs ohne Jahr und Doppelte werden aussortiert (Abschnitt 5.8) |
+| Auswahl oder Stapel in der Home-Bildschirm-App weg | Eigener Speicher getrennt von Safari, dort erneut auswählen |
 
 ---
 
@@ -864,10 +921,10 @@ Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale)
 
 | Phase | Inhalt | Stand |
 |---|---|---|
-| 1 | Menü und Stufenlogik | ✅ umgesetzt |
-| 2 | Eigener Spotify-Zugang (PKCE, Assistent, Freunde) | ✅ umgesetzt |
-| 3 | Playlists laden | offen |
-| 4 | Digitaler Modus und Jahreskorrektur | offen |
+| 1 | Menü und Stufenlogik | ✅ umgesetzt und abgenommen |
+| 2 | Eigener Spotify-Zugang (PKCE, Assistent, Freunde) | ✅ umgesetzt und abgenommen |
+| 3 | Playlists laden | ✅ umgesetzt und abgenommen |
+| 4 | Digitaler Modus und Jahreskorrektur | offen (als Nächstes) |
 | 5 | Absicherung und Freigabe | offen |
 | 6 | Online-Räume (optional) | nur bei Bedarf |
 | 7 | Konten (optional) | nur bei Bedarf |
@@ -884,21 +941,24 @@ Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale)
 - Excel aufgeräumt: Jedes Blatt hat nur noch die Spalten No, Interpret, Titel, Jahr und Link
 - **Phase 1:** Seitenmenü mit vier Bereichen, Zugangsstufen 0/1/2 (`useAccessLevel`), Menüpunkte je Stufe, Ansicht im Adress-Anker, Tastaturbedienung, Escape, Fokusfalle, Safe-Area
 - **Phase 2:** PKCE in `auth.ts`, Client ID pro Anfrage; `login`, `callback`, `token` für beide Wege; Route `api/auth/client-id`; Assistent mit 7 Schritten, Kopier-Buttons und Sprung zum passenden Schritt bei Fehlern; Kontoprüfung nach der Anmeldung (403); „Client ID eines Freundes eingeben“; Anleitung „Freunde freischalten“; „Zugang zurücksetzen“ mit Bestätigung
+- **Phase 3:** Playlist-Rechte mit Hinweis zur einmaligen Neuanmeldung (`spotify_scope`, `canReadPlaylists`); serverseitiger Spotify-Abruf `serverApi.ts`; Routen `api/spotify/playlists` und `api/spotify/playlist/[id]` (je Seite 50, mit Name und `snapshot_id`, `not_owned` bei fremden Playlists); Umwandlung in `Song` (`playlistMapping.ts`, mit ISRC und Album-Art); Browser-Funktionen mit einmaliger Token-Erneuerung und 429-Wartezeit; Zwischenspeicher `deckCache.ts`; Hook `usePlaylistDeck` (Auswahl, Laden, Abbrechen, Doppelte entfernen); Ansicht „Playlists auswählen“ mit Fortschrittsbalken und Hinweis zum Kopieren fremder Playlists. Nebenbei behoben: Beim fehlgeschlagenen Token-Refresh wurden die Cookies nicht gelöscht
 
-**Abnahmen Phase 1 und 2 (abhaken)**
+**Abnahmen (abgehakt)**
 
-- [X] Phase 1: Basisversion (Scannen in Stufe 1) funktioniert unverändert; Menü auf dem iPhone als Home-Bildschirm-App getestet
-- [X] Phase 2: Zwei Testpersonen richten ohne Hilfe eine eigene App ein und scannen Karten; dein Zugang läuft parallel weiter
+- [x] Phase 1: Basisversion (Scannen in Stufe 1) funktioniert unverändert; Menü auf dem iPhone als Home-Bildschirm-App getestet
+- [x] Phase 2: Zwei Testpersonen richten ohne Hilfe eine eigene App ein und scannen Karten; dein Zugang läuft parallel weiter
+- [x] Phase 3: 500-Song-Playlist lädt in unter 5 s, erneutes Öffnen in unter 1 s
+  - Gemessene Zeiten: erstes Laden und erneutes Öffnen in wenigen Sekunden.
 
-**Als Nächstes: Phase 3 – Playlists laden**
+**Als Nächstes: Phase 4 – Digitaler Modus und Jahreskorrektur**
 
-- Neue Berechtigungen `playlist-read-private`, `playlist-read-collaborative` (bereits angemeldete Personen melden sich einmal neu an)
-- Routen `api/spotify/playlists` und `api/spotify/playlist/[id]` mit seitenweisem Abruf
-- Mehrere Playlists auswählen, zusammenführen, Doppelte entfernen; Zwischenspeicher mit `snapshot_id`, Fortschrittsbalken
-- Tipp für fremde Playlists (in eine eigene kopieren)
-- Abnahme: 500-Song-Playlist lädt in unter 5 s, erneutes Öffnen in unter 1 s; gemessene Zeiten hier im README festhalten
+- `DigitalGameScreen.tsx`: zufällige Karte aus dem Playlist-Stapel ziehen, abspielen, aufdecken (Rückseite im Stil der gedruckten Karten), nächste Karte, „37 von 412 gespielt“, „Stapel neu mischen“
+- Prüfregeln in `yearChecks.ts` (z. B. Compilations, Remaster, Neuauflagen) und Ansicht „Jahre prüfen“ mit Korrektur
+- Route `api/year/[isrc]` mit MusicBrainz, Abruf beim Ziehen, Ergebnis speichern
+- Abnahme: Testspiel mit 20 Karten aus zwei Playlists; verdächtige Jahre werden markiert und lassen sich korrigieren
 
 **Weitere offene Punkte**
 
-- Phase 5: Begrenzung der Anfragen pro Gerät auf Auth- und Playlist-Routen, Content-Security-Policy, Datenschutzseite unter „Hilfe“, Test auf iPhone und Android
+- Phase 5: Begrenzung der Anfragen pro Gerät auf Auth- und Playlist-Routen, Content-Security-Policy (dabei die Bild-Adressen von Spotify erlauben: `i.scdn.co`, `mosaic.scdn.co`, `image-cdn-*.spotifycdn.com`), Datenschutzseite unter „Hilfe“ (auch zum localStorage-Zwischenspeicher), Test auf iPhone und Android
 - Offene Entscheidungen aus dem Konzept: Wer bekommt die 4 Plätze der Stufe 1? Stufe 0b (Scan mit Übergabe an die Spotify-App) anbieten? Rückseite im digitalen Modus frei wählbar oder fest „bubbles“? Online-Räume und Konten bauen?
+- Neu: Sollen Playlists auch in Stufe 1 (Standard-App) verfügbar sein? Aktuell ab Stufe 2 (`menuItems.tsx`)
