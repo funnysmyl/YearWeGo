@@ -1,18 +1,30 @@
 "use client";
 
-import { getVersions } from "@/lib/game/songDatabase";
+import { useMemo } from "react";
+
+import { getSongsByVersions, getVersions } from "@/lib/game/songDatabase";
 
 import type { HitsterVersion } from "@/types/song";
 
 type VersionPickerProps = {
   /**
-   * Version gewählt: page.tsx merkt sie sich und
-   * öffnet die Ansicht "digital".
+   * Kürzel der angekreuzten Versionen aus page.tsx, damit die
+   * Auswahl beim Ansichtswechsel erhalten bleibt.
    */
-  onPlay: (version: HitsterVersion) => void;
+  selectedCodes: string[];
 
   /**
-   * Zurück zur Startseite.
+   * Version an- oder abwählen.
+   */
+  onToggle: (code: string) => void;
+
+  /**
+   * Öffnet die Ansicht "digital".
+   */
+  onPlayDigital: () => void;
+
+  /**
+   * Zurück zur vorherigen Ansicht.
    */
   onExit: () => void;
 };
@@ -24,51 +36,101 @@ type VersionPickerProps = {
 const VERSIONS = getVersions();
 
 /**
- * Kartenanzahl mit Einzahl oder Mehrzahl, z. B. "350 Karten".
+ * Einzahl oder Mehrzahl, z. B. "1 Karte" / "350 Karten".
  */
-function formatCardCount(count: number): string {
-  return `${count.toLocaleString("de-DE")} ${count === 1 ? "Karte" : "Karten"}`;
+function plural(count: number, singular: string, pluralForm: string): string {
+  return `${count.toLocaleString("de-DE")} ${count === 1 ? singular : pluralForm}`;
+}
+
+/**
+ * Ein Eintrag der Versionsliste mit Häkchen, Name,
+ * Beschreibung und Kartenanzahl.
+ */
+function VersionRow({
+  version,
+  isSelected,
+  onToggle,
+}: {
+  version: HitsterVersion;
+  isSelected: boolean;
+  onToggle: (code: string) => void;
+}) {
+  const isEmpty = version.cardCount === 0;
+
+  const inputId = `version-${version.code}`;
+
+  return (
+    <li>
+      <label
+        htmlFor={inputId}
+        className={`px-slot flex items-center gap-3 p-4 ${
+          isEmpty ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+        }`}
+      >
+        <input
+          id={inputId}
+          type="checkbox"
+          checked={isSelected}
+          disabled={isEmpty}
+          onChange={() => onToggle(version.code)}
+          className="h-5 w-5 shrink-0 accent-[#4fae3a]"
+        />
+
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold break-words text-white">
+            {version.name}
+          </span>
+
+          {version.description && (
+            <span className="block text-sm text-mist">
+              {version.description}
+            </span>
+          )}
+
+          <span className="block text-sm text-mist">
+            {plural(version.cardCount, "Karte", "Karten")}
+          </span>
+        </span>
+      </label>
+    </li>
+  );
 }
 
 /**
  * Ansicht „Hitster-Versionen“.
  *
- * Listet alle aktiven Versionen mit Name, Beschreibung und
- * Kartenanzahl auf. „Spielen“ führt zum digitalen Spiel.
+ * Zeigt alle aktiven Versionen zum Ankreuzen. Mehrere lassen
+ * sich zu einem Stapel ohne doppelte Songs mischen.
  */
-export default function VersionPicker({ onPlay, onExit }: VersionPickerProps) {
+export default function VersionPicker({
+  selectedCodes,
+  onToggle,
+  onPlayDigital,
+  onExit,
+}: VersionPickerProps) {
+  const { songs, duplicatesRemoved } = useMemo(
+    () => getSongsByVersions(selectedCodes),
+    [selectedCodes],
+  );
+
   return (
     <section className="px-panel p-6">
       <h2 className="px-heading text-center text-2xl">Hitster-Versionen</h2>
 
       <p className="mt-2 text-center text-sm text-mist">
-        Wähle eine Version und spiele sie digital, ganz ohne gedruckte Karten.
+        Wähle eine oder mehrere Versionen. Daraus wird ein Kartenstapel ohne
+        doppelte Songs.
       </p>
 
       {VERSIONS.length > 0 ? (
-        <ul className="mt-6 flex flex-col gap-4">
+        <ul className="mt-6 flex flex-col gap-3">
           {VERSIONS.map((version) => (
-            <li key={version.code} className="px-slot p-4">
-              <h3 className="px-heading text-lg break-words">{version.name}</h3>
-
-              {version.description && (
-                <p className="mt-1 text-sm text-mist">{version.description}</p>
-              )}
-
-              <p className="mt-1 text-sm text-mist">
-                {formatCardCount(version.cardCount)}
-              </p>
-
-              <button
-                type="button"
-                onClick={() => onPlay(version)}
-                disabled={version.cardCount === 0}
-                aria-label={`Spielen: ${version.name}`}
-                className="px-btn px-btn-grass px-btn-small mt-4"
-              >
-                Spielen
-              </button>
-            </li>
+            <VersionRow
+              key={version.code}
+              version={version}
+              isSelected={selectedCodes.includes(version.code)}
+              onToggle={onToggle}
+            />
           ))}
         </ul>
       ) : (
@@ -77,13 +139,36 @@ export default function VersionPicker({ onPlay, onExit }: VersionPickerProps) {
         </p>
       )}
 
-      <button
-        type="button"
-        onClick={onExit}
-        className="px-btn px-btn-wood px-btn-small mt-6"
-      >
-        Zurück
-      </button>
+      <div className="mt-6 flex flex-col gap-4">
+        {songs.length > 0 && (
+          <div
+            role="status"
+            className="px-success p-4 text-center font-semibold"
+          >
+            {plural(selectedCodes.length, "Version", "Versionen")} ·{" "}
+            {plural(songs.length, "Karte", "Karten")}
+            {duplicatesRemoved > 0 &&
+              ` (${plural(duplicatesRemoved, "doppelte", "doppelte")} entfernt)`}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={onPlayDigital}
+          disabled={songs.length === 0}
+          className="px-btn px-btn-mana"
+        >
+          Digital spielen
+        </button>
+
+        <button
+          type="button"
+          onClick={onExit}
+          className="px-btn px-btn-wood px-btn-small"
+        >
+          Zurück
+        </button>
+      </div>
     </section>
   );
 }

@@ -49,7 +49,7 @@ import { useSpotifyPlayer } from "@/hooks/useSpotifyPlayer";
 
 import { gameReducer, initialGameState } from "@/lib/game/gameState";
 
-import { findSongByCardId } from "@/lib/game/songDatabase";
+import { findSongByCardId, getVersions } from "@/lib/game/songDatabase";
 
 import { parseQRCode } from "@/lib/scanner/parseQR";
 
@@ -57,7 +57,7 @@ import { SpotifyApiError, resolveShortLink } from "@/lib/spotify/client";
 
 import type { AppView } from "@/types/access";
 
-import type { HitsterVersion, SpotifyTrackUri } from "@/types/song";
+import type { SpotifyTrackUri } from "@/types/song";
 
 /**
  * Anzeige-Texte und Farben für den Player-Status.
@@ -166,12 +166,18 @@ export default function Home() {
   const { view, setView, goBack } = useAppView();
 
   /**
-   * Gewählte Hitster-Version für das digitale Spiel.
-   * null = keine gewählt oder es wird mit Playlists gespielt.
+   * Kürzel der angekreuzten Hitster-Versionen. Liegt hier, damit
+   * die Auswahl beim Wechsel der Ansicht erhalten bleibt.
    */
-  const [selectedVersion, setSelectedVersion] = useState<HitsterVersion | null>(
-    null,
-  );
+  const [selectedVersionCodes, setSelectedVersionCodes] = useState<string[]>([]);
+
+  /**
+   * Woher die Karten des digitalen Spiels kommen.
+   * null = noch kein Spiel gewählt.
+   */
+  const [digitalSource, setDigitalSource] = useState<
+    "versions" | "playlists" | null
+  >(null);
 
   /**
    * Menü-Button, der beim Schließen des Menüs
@@ -252,23 +258,31 @@ export default function Home() {
   );
 
   /**
-   * „Spielen“ in der Versionsliste: Version merken
-   * und das digitale Spiel öffnen.
+   * Hitster-Version an- oder abwählen.
    */
-  const playVersion = useCallback(
-    (version: HitsterVersion) => {
-      setSelectedVersion(version);
-      setView("digital");
-    },
-    [setView],
-  );
+  const toggleVersion = useCallback((code: string) => {
+    setSelectedVersionCodes((codes) =>
+      codes.includes(code)
+        ? codes.filter((current) => current !== code)
+        : [...codes, code],
+    );
+  }, []);
+
+  /**
+   * „Digital spielen“ in der Versionsliste: Die Karten kommen
+   * aus den angekreuzten Hitster-Versionen.
+   */
+  const playVersions = useCallback(() => {
+    setDigitalSource("versions");
+    setView("digital");
+  }, [setView]);
 
   /**
    * „Digital spielen“ in der Playlist-Auswahl: Der Stapel
-   * kommt aus den Playlists, nicht aus einer Hitster-Version.
+   * kommt aus den Playlists, nicht aus Hitster-Versionen.
    */
   const playPlaylists = useCallback(() => {
-    setSelectedVersion(null);
+    setDigitalSource("playlists");
     setView("digital");
   }, [setView]);
 
@@ -663,10 +677,15 @@ export default function Home() {
         )}
 
         {/**
-         * Hitster-Version auswählen und digital spielen.
+         * Hitster-Versionen auswählen und digital spielen.
          */}
         {currentView === "versions" && (
-          <VersionPicker onPlay={playVersion} onExit={goBack} />
+          <VersionPicker
+            selectedCodes={selectedVersionCodes}
+            onToggle={toggleVersion}
+            onPlayDigital={playVersions}
+            onExit={goBack}
+          />
         )}
 
         {/**
@@ -687,9 +706,12 @@ export default function Home() {
           <section className="px-panel p-6 text-center">
             <h2 className="px-heading text-xl">{getViewLabel(currentView)}</h2>
 
-            {currentView === "digital" && selectedVersion && (
+            {currentView === "digital" && digitalSource === "versions" && (
               <p className="mt-3 font-semibold text-white">
-                {selectedVersion.name}
+                {getVersions()
+                  .filter((version) => selectedVersionCodes.includes(version.code))
+                  .map((version) => version.name)
+                  .join(" + ")}
               </p>
             )}
 
@@ -858,4 +880,3 @@ export default function Home() {
     </main>
   );
 }
-

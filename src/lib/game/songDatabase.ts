@@ -107,6 +107,56 @@ export function getSongsByVersion(code: string): Song[] {
 }
 
 /**
+ * Vergleichsschlüssel aus Interpret und Titel, ohne
+ * Rücksicht auf Groß- und Kleinschreibung.
+ */
+function toNameKey(song: Song): string {
+  return `${song.artist}|${song.title}`.toLowerCase();
+}
+
+/**
+ * Songs mehrerer Hitster-Versionen ohne Doppelungen.
+ */
+export type VersionDeck = {
+  songs: Song[];
+
+  /**
+   * Anzahl der Karten, die als Doppelung entfallen sind.
+   */
+  duplicatesRemoved: number;
+};
+
+/**
+ * Fasst die Songs mehrerer Hitster-Versionen zusammen.
+ *
+ * Als Doppelung gilt derselbe Spotify-Track oder derselbe
+ * Interpret und Titel mit anderem Track (z. B. Remaster).
+ * Es bleibt jeweils der zuerst gefundene Song.
+ */
+export function getSongsByVersions(codes: readonly string[]): VersionDeck {
+  const seenUris = new Set<SpotifyTrackUri>();
+  const seenNames = new Set<string>();
+
+  const songs: Song[] = [];
+  let duplicatesRemoved = 0;
+
+  for (const song of codes.flatMap(getSongsByVersion)) {
+    const nameKey = toNameKey(song);
+
+    if (seenUris.has(song.spotifyTrackUri) || seenNames.has(nameKey)) {
+      duplicatesRemoved += 1;
+      continue;
+    }
+
+    seenUris.add(song.spotifyTrackUri);
+    seenNames.add(nameKey);
+    songs.push(song);
+  }
+
+  return { songs, duplicatesRemoved };
+}
+
+/**
  * Anzahl der Songs in der Liste.
  */
 export function getSongCount(): number {
