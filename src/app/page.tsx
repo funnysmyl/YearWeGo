@@ -4,6 +4,10 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import SpotifyAuth from "@/components/auth/SpotifyAuth";
 
+import DigitalGameScreen, {
+  type DigitalGameSource,
+} from "@/components/game/DigitalGameScreen";
+
 import GameScreen from "@/components/game/GameScreen";
 
 import PlaylistPicker from "@/components/playlists/PlaylistPicker";
@@ -49,7 +53,7 @@ import { useSpotifyPlayer } from "@/hooks/useSpotifyPlayer";
 
 import { gameReducer, initialGameState } from "@/lib/game/gameState";
 
-import { findSongByCardId, getVersions } from "@/lib/game/songDatabase";
+import { findSongByCardId } from "@/lib/game/songDatabase";
 
 import { parseQRCode } from "@/lib/scanner/parseQR";
 
@@ -57,7 +61,31 @@ import { SpotifyApiError, resolveShortLink } from "@/lib/spotify/client";
 
 import type { AppView } from "@/types/access";
 
-import type { SpotifyTrackUri } from "@/types/song";
+import type { Song, SpotifyTrackUri } from "@/types/song";
+
+/**
+ * Ein gestartetes digitales Spiel.
+ */
+type DigitalGame = {
+  /**
+   * Nummer des Spiels. Eine neue Nummer mischt einen neuen Stapel.
+   */
+  id: number;
+
+  source: DigitalGameSource;
+
+  /**
+   * Songs und Anzahl der Playlists beim Start,
+   * nur für Spiele aus der Playlist-Auswahl.
+   */
+  playlistSongs: Song[];
+  playlistCount: number;
+};
+
+/**
+ * Leerer Playlist-Stapel für Spiele mit Hitster-Versionen.
+ */
+const NO_SONGS: Song[] = [];
 
 /**
  * Anzeige-Texte und Farben für den Player-Status.
@@ -93,6 +121,7 @@ const IMPLEMENTED_VIEWS: readonly AppView[] = [
   "friends",
   "versions",
   "playlists",
+  "digital",
 ];
 
 /**
@@ -106,6 +135,14 @@ function shortenScannedText(text: string): string {
   }
 
   return `${trimmed.slice(0, MAX_SHOWN_CODE_LENGTH)}…`;
+}
+
+/**
+ * Prüft, ob zwei Listen dieselben Kürzel enthalten,
+ * unabhängig von der Reihenfolge.
+ */
+function hasSameCodes(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((code) => b.includes(code));
 }
 
 export default function Home() {
@@ -172,12 +209,18 @@ export default function Home() {
   const [selectedVersionCodes, setSelectedVersionCodes] = useState<string[]>([]);
 
   /**
-   * Woher die Karten des digitalen Spiels kommen.
-   * null = noch kein Spiel gewählt.
+   * Laufendes digitales Spiel, null = noch keins gestartet.
    */
-  const [digitalSource, setDigitalSource] = useState<
-    "versions" | "playlists" | null
-  >(null);
+  const [digitalGame, setDigitalGame] = useState<DigitalGame | null>(null);
+
+  /**
+   * Welcher Spielmodus zuletzt einen Song gestartet hat. Beide
+   * teilen sich einen Player. So setzt „Abspielen“ nie den Song
+   * des jeweils anderen Modus fort.
+   */
+  const [playbackOwner, setPlaybackOwner] = useState<"scan" | "digital" | null>(
+    null,
+  );
 
   /**
    * Menü-Button, der beim Schließen des Menüs
@@ -269,22 +312,88 @@ export default function Home() {
   }, []);
 
   /**
-   * „Digital spielen“ in der Versionsliste: Die Karten kommen
-   * aus den angekreuzten Hitster-Versionen.
+   * Neues digitales Spiel beginnen. Läuft noch ein Song
+   * aus dem vorherigen Spiel, wird er gestoppt.
    */
-  const playVersions = useCallback(() => {
-    setDigitalSource("versions");
+  const startDigitalGame = (game: Omit<DigitalGame, "id">) => {
+    if (playbackOwner === "digital") {
+      void pausePlayback();
+    }
+
+    setDigitalGame({ ...game, id: (digitalGame?.id ?? 0) + 1 });
+  };
+
+  /**
+   * „Digital spielen“ in der Versionsliste: Die Karten kommen
+   * aus den angekreuzten Hitster-Versionen. Bei unveränderter
+   * Auswahl geht das laufende Spiel weiter.
+   */
+  const playVersions = () => {
+    const isSameGame =
+      digitalGame?.source.kind === "version" &&
+      hasSameCodes(digitalGame.source.codes, selectedVersionCodes);
+
+    if (!isSameGame) {
+      startDigitalGame({
+        source: { kind: "version", codes: selectedVersionCodes },
+        playlistSongs: NO_SONGS,
+        playlistCount: 0,
+      });
+    }
+
     setView("digital");
-  }, [setView]);
+  };
 
   /**
    * „Digital spielen“ in der Playlist-Auswahl: Der Stapel
-   * kommt aus den Playlists, nicht aus Hitster-Versionen.
+   * kommt aus den Playlists. Wurde er nicht neu geladen,
+   * geht das laufende Spiel weiter.
    */
-  const playPlaylists = useCallback(() => {
-    setDigitalSource("playlists");
+  const playPlaylists = () => {
+    const isSameGame =
+      digitalGame?.source.kind === "playlist" &&
+      digitalGame.playlistSongs === playlistDeck.deck;
+
+    if (!isSameGame) {
+      startDigitalGame({
+        source: { kind: "playlist" },
+        playlistSongs: playlistDeck.deck,
+        playlistCount: playlistDeck.deckPlaylistCount,
+      });
+    }
+
     setView("digital");
-  }, [setView]);
+  };
+
+  /**
+   * Song einer digitalen Karte starten.
+   */
+  const playDigitalTrack = (trackUri: SpotifyTrackUri): Promise<boolean> => {
+    setPlaybackOwner("digital");
+
+    return playTrack(trackUri);
+  };
+
+  /**
+   * Song einer gescannten Karte starten.
+   */
+  const playScannedTrack = (trackUri: SpotifyTrackUri): Promise<boolean> => {
+    setPlaybackOwner("scan");
+
+    return playTrack(trackUri);
+  };
+
+  /**
+   * Gescannte Karte fortsetzen. Lief zuletzt eine digitale
+   * Karte, beginnt der Song der gescannten Karte von vorn.
+   */
+  const resumeScannedTrack = async (trackUri: SpotifyTrackUri) => {
+    if (playbackOwner === "scan") {
+      await resumePlayback();
+    } else {
+      await playScannedTrack(trackUri);
+    }
+  };
 
   /**
    * Menüpunkt mit Aktion gewählt: Menü schließen und Aktion starten.
@@ -340,6 +449,8 @@ export default function Home() {
 
       await accessLevel.reload();
 
+      setDigitalGame(null);
+      setPlaybackOwner(null);
       setView("home");
       setIsResetDialogOpen(false);
       setIsResetting(false);
@@ -512,6 +623,13 @@ export default function Home() {
    */
   const handleStartScan = () => {
     primePlayback();
+
+    /**
+     * Läuft noch ein Song aus dem digitalen Spiel, stoppen.
+     */
+    if (playbackOwner === "digital") {
+      void pausePlayback();
+    }
 
     dispatch({ type: "START_SCAN" });
   };
@@ -700,20 +818,42 @@ export default function Home() {
         )}
 
         {/**
+         * Digitales Spiel. Bleibt in anderen Ansichten versteckt
+         * eingebunden, damit Stapel und Karte erhalten bleiben.
+         * Ein neues Spiel bekommt über den key einen neuen Stapel.
+         */}
+        <div hidden={currentView !== "digital"}>
+          <DigitalGameScreen
+            key={digitalGame?.id ?? 0}
+            source={digitalGame?.source ?? null}
+            playlistSongs={digitalGame?.playlistSongs ?? NO_SONGS}
+            playlistCount={digitalGame?.playlistCount ?? 0}
+            isAuthenticated={auth.isAuthenticated}
+            isPlayerReady={isPlayerReady}
+            isPlaying={isPlaying && playbackOwner === "digital"}
+            isPlaybackOwner={playbackOwner === "digital"}
+            errorMessage={playerError}
+            onPrimePlayback={primePlayback}
+            onPlay={playDigitalTrack}
+            onPause={pausePlayback}
+            onResume={resumePlayback}
+            onChooseVersions={() => setView("versions")}
+            onChoosePlaylists={
+              getViewMinLevel("playlists") <= accessLevel.level
+                ? () => setView("playlists")
+                : null
+            }
+            onGoHome={() => setView("home")}
+            onExit={goBack}
+          />
+        </div>
+
+        {/**
          * Platzhalter für alle noch nicht umgesetzten Ansichten.
          */}
         {!IMPLEMENTED_VIEWS.includes(currentView) && (
           <section className="px-panel p-6 text-center">
             <h2 className="px-heading text-xl">{getViewLabel(currentView)}</h2>
-
-            {currentView === "digital" && digitalSource === "versions" && (
-              <p className="mt-3 font-semibold text-white">
-                {getVersions()
-                  .filter((version) => selectedVersionCodes.includes(version.code))
-                  .map((version) => version.name)
-                  .join(" + ")}
-              </p>
-            )}
 
             <p className="mt-3 text-mist">Kommt bald.</p>
 
@@ -842,11 +982,11 @@ export default function Home() {
               <div ref={activeSectionRef}>
                 <GameScreen
                   key={game.round}
-                  isPlaying={isPlaying}
+                  isPlaying={isPlaying && playbackOwner === "scan"}
                   errorMessage={playerError}
-                  onPlay={() => playTrack(game.card!.spotifyTrackUri)}
+                  onPlay={() => playScannedTrack(game.card!.spotifyTrackUri)}
                   onPause={pausePlayback}
-                  onResume={resumePlayback}
+                  onResume={() => resumeScannedTrack(game.card!.spotifyTrackUri)}
                   onNextCard={handleNextCard}
                 />
               </div>
@@ -880,3 +1020,4 @@ export default function Home() {
     </main>
   );
 }
+
