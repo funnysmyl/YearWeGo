@@ -24,6 +24,24 @@
     "style": "leder",
     "description": "",
     "active": true,
-    "cardCount": 82
+    "cardCount": 84
+  },
+  {
+    "code": "BO",
+    "sheet": "Boomer",
+    "name": "Boomer",
+    "style": "",
+    "description": "",
+    "active": false,
+    "cardCount": 0
+  },
+  {
+    "code": "NU",
+    "sheet": "Nuermi",
+    "name": "Nuermi",
+    "style": "streifen",
+    "description": "",
+    "active": true,
+    "cardCount": 686
   }
 ]

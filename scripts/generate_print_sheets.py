@@ -34,14 +34,24 @@ jeder erzeugte QR-Code nach dem Erzeugen wieder eingelesen und mit dem
 Spotify-Link verglichen.
 
 Muster der Songseite: kommt aus versions.json ("style" = Spalte „Muster“ im
-    Blatt „Versionen“): bubbles, verlauf, leder oder tapete. Unbekannte oder
-    leere Muster werden mit Hinweis als bubbles gedruckt. Mit --stil lassen
-    sich alle Karten auf ein Muster zwingen. Bubbles, Verlauf und Tapete sind
-    pro Karte verschieden (berechnet aus z. B. "RT-7"), eine Karte sieht bei
-    jedem Nachdruck aber gleich aus.
+    Blatt „Versionen“): bubbles, verlauf, leder, tapete, polaroid, konfetti,
+    vinyl, kassette, streifen, neon oder sonne. Unbekannte oder leere Muster
+    werden mit Hinweis als bubbles gedruckt. Mit --stil lassen sich alle
+    Karten auf ein Muster zwingen. Alle Muster außer Leder sind pro Karte
+    verschieden (berechnet aus z. B. "RT-7"), eine Karte sieht bei jedem
+    Nachdruck aber gleich aus.
     tapete = 70er-Tapete: versetzte runde Ornamente (Ringe, Blüten oder
     Bögen) Ton in Ton mit warmem Akzent; Ornament, Raster und Drehung
     wechseln pro Karte.
+    polaroid = gedrehte, halbtransparente Fotorahmen mit Klebestreifen.
+    konfetti = Punkte, Papierstreifen, Kringel und Sternchen.
+    vinyl    = Schallplatte mit Rillen und Etikett in einer Ecke.
+    kassette = angedeutete Musikkassette mit Etikettstreifen und Spulen.
+    streifen = diagonale Retro-Streifen in 3–4 Tönen.
+    neon     = 80er-Synthwave: Sonne am Horizont, Neon-Gitter.
+    sonne    = Sunburst-Strahlen von einem Punkt aus.
+    Die Vorschau (--vorschau) zeigt alle Muster nebeneinander, darüber steht,
+    welche aktiven Versionen sie nutzen, sonst „unbenutzt“.
 
 Ausgabe (nichts wird überschrieben, bei gleichem Namen _v2, _v3 …):
     ausgabe/druck/     2026-12-14_Druck_alle_500-Karten_25-Boegen_A3.pdf (+ _Inhalt.csv)
@@ -65,7 +75,7 @@ Aufruf im Projektordner:
 
 Optionen:
   --version    KÜRZEL  nur diese Version(en), mehrfach möglich (Standard: alle aktiven)
-  --stil       verlauf | leder | bubbles | tapete  alle Karten in diesem Muster
+  --stil       MUSTER  alle Karten in diesem Muster, z. B. tapete oder vinyl
                                           (Standard: Muster aus versions.json)
   --sheet      A4 | A3 | SRA3                       (Standard: A3)
   --qr         erzeugen | auto | png                (Standard: erzeugen)
@@ -126,7 +136,7 @@ TITLE_BOTTOM = 5.0       # mm Abstand der untersten Titelzeile über dem Sicherh
 # Alles dunkle, satte Töne, damit weiße Schrift gut lesbar ist.
 PALETTE = [
     (0,    "#4A4744", "Graphit"),        # bis 1934
-    (1935, "#6B4A33", "Sepia"),
+    (1935, "#4A3328", "Mokka"),
     (1940, "#4E6650", "Salbei"),
     (1945, "#6E4258", "Mauve"),
     (1950, "#7A6828", "Messing"),
@@ -134,17 +144,17 @@ PALETTE = [
     (1960, "#4E3B6B", "Aubergine"),
     (1965, "#7A3E1D", "Zimt"),
     (1970, "#8C5A1B", "Bernstein"),
-    (1975, "#5B6324", "Oliv"),
+    (1975, "#5E2F5A", "Pflaume"),
     (1980, "#16615E", "Petrol"),
     (1985, "#2B4A86", "Kobalt"),
     (1990, "#3A2F6B", "Indigo"),
-    (1995, "#7B2350", "Beere"),
+    (1995, "#8A2B3B", "Karmin"),
     (2000, "#2F5D3A", "Tanne"),
     (2005, "#9A4A23", "Terrakotta"),
     (2010, "#1E4E6E", "Nachtblau"),
     (2015, "#1F6B52", "Smaragd"),
     (2020, "#6E1A2C", "Weinrot"),
-    (2025, "#4A3328", "Mokka"),
+    (2025, "#3E5C7E", "Taubenblau"),
 ]
 
 FONT_CANDIDATES = {
@@ -471,8 +481,332 @@ def _tapete_ornament(c, px, py, radius, motif, tones, k, ground):
     c.restoreState()
 
 
+# --------------------------------------------------------------------------
+# Weitere Muster zur Auswahl für neue Versionen
+# (polaroid, konfetti, vinyl, kassette, streifen, neon, sonne)
+# --------------------------------------------------------------------------
+
+# Akzentfarben, die nur beigemischt werden – die Jahresfarbe bleibt Grundton.
+KONFETTI_FARBEN = ["#F2C14E", "#E85D9A", "#4EC5F2", "#7ED957", "#FFFFFF"]
+NEON_FARBEN = ["#FF4FD8", "#3FE0FF", "#FFB13F"]
+SONNE_AKZENT = "#F2B23E"
+
+
+def _abdunkeln(c, x, y, card, alpha):
+    """Leichte Abdunklung über die ganze Karte, damit weiße Schrift lesbar bleibt."""
+    b = BLEED
+    c.saveState()
+    c.setFillColor(black)
+    c.setFillAlpha(alpha)
+    c.rect((x - b) * mm, (y - b) * mm, (card + 2 * b) * mm, (card + 2 * b) * mm,
+           stroke=0, fill=1)
+    c.restoreState()
+
+
+def _rotiertes_rechteck(c, cx, cy, w, h, angle, stroke=0, fill=1, radius=0.0):
+    """Rechteck um seinen Mittelpunkt (cx, cy) in mm gedreht zeichnen."""
+    c.saveState()
+    c.translate(cx * mm, cy * mm)
+    c.rotate(angle)
+    if radius:
+        c.roundRect(-w / 2 * mm, -h / 2 * mm, w * mm, h * mm, radius * mm,
+                    stroke=stroke, fill=fill)
+    else:
+        c.rect(-w / 2 * mm, -h / 2 * mm, w * mm, h * mm, stroke=stroke, fill=fill)
+    c.restoreState()
+
+
+def bg_polaroid(c, x, y, card, hx, song):
+    """Polaroid: helle, leicht gedrehte Fotorahmen mit dunklem Fotofeld, Lichteinfall."""
+    rnd = card_random(song, "polaroid")
+    bg_flat(c, x, y, card, hx, song)
+    cx, cy = x + card / 2, y + card / 2
+
+    # zwei Fotos dahinter, etwas versetzt und stärker gedreht
+    for _ in range(2):
+        c.saveState()
+        c.setFillColor(mix(hx, 1, rnd.uniform(0.25, 0.4)))
+        c.setFillAlpha(rnd.uniform(0.15, 0.22))
+        _rotiertes_rechteck(c, cx + rnd.uniform(-9, 9), cy + rnd.uniform(-9, 9),
+                            card * 0.78, card * 0.92, rnd.uniform(-18, 18), radius=1)
+        c.restoreState()
+
+    # vorderes Polaroid: Rahmen (unten breiter) und dunkles Fotofeld
+    angle = rnd.uniform(-7, 7)
+    fw, fh = card * 0.86, card * 0.98
+    c.saveState()
+    c.translate((cx + rnd.uniform(-2, 2)) * mm, (cy + rnd.uniform(-2, 2)) * mm)
+    c.rotate(angle)
+    c.setFillColor(mix(hx, 1, 0.6))
+    c.setFillAlpha(0.3)
+    c.roundRect(-fw / 2 * mm, -fh / 2 * mm, fw * mm, fh * mm, 1 * mm, stroke=0, fill=1)
+    rand, unten = card * 0.06, card * 0.2
+    c.setFillColor(mix(hx, 0, 0.3))
+    c.setFillAlpha(0.85)
+    c.rect((-fw / 2 + rand) * mm, (-fh / 2 + unten) * mm, (fw - 2 * rand) * mm,
+           (fh - rand - unten) * mm, stroke=0, fill=1)
+    # Klebestreifen oben
+    c.setFillColor(white)
+    c.setFillAlpha(0.18)
+    c.rotate(rnd.uniform(-12, 12))
+    c.rect(-9 * mm, (fh / 2 - 3) * mm, 18 * mm, 6 * mm, stroke=0, fill=1)
+    c.restoreState()
+
+    # warmer Lichteinfall in einer Ecke des Fotos
+    lx = x + rnd.choice([0.15, 0.85]) * card
+    ly = y + rnd.choice([0.3, 0.85]) * card
+    c.saveState()
+    c.setFillColor(blend(hx, "#FFD08A", 0.6))
+    for r, a in ((22, 0.05), (15, 0.06), (9, 0.07)):
+        c.setFillAlpha(a)
+        c.circle(lx * mm, ly * mm, r * mm, stroke=0, fill=1)
+    c.restoreState()
+    _abdunkeln(c, x, y, card, 0.1)
+
+
+def bg_konfetti(c, x, y, card, hx, song):
+    """Konfetti: kleine Punkte, Streifen und Sternchen locker gestreut."""
+    b = BLEED
+    rnd = card_random(song, "konfetti")
+    bg_flat(c, x, y, card, hx, song)
+    farben = [blend(hx, f, rnd.uniform(0.35, 0.55)) for f in KONFETTI_FARBEN]
+    c.saveState()
+    for _ in range(rnd.randint(55, 80)):
+        px = x - b + rnd.uniform(0, card + 2 * b)
+        py = y - b + rnd.uniform(0, card + 2 * b)
+        c.setFillColor(rnd.choice(farben))
+        c.setStrokeColor(rnd.choice(farben))
+        c.setFillAlpha(rnd.uniform(0.45, 0.7))
+        c.setStrokeAlpha(rnd.uniform(0.45, 0.7))
+        art = rnd.random()
+        if art < 0.4:            # Punkt
+            c.circle(px * mm, py * mm, rnd.uniform(0.6, 1.6) * mm, stroke=0, fill=1)
+        elif art < 0.8:          # Papierstreifen
+            _rotiertes_rechteck(c, px, py, rnd.uniform(2.5, 4.5), rnd.uniform(0.9, 1.4),
+                                rnd.uniform(0, 180))
+        elif art < 0.92:         # Kringel
+            c.setLineWidth(0.5 * mm)
+            c.arc((px - 1.6) * mm, (py - 1.6) * mm, (px + 1.6) * mm, (py + 1.6) * mm,
+                  rnd.uniform(0, 360), rnd.uniform(120, 240))
+        else:                    # Sternchen
+            c.setLineWidth(0.4 * mm)
+            r = rnd.uniform(1.2, 2.0)
+            for k in range(3):
+                w = math.radians(k * 60 + rnd.uniform(0, 60))
+                c.line((px - math.cos(w) * r) * mm, (py - math.sin(w) * r) * mm,
+                       (px + math.cos(w) * r) * mm, (py + math.sin(w) * r) * mm)
+    c.restoreState()
+    _abdunkeln(c, x, y, card, 0.12)
+
+
+def bg_vinyl(c, x, y, card, hx, song):
+    """Vinyl: Schallplatte mit Rillen, Mittelpunkt in einer Ecke, Lichtreflex."""
+    b = BLEED
+    rnd = card_random(song, "vinyl")
+    c.setFillColor(mix(hx, 0, 0.2))
+    c.rect((x - b) * mm, (y - b) * mm, (card + 2 * b) * mm, (card + 2 * b) * mm,
+           stroke=0, fill=1)
+    # Mittelpunkt der Platte in einer Ecke, damit das Etikett nicht unter dem Jahr liegt
+    ex = x + rnd.choice([rnd.uniform(-0.1, 0.12), rnd.uniform(0.88, 1.1)]) * card
+    ey = y + rnd.choice([rnd.uniform(-0.1, 0.12), rnd.uniform(0.88, 1.1)]) * card
+    radius = card * rnd.uniform(1.15, 1.35)
+    c.saveState()
+    c.setFillColor(mix(hx, 0, 0.55))
+    c.circle(ex * mm, ey * mm, radius * mm, stroke=0, fill=1)
+    # Rillen
+    r, k = radius - 1.5, 0
+    while r > card * 0.2:
+        c.setStrokeColor(white if k % 2 else black)
+        c.setStrokeAlpha(0.07 if k % 2 else 0.18)
+        c.setLineWidth(rnd.uniform(0.15, 0.35) * mm)
+        c.circle(ex * mm, ey * mm, r * mm, stroke=1, fill=0)
+        r -= rnd.uniform(0.9, 1.8)
+        k += 1
+    # Etikett in Jahresfarbe mit warmem Akzent
+    c.setFillColor(blend(hx, SONNE_AKZENT, 0.3))
+    c.setFillAlpha(0.9)
+    c.circle(ex * mm, ey * mm, card * 0.19 * mm, stroke=0, fill=1)
+    c.setFillColor(black)
+    c.setFillAlpha(0.6)
+    c.circle(ex * mm, ey * mm, 1.2 * mm, stroke=0, fill=1)
+    # Lichtreflex als zwei gegenüberliegende Keile
+    c.setFillColor(white)
+    c.setFillAlpha(0.06)
+    w = rnd.uniform(0, 360)
+    for start in (w, w + 180):
+        c.wedge((ex - radius) * mm, (ey - radius) * mm, (ex + radius) * mm,
+                (ey + radius) * mm, start, 14, stroke=0, fill=1)
+    c.restoreState()
+
+
+def bg_kassette(c, x, y, card, hx, song):
+    """Kassette: angedeutete Musikkassette mit Etikettstreifen, Spulen und Schrauben."""
+    rnd = card_random(song, "kassette")
+    bg_flat(c, x, y, card, hx, song)
+    cx, cy = x + card / 2, y + card / 2
+    angle = rnd.uniform(-4, 4)
+    kw, kh = card * 0.92, card * 0.62
+    c.saveState()
+    c.translate(cx * mm, cy * mm)
+    c.rotate(angle)
+    # Gehäuse
+    c.setFillColor(mix(hx, 0, 0.3))
+    c.setFillAlpha(0.55)
+    c.setStrokeColor(mix(hx, 1, 0.45))
+    c.setStrokeAlpha(0.5)
+    c.setLineWidth(0.5 * mm)
+    c.roundRect(-kw / 2 * mm, -kh / 2 * mm, kw * mm, kh * mm, 3 * mm, stroke=1, fill=1)
+    # Etikettstreifen im oberen Teil (Reihenfolge der Töne pro Karte anders)
+    toene = [blend(hx, "#E0A040", 0.45), blend(hx, "#E85D9A", 0.35),
+             mix(hx, 1, 0.3), blend(hx, "#4EC5F2", 0.35)]
+    rnd.shuffle(toene)
+    sh = kh * 0.08
+    top = kh / 2 - kh * 0.12
+    for i, t in enumerate(toene[:rnd.choice([2, 3, 4])]):
+        c.setFillColor(t)
+        c.setFillAlpha(0.45)
+        c.rect((-kw / 2 + 3) * mm, (top - (i + 1) * sh) * mm, (kw - 6) * mm, sh * mm,
+               stroke=0, fill=1)
+    # Bandfenster mit zwei Spulen, zwischen Jahr und Titel
+    fw, fh = kw * 0.5, kh * 0.24
+    fy = -kh * 0.27
+    c.setFillColor(black)
+    c.setFillAlpha(0.25)
+    c.roundRect(-fw / 2 * mm, (fy - fh / 2) * mm, fw * mm, fh * mm, 2 * mm,
+                stroke=0, fill=1)
+    sr = fh * 0.38
+    for sx in (-fw / 2 + fh * 0.5, fw / 2 - fh * 0.5):
+        sy = fy
+        c.setStrokeColor(mix(hx, 1, 0.55))
+        c.setStrokeAlpha(0.55)
+        c.setLineWidth(0.6 * mm)
+        c.circle(sx * mm, sy * mm, sr * mm, stroke=1, fill=0)
+        for k in range(6):  # Zähne der Spule
+            w = math.radians(k * 60 + rnd.uniform(0, 60))
+            c.line((sx + math.cos(w) * sr * 0.45) * mm, (sy + math.sin(w) * sr * 0.45) * mm,
+                   (sx + math.cos(w) * sr * 0.8) * mm, (sy + math.sin(w) * sr * 0.8) * mm)
+    # Schrauben in den Ecken
+    c.setFillColor(mix(hx, 1, 0.5))
+    c.setFillAlpha(0.45)
+    for sx in (-kw / 2 + 3, kw / 2 - 3):
+        for sy in (-kh / 2 + 3, kh / 2 - 3):
+            c.circle(sx * mm, sy * mm, 0.9 * mm, stroke=0, fill=1)
+    c.restoreState()
+    _abdunkeln(c, x, y, card, 0.08)
+
+
+def bg_streifen(c, x, y, card, hx, song):
+    """Streifen: diagonale Retro-Streifen, Winkel und Breiten pro Karte anders."""
+    b = BLEED
+    rnd = card_random(song, "streifen")
+    bg_flat(c, x, y, card, hx, song)
+    toene = [mix(hx, 1, 0.22), mix(hx, 0, 0.3), blend(hx, "#E0A040", 0.3),
+             mix(hx, 1, 0.1)]
+    rnd.shuffle(toene)
+    angle = rnd.choice([30, 45, 60, -30, -45, -60])
+    breiten = [rnd.uniform(2, 7) for _ in range(rnd.randint(3, 5))]
+    cx, cy = x + card / 2, y + card / 2
+    reach = (card / 2 + b) * 1.5
+    c.saveState()
+    c.translate(cx * mm, cy * mm)
+    c.rotate(angle)
+    pos, i = -reach + rnd.uniform(0, 10), 0
+    while pos < reach:
+        w = breiten[i % len(breiten)]
+        c.setFillColor(toene[i % len(toene)])
+        c.setFillAlpha(0.55)
+        c.rect(pos * mm, -reach * mm, w * mm, 2 * reach * mm, stroke=0, fill=1)
+        pos += w + rnd.uniform(1.5, 6)
+        i += 1
+    c.restoreState()
+    _abdunkeln(c, x, y, card, 0.15)
+
+
+def bg_neon(c, x, y, card, hx, song):
+    """Neon: 80er-Synthwave mit Sonne am Horizont und Perspektiv-Gitter."""
+    b = BLEED
+    rnd = card_random(song, "neon")
+    neon = blend(hx, rnd.choice(NEON_FARBEN), 0.6)
+    horizont = y + card * rnd.uniform(0.32, 0.45)
+    # Himmel: oben dunkel, zum Horizont heller
+    c.saveState()
+    c.linearGradient(x * mm, (y + card + b) * mm, x * mm, horizont * mm,
+                     (mix(hx, 0, 0.55), HexColor(hx), blend(hx, rnd.choice(NEON_FARBEN), 0.3)),
+                     positions=(0, 0.6, 1), extend=True)
+    c.restoreState()
+    # Sonne mit waagerechten Schlitzen
+    sx = x + card * rnd.uniform(0.25, 0.75)
+    sr = card * rnd.uniform(0.2, 0.28)
+    c.saveState()
+    p = c.beginPath()
+    p.rect((x - b) * mm, horizont * mm, (card + 2 * b) * mm, (card + b) * mm)
+    c.clipPath(p, stroke=0, fill=0)
+    c.setFillColor(blend(hx, "#FFB13F", 0.55))
+    c.setFillAlpha(0.45)
+    c.circle(sx * mm, horizont * mm, sr * mm, stroke=0, fill=1)
+    c.setFillColor(mix(hx, 0, 0.2))
+    c.setFillAlpha(0.6)
+    for k in range(5):
+        hy = horizont + sr * (0.12 + k * 0.17)
+        c.rect((sx - sr) * mm, hy * mm, 2 * sr * mm, (0.6 + k * 0.25) * mm, stroke=0, fill=1)
+    c.restoreState()
+    # Boden mit Gitter
+    c.saveState()
+    c.setFillColor(mix(hx, 0, 0.6))
+    c.rect((x - b) * mm, (y - b) * mm, (card + 2 * b) * mm, (horizont - y + b) * mm,
+           stroke=0, fill=1)
+    c.setStrokeColor(neon)
+    c.setLineWidth(0.35 * mm)
+    tiefe = horizont - (y - b)
+    for k in range(1, 9):  # waagerechte Linien, zum Horizont dichter
+        t = (k / 9) ** 2
+        c.setStrokeAlpha(0.25 + 0.35 * t)
+        ly = horizont - tiefe * t
+        c.line((x - b) * mm, ly * mm, (x + card + b) * mm, ly * mm)
+    c.setStrokeAlpha(0.35)
+    fx = x + card / 2
+    for k in range(-8, 9):  # Fluchtlinien
+        c.line((fx + k * 2.5) * mm, horizont * mm, (fx + k * 18) * mm, (y - b) * mm)
+    # Leuchtlinie am Horizont
+    c.setStrokeAlpha(0.7)
+    c.setLineWidth(0.6 * mm)
+    c.line((x - b) * mm, horizont * mm, (x + card + b) * mm, horizont * mm)
+    c.restoreState()
+    _abdunkeln(c, x, y, card, 0.1)
+
+
+def bg_sonne(c, x, y, card, hx, song):
+    """Sonne: Sunburst-Strahlen von einem Punkt aus, 70er-Look, warmer Kern."""
+    rnd = card_random(song, "sonne")
+    bg_flat(c, x, y, card, hx, song)
+    ox = x + card * rnd.choice([rnd.uniform(-0.1, 0.2), rnd.uniform(0.4, 0.6),
+                                rnd.uniform(0.8, 1.1)])
+    oy = y + card * rnd.choice([rnd.uniform(-0.15, 0.1), rnd.uniform(0.9, 1.15)])
+    strahlen = rnd.choice([12, 16, 20, 24])
+    radius = card * 2
+    start = rnd.uniform(0, 360)
+    c.saveState()
+    hell, dunkel = blend(hx, SONNE_AKZENT, 0.35), mix(hx, 0, 0.25)
+    for k in range(strahlen):
+        c.setFillColor(hell if k % 2 else dunkel)
+        c.setFillAlpha(0.35)
+        c.wedge((ox - radius) * mm, (oy - radius) * mm, (ox + radius) * mm,
+                (oy + radius) * mm, start + k * 360 / strahlen, 360 / strahlen,
+                stroke=0, fill=1)
+    # warmer Kern
+    c.setFillColor(blend(hx, SONNE_AKZENT, 0.6))
+    for r, a in ((24, 0.08), (15, 0.1), (8, 0.14)):
+        c.setFillAlpha(a)
+        c.circle(ox * mm, oy * mm, r * mm, stroke=0, fill=1)
+    c.restoreState()
+    _abdunkeln(c, x, y, card, 0.15)
+
+
+
 STYLES = {"verlauf": bg_gradient, "leder": bg_leather, "bubbles": bg_bubbles,
-          "tapete": bg_tapete}
+          "tapete": bg_tapete, "polaroid": bg_polaroid, "konfetti": bg_konfetti,
+          "vinyl": bg_vinyl, "kassette": bg_kassette, "streifen": bg_streifen,
+          "neon": bg_neon, "sonne": bg_sonne}
 
 # Muster für Versionen ohne (bekanntes) Muster in versions.json.
 STANDARD_STIL = "bubbles"
@@ -764,7 +1098,7 @@ def draw_back(c, x, y, card, song, fonts, style):
     STYLES[style](c, x, y, card, hx, song)
     c.restoreState()
 
-    shadow = style in ("leder", "bubbles", "verlauf", "tapete")
+    shadow = style in STYLES
     pad = SAFE + (1.5 if style == "leder" else 0)
     max_w = (card - 2 * pad - 2) * mm
     cx = (x + card / 2) * mm
@@ -825,9 +1159,8 @@ def draw_label(c, text, fonts):
 def render_preview(path, fonts, versions, card=65):
     """Übersicht auf einer Seite: alle Jahresfarben in allen Mustern (eine Spalte je Muster).
 
-    Jede Zeile nutzt eine andere Beispielkarte, deshalb sieht man in der
-    Verlauf-, Bubbles- und Tapete-Spalte auch gleich, wie unterschiedlich die
-    einzelnen Karten ausfallen.
+    Jede Zeile nutzt eine andere Beispielkarte, deshalb sieht man auch gleich,
+    wie unterschiedlich die einzelnen Karten eines Musters ausfallen.
     """
     gap, top_pad = 6, 22
     cols = len(STYLES)
