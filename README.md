@@ -8,7 +8,7 @@ Das Projekt besteht aus **zwei Teilen**:
 
 | Teil | Wozu | Technik |
 |---|---|---|
-| **Web-App „YearWeGo“** | Karte scannen, Song über Spotify abspielen, nächste Karte; Seitenmenü mit Zugangsstufen, Assistent für einen eigenen Spotify-Zugang, Kartenstapel aus eigenen Playlists | Next.js 16, React 19, Tailwind CSS 4, Spotify Web Playback SDK, html5-qrcode, gehostet auf Vercel |
+| **Web-App „YearWeGo“** | Karte scannen, Song über Spotify abspielen, nächste Karte; Seitenmenü mit Zugangsstufen, Assistent für einen eigenen Spotify-Zugang; digital spielen ohne Karten, mit Hitster-Versionen oder eigenen Playlists | Next.js 16, React 19, Tailwind CSS 4, Spotify Web Playback SDK, html5-qrcode, gehostet auf Vercel |
 | **Druck-Werkzeuge** | Songs aus Spotify-Playlists importieren, Songliste pflegen und druckfertige Karten (PDF) erzeugen, pro Hitster-Version | 3 Python-Skripte im Ordner `scripts/` |
 
 > **Kurz gesagt, wie alles zusammenhängt:**
@@ -25,6 +25,8 @@ Das Projekt besteht aus **zwei Teilen**:
 > Karten heißen jetzt z. B. **RT-7**, jede Version beginnt bei 1 und wird für sich gedruckt ([Abschnitt 1](#hitster-versionen)).
 > Neue Versionen entstehen aus Spotify-Playlists über das Import-Skript ([Abschnitt 8.3](#83-songs-aus-einer-spotify-playlist-importieren)).
 > Für die Songseite gibt es 11 Muster zur Auswahl ([Abschnitt 7.2](#72-muster-der-songseite)).
+> Seit dem 18. 12. 2026 kann man auch **ohne gedruckte Karten** spielen ([Abschnitt 5.9](#59-digital-spielen)). Bei Songs aus Playlists
+> hilft die App, falsche Erscheinungsjahre zu finden und zu korrigieren ([Abschnitt 5.10](#510-jahre-von-playlist-songs-prüfen)).
 > Was schon funktioniert und was noch geplant ist, steht in [Abschnitt 13](#13-projektstand--offene-punkte).
 
 > **Zum ersten Mal hier?** [Abschnitt 2](#2-einmalige-einrichtung) erklärt Schritt für Schritt, wie du das Projekt
@@ -38,7 +40,7 @@ Das Projekt besteht aus **zwei Teilen**:
 2. [Einrichtung: Projekt klonen, Pakete installieren, häufige Fehler](#2-einmalige-einrichtung)
 3. [Web-App lokal starten](#3-web-app-lokal-starten)
 4. [Web-App online & aufs Handy (Vercel)](#4-web-app-online--aufs-handy-vercel)
-5. [So funktioniert die App](#5-so-funktioniert-die-app) – Spielablauf, Zugangsstufen, Menü, eigener Spotify-Zugang, Playlists
+5. [So funktioniert die App](#5-so-funktioniert-die-app) – Spielablauf, Zugangsstufen, Menü, eigener Spotify-Zugang, Playlists, digital spielen, Jahre prüfen
 6. [Karten erstellen – Schritt 1: Excel → songs.json](#6-karten-erstellen--schritt-1-excel--songsjson)
 7. [Karten erstellen – Schritt 2: Druck-PDF](#7-karten-erstellen--schritt-2-druck-pdf)
 8. [Neue Songs und neue Versionen hinzufügen](#8-neue-songs-und-neue-versionen-hinzufügen)
@@ -85,19 +87,24 @@ hitster-diy/
    │     │  ├─ logout/          ← löscht die Token-Cookies (POST)
    │     │  ├─ status/          ← angemeldet? eigene Client ID? Playlist-Rechte? Redirect URI (ohne Geheimnisse)
    │     │  └─ client-id/       ← eigene Client ID setzen (POST) oder zurücksetzen (DELETE)
-   │     └─ spotify/
-   │        ├─ resolve/         ← löst Spotify-Kurzlinks (spotify.link/…) auf
-   │        ├─ playlists/       ← Liste der eigenen Playlists (bis 500)
-   │        └─ playlist/[id]/   ← eine Seite Songs (50) einer Playlist, mit Name und snapshot_id
+   │     ├─ spotify/
+   │     │  ├─ resolve/         ← löst Spotify-Kurzlinks (spotify.link/…) auf
+   │     │  ├─ playlists/       ← Liste der eigenen Playlists (bis 500)
+   │     │  └─ playlist/[id]/   ← eine Seite Songs (50) einer Playlist, mit Name und snapshot_id
+   │     └─ year/[isrc]/        ← frühestes Erscheinungsjahr eines Songs laut MusicBrainz
    ├─ components/
    │  ├─ auth/SpotifyAuth.tsx   ← Spotify-Panel (Anmelden/Abmelden, Hinweis „neu anmelden“ für Playlists)
    │  ├─ scanner/QRScanner.tsx  ← Kamera + QR-Erkennung
    │  ├─ game/
    │  │  ├─ GameScreen.tsx      ← Rundenbildschirm (Play/Pause, Nächste Karte)
+   │  │  ├─ DigitalGameScreen.tsx ← digitales Spiel (Karte ziehen, aufdecken, nächste Karte)
    │  │  └─ CardBack.tsx        ← digitale Kartenrückseite im Stil der gedruckten Songseite
    │  ├─ player/SpotifyPlayer.tsx
    │  ├─ playlists/
-   │  │  └─ PlaylistPicker.tsx  ← Ansicht „Playlists auswählen“ (Liste, Stapel laden, Fortschritt)
+   │  │  ├─ PlaylistPicker.tsx  ← Ansicht „Playlists auswählen“ (Liste, Stapel laden, Fortschritt)
+   │  │  └─ YearReview.tsx      ← Ansicht „Jahre prüfen“
+   │  ├─ versions/
+   │  │  └─ VersionPicker.tsx   ← Ansicht „Hitster-Versionen“ (eine oder mehrere auswählen)
    │  ├─ setup/
    │  │  ├─ SetupWizard.tsx     ← Assistent „Eigenen Spotify-Zugang einrichten“ (7 Schritte)
    │  │  ├─ FriendAccess.tsx    ← „Client ID eines Freundes eingeben“
@@ -117,7 +124,8 @@ hitster-diy/
    ├─ hooks/                    ← useSpotifyAuth, useSpotifyPlayer, useAccessLevel, useAppView, usePlaylistDeck
    ├─ lib/
    │  ├─ game/                  ← Spielzustand (digitalGameState.ts), Song-Suche (songDatabase.ts),
-   │  │                           Jahresfarben (yearColors.ts), deckCache.ts (Zwischenspeicher der Playlists)
+   │  │                           Jahresfarben (yearColors.ts), deckCache.ts (Zwischenspeicher der Playlists),
+   │  │                           verdächtige Jahre (yearChecks.ts), Jahreskorrekturen (yearCorrections.ts)
    │  ├─ scanner/parseQR.ts     ← erkennt, was im QR-Code steht
    │  └─ spotify/               ← OAuth inkl. PKCE (auth.ts), Rücksprungziele (returnTo.ts), Web-API-Client (client.ts),
    │                              serverseitiger Spotify-Abruf (serverApi.ts), Umwandlung Playlist → Song (playlistMapping.ts)
@@ -196,7 +204,7 @@ Ein Eintrag pro Spotify-Track. In `editions` steht, unter welcher Nummer er in w
 }
 ```
 
-Songs aus Playlists ([5.8](#58-playlists-laden-stufe-2)) stehen nie in `songs.json`. Sie haben statt `editions` die Kennung `qrCodeId` = `pl-<Spotify-Track-ID>` und als `category` den Namen der Playlist. Zusätzlich gibt es, falls Spotify sie liefert, die optionalen Felder `isrc` (Aufnahme-Kennung) und `albumType` (`album`, `single` oder `compilation`) für die spätere Jahresprüfung.
+Songs aus Playlists ([5.8](#58-playlists-laden-stufe-2)) stehen nie in `songs.json`. Sie haben statt `editions` die Kennung `qrCodeId` = `pl-<Spotify-Track-ID>` und als `category` den Namen der Playlist. Zusätzlich gibt es, falls Spotify sie liefert, die optionalen Felder `isrc` (Aufnahme-Kennung) und `albumType` (`album`, `single` oder `compilation`) für die Jahresprüfung ([5.10](#510-jahre-von-playlist-songs-prüfen)).
 
 ### Aufbau von `versions.json`
 
@@ -417,12 +425,17 @@ Schritte:
 SPOTIFY_CLIENT_ID=hier_deine_client_id
 SPOTIFY_CLIENT_SECRET=hier_dein_client_secret
 SPOTIFY_REDIRECT_URI=http://127.0.0.1:3000/api/auth/callback
+MUSICBRAINZ_CONTACT=hier_deine_email_adresse
 ```
 
 4. Speichern. ⚠️ Diese Datei **niemals** ins Git hochladen oder weitergeben. Das Secret ist wie ein Passwort.
 
 `SPOTIFY_REDIRECT_URI` gilt für **alle** Anmeldungen, auch für die eigenen Apps anderer Personen (Stufe 2).
 Der Assistent zeigt genau diesen Wert zum Kopieren an. Wer lokal mit einer eigenen App testet, muss daher die `127.0.0.1`-Adresse in seiner App eintragen.
+
+`MUSICBRAINZ_CONTACT` ist **optional** und nur für die automatische Jahressuche bei Playlist-Songs da ([5.10](#510-jahre-von-playlist-songs-prüfen)).
+Erlaubt ist eine E-Mail-Adresse oder eine `https://`-Adresse, z. B. die deiner App. Ein Konto bei MusicBrainz ist nicht nötig. Ohne den Wert ist die Jahressuche abgeschaltet, alles andere läuft normal.
+Nach jeder Änderung an `.env.local` muss `npm run dev` neu gestartet werden.
 
 ### 3.3 Starten
 
@@ -454,12 +467,13 @@ Am Handy braucht die Kamera eine **`https://`**-Adresse. Deshalb läuft die App 
 ### 4.1 Einrichten (einmalig)
 
 1. https://vercel.com öffnen, mit GitHub anmelden → **„Add New… → Project“** → das Repository `hitster-diy` importieren.
-2. Unter **„Environment Variables“** dieselben drei Werte wie in `.env.local` eintragen, aber mit der Vercel-Adresse:
+2. Unter **„Environment Variables“** dieselben Werte wie in `.env.local` eintragen, aber mit der Vercel-Adresse:
 
    ```
    SPOTIFY_CLIENT_ID=hier_deine_client_id
    SPOTIFY_CLIENT_SECRET=hier_dein_client_secret
    SPOTIFY_REDIRECT_URI=https://<deine-app>.vercel.app/api/auth/callback
+   MUSICBRAINZ_CONTACT=hier_deine_email_adresse
    ```
 
    (Versehentlich mitkopierte Leerzeichen am Anfang/Ende werden von der App automatisch entfernt.)
@@ -481,7 +495,7 @@ Gut zu wissen:
 - In der Home-Bildschirm-App gibt es kein „Zum Aktualisieren ziehen“. Dafür ist oben rechts der **rote Pfeil im Kreis** (Neuladen-Button).
 - Nach einem Update zeigt iOS manchmal noch den alten Stand. Dann den Neuladen-Button tippen, oder die App ganz schließen und neu öffnen.
 - Kamera- und Spotify-Freigabe werden für die Home-Bildschirm-App separat abgefragt.
-- Die Home-Bildschirm-App hat eigene Cookies und einen eigenen Speicher. Eine in Safari gespeicherte Client ID, Playlist-Auswahl oder zwischengespeicherte Playlists gelten dort **nicht**, sie werden in der Home-Bildschirm-App getrennt eingerichtet.
+- Die Home-Bildschirm-App hat eigene Cookies und einen eigenen Speicher. Eine in Safari gespeicherte Client ID, Playlist-Auswahl, zwischengespeicherte Playlists oder Jahreskorrekturen gelten dort **nicht**, sie werden in der Home-Bildschirm-App getrennt eingerichtet.
 
 ---
 
@@ -534,9 +548,10 @@ Das Menü zeigt nur, was auf der aktuellen Stufe nutzbar ist:
 | Bereich | Menüpunkt | ab Stufe | Stand |
 |---|---|---|---|
 | Spiel-Modi | Karten scannen | 0 | ✅ |
-| Spiel-Modi | Digital mit Playlist | 2 | „Kommt bald“ (Phase 4B) |
+| Spiel-Modi | Hitster-Versionen | 1 | ✅ ([5.9](#59-digital-spielen)) |
+| Spiel-Modi | Eigene Playlist spielen | 2 | ✅ öffnet die Playlist-Auswahl ([5.8](#58-playlists-laden-stufe-2)) |
 | Playlists | Playlists auswählen | 2 | ✅ ([5.8](#58-playlists-laden-stufe-2)) |
-| Playlists | Jahre prüfen | 2 | „Kommt bald“ (Phase 4B) |
+| Playlists | Jahre prüfen | 2 | ✅ ([5.10](#510-jahre-von-playlist-songs-prüfen)) |
 | Nutzung & Rechte | Eigenen Spotify-Zugang einrichten | 0 | ✅ Assistent ([5.4](#54-eigener-spotify-zugang-stufe-2)) |
 | Nutzung & Rechte | Client ID eines Freundes eingeben | 0 | ✅ ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
 | Nutzung & Rechte | Freunde freischalten | 2 | ✅ Anleitung ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
@@ -544,7 +559,7 @@ Das Menü zeigt nur, was auf der aktuellen Stufe nutzbar ist:
 | Hilfe | Hilfe | 0 | „Kommt bald“ (Phase 5) |
 | Hilfe | Datenschutz | 0 | „Kommt bald“ (Phase 5) |
 
-Der Menüpunkt „Hitster-Versionen“ (digital spielen) folgt in Phase 4B.
+**„Zurück“** führt zur vorher geöffneten Ansicht, ein Tipp auf den Titel **YearWeGo** immer zur Startseite. Nach dem Neuladen der Seite führt „Zurück“ zur Startseite.
 
 Die gewählte Ansicht steht im Anker der Adresse (z. B. `…/#setup`) und bleibt beim Neuladen erhalten.
 Reicht die Stufe für eine Ansicht nicht (mehr), z. B. nach dem Zurücksetzen, zeigt die App die Startseite.
@@ -635,6 +650,7 @@ Schlägt die Erneuerung des Tokens fehl, löscht `/api/auth/token` alle Token-Co
 | `DELETE /api/auth/client-id` | Zugang zurücksetzen: Client ID und Tokens löschen |
 | `GET /api/spotify/playlists` | `{ playlists: PlaylistSummary[] }` – alle eigenen und gefolgten Playlists (höchstens 500) mit `ownedOrCollaborative` |
 | `GET /api/spotify/playlist/{id}?offset=0` | eine Seite (50 Einträge) als `PlaylistPage`: Songs, `nextOffset`, `total`, `snapshotId`, `name`, `skipped`. Fremde Playlist: 403 `not_owned` |
+| `GET /api/year/{isrc}` | `{ year: 1982 }` oder `{ year: null }` – frühestes Jahr laut MusicBrainz. Höchstens etwa eine Anfrage pro Sekunde an MusicBrainz (je Server-Instanz), gefundene Songs bleiben 30 Tage zwischengespeichert. Fehler: 400 (ISRC ungültig), 502, 503 (ausgelastet oder `MUSICBRAINZ_CONTACT` fehlt), 504 |
 
 Die Playlist-Routen fragen Spotify nur serverseitig ab (`src/lib/spotify/serverApi.ts`): Token aus dem Cookie, nur Pfade unter `https://api.spotify.com/v1/`, Zeitlimit 8 s.
 Fehlercodes an den Browser: `token_expired` (401, der Browser holt über `/api/auth/token` einen neuen Token und versucht es **einmal** erneut), `rate_limited` (429 mit `Retry-After`, keine automatische Wiederholung), `spotify_timeout` (504), `spotify_error` (502), `invalid_id` / `invalid_offset` (400).
@@ -647,6 +663,7 @@ Fehlercodes an den Browser: `token_expired` (401, der Browser holt über `/api/a
 | `findSongByTrackUri(uri)` | Song zu einem Spotify-Track |
 | `getVersions()` | alle aktiven Hitster-Versionen aus `versions.json`, in der Reihenfolge der Excel |
 | `getSongsByVersion("RT")` | alle Songs einer Version, nach Nummer sortiert |
+| `getSongsByVersions(["RT", "NU"])` | Songs mehrerer Versionen ohne Doppelungen, dazu die Anzahl der entfernten |
 | `getSongCount()` | Anzahl der Songs in `songs.json` |
 
 `songs.json` und `versions.json` werden nur von dir per `git push` geändert. Die App hat keine Route, die sie schreibt.
@@ -658,16 +675,17 @@ Sicherheitsregeln, die schon umgesetzt sind:
 - `/api/auth/client-id` nimmt nur Anfragen von der eigenen Seite an (Origin-Prüfung), nur JSON, höchstens 1 KB.
 - Die Playlist-Routen sind **kein offener Proxy**: feste Spotify-Adresse, geprüfte Playlist-ID (22 Zeichen) und `offset` (0–10.000), alle Antworten mit `Cache-Control: no-store`.
 - Logs enthalten nur Statuscodes und Fehlercodes, keine Tokens, keine Playlist-Namen und keine vollständigen Spotify-Antworten.
+- Die Jahressuche ruft nur eine feste MusicBrainz-Adresse mit geprüftem ISRC (12 Zeichen) ab. Spotify-Tokens und Nutzerdaten gehen nicht an MusicBrainz. Die Route verlangt bisher keine Anmeldung, Anfragelimits folgen in Phase 5.
 - Links im Assistenten gehen nur auf `developer.spotify.com`. Playlist-Bilder werden nur von `https://`-Adressen übernommen.
 
 ### 5.8 Playlists laden (Stufe 2)
 
-**Menü → „Playlists auswählen“** (ab Stufe 2) baut aus eigenen Playlists einen Kartenstapel für den digitalen Modus (Phase 4B).
+**Menü → „Playlists auswählen“** (ab Stufe 2) baut aus eigenen Playlists einen Kartenstapel zum digitalen Spielen ([5.9](#59-digital-spielen)).
 
 1. Beim ersten Öffnen lädt die App die Liste deiner Playlists mit Bild, Name und Anzahl Songs. Doppelt gelieferte Playlists erscheinen nur einmal.
 2. Playlists anhaken (höchstens 50). Playlists, die dir nicht gehören, sind **ausgegraut** („Nicht deine Playlist“) und lassen sich nicht wählen.
 3. **„Stapel laden“**: Fortschrittsbalken mit z. B. „Lade Playlist 2 von 3: Boomer Hitser – 150 von 500“, jederzeit **„Abbrechen“**.
-4. Ergebnis z. B. **„3 Playlists · 412 Karten (8 doppelte entfernt)“** und Button **„Digital spielen“** (bis Phase 4B noch „Kommt bald“).
+4. Ergebnis z. B. **„3 Playlists · 412 Karten (8 doppelte entfernt)“** und Button **„Digital spielen“**.
 
 Was dabei passiert:
 
@@ -679,6 +697,52 @@ Was dabei passiert:
 
 **Nur eigene Playlists:** Spotify gibt im Development Mode nur die Songs von Playlists heraus, die dir gehören oder an denen du mitarbeitest. Playlists von Spotify selbst (z. B. „All Out 80s“) und von anderen Personen gehen nicht.
 **So geht’s schnell:** In der Spotify-App die Playlist öffnen, auf die drei Punkte (⋯) tippen, „Zu anderer Playlist hinzufügen“ → „Neue Playlist“. Danach in YearWeGo **„Liste aktualisieren“** tippen, die Kopie erscheint als eigene Playlist. Dieser Hinweis steht auch direkt in der Ansicht.
+
+### 5.9 Digital spielen
+
+Digital spielen heißt: Die App zieht die Karten, gedruckte Karten sind nicht nötig. Voraussetzung sind die Anmeldung bei Spotify und ein bereiter Player (beides auf der Startseite).
+
+**Kartenstapel wählen:**
+
+| Quelle | ab Stufe | Weg |
+|---|---|---|
+| Hitster-Versionen | 1 | Menü → „Hitster-Versionen“ → eine oder mehrere ankreuzen → „Digital spielen“ |
+| Eigene Playlists | 2 | Menü → „Eigene Playlist spielen“ → Stapel laden ([5.8](#58-playlists-laden-stufe-2)) → „Digital spielen“ |
+
+Bei mehreren Versionen werden doppelte Songs entfernt, also gleicher Spotify-Track oder gleicher Interpret und Titel. Unter der Auswahl steht z. B. „2 Versionen · 1.007 Karten (28 doppelte entfernt)“. Versionen und Playlists lassen sich nicht zusammen mischen.
+
+**Ablauf:**
+
+1. **„Karte ziehen“**: Eine zufällige Karte wird verdeckt gezogen, der Song startet sofort. Pause, Fortsetzen und „Song von vorne“ sind jederzeit möglich.
+2. **„Aufdecken“** zeigt Interpret, Jahr und Titel in der Jahresfarbe. Das Muster der gedruckten Karte wird nicht nachgebildet. Bei Hitster-Versionen steht die Kartennummer klein darunter.
+3. **„Nächste Karte“** stoppt die Musik und zieht weiter. Oben steht z. B. „37 von 412 gespielt“.
+4. Sind alle Karten gespielt oder tippst du auf **„Neu mischen“**, beginnt der Stapel von vorn.
+
+Das Spiel bleibt beim Wechsel der Ansicht erhalten, nach dem Neuladen der Seite ist es weg. Eine andere Auswahl startet ein neues Spiel. Scannen und digitales Spiel teilen sich den Player, es läuft immer nur ein Song.
+
+### 5.10 Jahre von Playlist-Songs prüfen
+
+Spotify nennt das Jahr des **Albums**. Bei Remastern und Compilations ist das oft nicht das Originaljahr. Deshalb gibt es für Playlist-Songs drei Hilfen. Bei Hitster-Versionen gilt dagegen **immer das Jahr aus der Excel**.
+
+**1. Hinweise:** Die App markiert Songs als verdächtig, wenn das Jahr unplausibel oder sehr aktuell ist, der Titel einen Zusatz wie „Remaster“ oder „Live“ hat oder der Song von einer Compilation stammt.
+
+**2. Von Hand, Menü → „Jahre prüfen“ (ab Stufe 2):** zeigt die Karten des geladenen Stapels, verdächtige zuerst. Karte antippen, Jahr eintragen, „Speichern“. Stimmt das Jahr schon, unverändert speichern, dann gilt es als geprüft. „Zurücksetzen“ stellt das Jahr von Spotify wieder her.
+
+**3. Automatisch über MusicBrainz:** MusicBrainz ist eine freie Musikdatenbank. Beim **Ziehen** einer Playlist-Karte fragt die App dort im Hintergrund nach dem frühesten Jahr. Die Anfrage nutzt die Aufnahme-Kennung (ISRC), höchstens einmal pro gezogener Karte, und hält die Musik nicht auf. Ist das gefundene Jahr früher als das von Spotify, wird es gespeichert. Fehler bleiben ohne Meldung, dann gilt das Spotify-Jahr. Nötig ist `MUSICBRAINZ_CONTACT` ([3.2](#32-zugangsdaten-eintragen)).
+
+Vorrang: **von Hand → MusicBrainz → Spotify**. Ein von Hand gespeichertes Jahr wird nie automatisch überschrieben.
+
+| Text unter dem Jahr | Bedeutung |
+|---|---|
+| korrigiert | Das Jahr weicht von Spotify ab (von Hand oder laut MusicBrainz) |
+| geprüft | Das Spotify-Jahr wurde von Hand oder durch MusicBrainz bestätigt |
+| kein Text | Hitster-Version oder nicht bestätigt |
+
+Gut zu wissen:
+
+- Korrekturen liegen im localStorage (`yearwego:years:v1`) und gelten nur **auf diesem Gerät**. Sie ändern weder `Hitster.xlsx` noch `songs.json`.
+- Deckst du auf, bevor MusicBrainz geantwortet hat, kann das Jahr auf der offenen Karte noch auf das frühere springen.
+- Hat ein Remaster einen eigenen ISRC, kennt MusicBrainz darunter oft nur das spätere Jahr. Dann hilft nur die Korrektur von Hand.
 
 ---
 
@@ -1228,7 +1292,7 @@ git status --ignored
 | Freund: Anmeldung klappt nicht | Er muss im User Management **deiner** App stehen (max. 5) und Premium haben. Seine Client ID muss deine sein, nicht die eines anderen |
 | Eigener Zugang in der Home-Bildschirm-App weg | Home-Bildschirm-App und Safari haben getrennte Cookies. In der Home-Bildschirm-App erneut einrichten |
 | Menüpunkt fehlt | Das Menü zeigt nur Punkte der aktuellen Stufe (Tabelle in 5.3). Stufe steht oben im Menü |
-| Menüpunkt zeigt „Kommt bald“ | Noch nicht gebaut (digitaler Modus, Jahre prüfen, Hilfe, Datenschutz – siehe Abschnitt 13) |
+| Menüpunkt zeigt „Kommt bald“ | Noch nicht gebaut (Hilfe, Datenschutz – siehe Abschnitt 13) |
 | Alles durcheinander, neu anfangen | Menü → „Zugang zurücksetzen“, dann Assistent neu starten |
 
 ### 12.4 Playlists (Stufe 2)
@@ -1263,6 +1327,19 @@ git status --ignored
 | Mac: `CERTIFICATE_VERIFY_FAILED` | Einmal „Install Certificates.command“ aus dem Python-Ordner unter Programme ausführen |
 | `PermissionError` / Excel gesperrt | Hitster.xlsx in Excel schließen |
 
+### 12.6 Digital spielen und Jahre
+
+| Problem / Meldung | Lösung |
+|---|---|
+| Menüpunkt „Hitster-Versionen“ fehlt | Gibt es erst ab Stufe 1. Zuerst auf der Startseite bei Spotify anmelden |
+| „Karte ziehen“ ist gesperrt | Anmeldung oder Player fehlt. „Zur Startseite“ tippen und warten, bis „Spotify-Player bereit“ erscheint |
+| „Noch kein Kartenstapel vorhanden“ | Nach dem Neuladen ist das Spiel weg. Versionen oder Playlists neu wählen |
+| „Jahre prüfen“: „Noch kein Stapel geladen“ | Unter „Playlists auswählen“ zuerst „Stapel laden“ tippen |
+| Es wird nie ein Jahr automatisch korrigiert | `MUSICBRAINZ_CONTACT` fehlt oder enthält noch den Platzhalter (lokal danach `npm run dev` neu starten, bei Vercel neu deployen). Zum Prüfen `/api/year/<ISRC>` im Browser öffnen |
+| Ein Remaster zeigt trotzdem das falsche Jahr | MusicBrainz kennt für diese Aufnahme kein früheres Jahr. Unter „Jahre prüfen“ von Hand eintragen |
+| Falsches Jahr bei einer Hitster-Version | In der Excel korrigieren und Schritt 1 ausführen ([Abschnitt 6](#6-karten-erstellen--schritt-1-excel--songsjson)) |
+| Korrekturen fehlen auf einem anderen Gerät | Sie gelten nur auf dem Gerät und in dem Browser, in dem sie gespeichert wurden |
+
 ---
 
 ## 13. Projektstand & offene Punkte
@@ -1276,7 +1353,7 @@ Das Projekt entsteht Schritt für Schritt in Phasen.
 | 3 | Playlists laden | ✅ fertig |
 | 4 | Digitaler Modus: Grundlagen | ✅ fertig |
 | 4A | Hitster-Versionen und Import aus Spotify | 🔶 fast fertig |
-| 4B | Digitaler Modus: Spiel und Jahresprüfung | geplant |
+| 4B | Digitaler Modus: Spiel und Jahresprüfung | 🔶 gebaut, Abnahme offen |
 | 5 | Absicherung, Hilfe und Datenschutz | geplant |
 | 6 | Online-Räume | optional |
 | 7 | Konten | optional |
@@ -1287,6 +1364,8 @@ Das Projekt entsteht Schritt für Schritt in Phasen.
 - Nutzung im Browser und als Home-Bildschirm-App auf dem iPhone
 - Seitenmenü mit Zugangsstufen und Assistent für einen eigenen Spotify-Zugang
 - Eigene Playlists zu einem Kartenstapel zusammenführen
+- Digital spielen, ohne gedruckte Karten: mit einer oder mehreren Hitster-Versionen oder eigenen Playlists
+- Erscheinungsjahre von Playlist-Songs prüfen und korrigieren, von Hand und über MusicBrainz
 - Songliste in Excel pflegen, mit automatischer Prüfung auf Fehler und Doppelungen
 - Neue Songs aus einer Spotify-Playlist importieren
 - Druckfertige Karten pro Hitster-Version, mit 11 Mustern und automatisch erzeugten QR-Codes
@@ -1294,7 +1373,5 @@ Das Projekt entsteht Schritt für Schritt in Phasen.
 
 **Was geplant ist**
 
-- Digital spielen, ohne gedruckte Karten: mit einer Hitster-Version oder eigenen Playlists
-- Erscheinungsjahre von Playlist-Songs prüfen und korrigieren
 - Zusätzliche Absicherung der App, Hilfe- und Datenschutzseite, Tests auf weiteren Geräten
 - Optional: Online-Räume und Konten
