@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 
 import { isAppView } from "@/components/ui/menuItems";
 
@@ -64,34 +64,83 @@ function subscribe(onChange: () => void): () => void {
 }
 
 /**
- * Aktuelle Ansicht, gespeichert im Anker der Adresse.
- *
- * Dadurch bleibt die Ansicht beim Neuladen erhalten.
- * Wechsel ersetzen den aktuellen Verlaufseintrag und
- * legen keinen neuen an. Ein eventueller Rücksprung-
- * Parameter wird dabei entfernt.
+ * Schreibt die Ansicht in den Anker der Adresse und meldet
+ * den Wechsel. Ersetzt den aktuellen Verlaufseintrag und legt
+ * keinen neuen an. Ein eventueller Rücksprung-Parameter wird
+ * dabei entfernt.
  */
-export function useAppView(): [AppView, (nextView: AppView) => void] {
+function writeViewToLocation(nextView: AppView): void {
+  const url = new URL(window.location.href);
+
+  url.searchParams.delete(RETURN_VIEW_PARAM);
+  url.hash = nextView === "home" ? "" : nextView;
+
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${url.pathname}${url.search}${url.hash}`,
+  );
+
+  window.dispatchEvent(new Event(VIEW_CHANGE_EVENT));
+}
+
+type UseAppViewReturn = {
+  /**
+   * Aktuelle Ansicht.
+   */
+  view: AppView;
+
+  /**
+   * Ansicht öffnen. Die bisherige wird für goBack gemerkt.
+   */
+  setView: (nextView: AppView) => void;
+
+  /**
+   * Zurück zur vorherigen Ansicht, ohne vorherige zur Startseite.
+   */
+  goBack: () => void;
+};
+
+/**
+ * Aktuelle Ansicht, gespeichert im Anker der Adresse.
+ * Dadurch bleibt sie beim Neuladen erhalten.
+ */
+export function useAppView(): UseAppViewReturn {
   const view = useSyncExternalStore(
     subscribe,
     readViewFromLocation,
     getServerView,
   );
 
+  /**
+   * Zuvor geöffnete Ansichten, die letzte steht am Ende.
+   *
+   * Bewusst nur im Arbeitsspeicher: Nach dem Neuladen und nach
+   * der Rückkehr von der Spotify-Anmeldung ist die Liste leer.
+   * Deshalb führt „Zum Spiel“ in den Einrichtungs-Ansichten
+   * weiterhin zur Startseite.
+   */
+  const previousViewsRef = useRef<AppView[]>([]);
+
   const setView = useCallback((nextView: AppView) => {
-    const url = new URL(window.location.href);
+    const currentView = readViewFromLocation();
 
-    url.searchParams.delete(RETURN_VIEW_PARAM);
-    url.hash = nextView === "home" ? "" : nextView;
+    if (nextView === "home") {
+      /**
+       * Auf der Startseite beginnt der Weg von vorn.
+       */
+      previousViewsRef.current = [];
+    } else if (nextView !== currentView) {
+      previousViewsRef.current.push(currentView);
+    }
 
-    window.history.replaceState(
-      window.history.state,
-      "",
-      `${url.pathname}${url.search}${url.hash}`,
-    );
-
-    window.dispatchEvent(new Event(VIEW_CHANGE_EVENT));
+    writeViewToLocation(nextView);
   }, []);
 
-  return [view, setView];
+  const goBack = useCallback(() => {
+    writeViewToLocation(previousViewsRef.current.pop() ?? "home");
+  }, []);
+
+  return { view, setView, goBack };
 }
+

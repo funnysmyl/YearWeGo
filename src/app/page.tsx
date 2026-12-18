@@ -161,8 +161,9 @@ export default function Home() {
    * (z. B. "#setup") und bleibt so beim Neuladen erhalten.
    * Nach der Anmeldung kann der Callback per "?view=setup"
    * oder "?view=friendAccess" in eine Ansicht zurückleiten.
+   * goBack öffnet die vorherige Ansicht („Zurück“).
    */
-  const [view, setView] = useAppView();
+  const { view, setView, goBack } = useAppView();
 
   /**
    * Gewählte Hitster-Version für das digitale Spiel.
@@ -600,7 +601,21 @@ export default function Home() {
 
       <div className="w-full max-w-md">
         <header className="mb-10 text-center">
-          <h1 className="px-title text-5xl sm:text-6xl">YearWeGo</h1>
+          {/**
+           * Der Titel führt aus jeder Ansicht zur Startseite.
+           * px-title steht am Button, weil Browser den
+           * Textschatten nicht an Buttons vererben.
+           */}
+          <h1>
+            <button
+              type="button"
+              onClick={() => setView("home")}
+              aria-label="YearWeGo – zur Startseite"
+              className="px-title cursor-pointer text-5xl focus-visible:outline-3 focus-visible:outline-offset-8 focus-visible:outline-gold sm:text-6xl"
+            >
+              YearWeGo
+            </button>
+          </h1>
         </header>
 
         {/**
@@ -617,7 +632,7 @@ export default function Home() {
             authErrorMessage={auth.error}
             onAuthErrorHandled={auth.clearError}
             onOpenFriendAccess={() => setView("friendAccess")}
-            onExit={() => setView("home")}
+            onExit={goBack}
           />
         )}
 
@@ -632,7 +647,7 @@ export default function Home() {
             authErrorCode={auth.errorCode}
             authErrorMessage={auth.error}
             onAuthErrorHandled={auth.clearError}
-            onExit={() => setView("home")}
+            onExit={goBack}
           />
         )}
 
@@ -643,7 +658,7 @@ export default function Home() {
           <FriendsGuide
             redirectUri={accessLevel.redirectUri}
             isStatusLoading={accessLevel.isLoading}
-            onExit={() => setView("home")}
+            onExit={goBack}
           />
         )}
 
@@ -651,7 +666,7 @@ export default function Home() {
          * Hitster-Version auswählen und digital spielen.
          */}
         {currentView === "versions" && (
-          <VersionPicker onPlay={playVersion} onExit={() => setView("home")} />
+          <VersionPicker onPlay={playVersion} onExit={goBack} />
         )}
 
         {/**
@@ -661,7 +676,7 @@ export default function Home() {
           <PlaylistPicker
             deck={playlistDeck}
             onPlayDigital={playPlaylists}
-            onExit={() => setView("home")}
+            onExit={goBack}
           />
         )}
 
@@ -682,7 +697,7 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={() => setView("home")}
+              onClick={goBack}
               className="px-btn px-btn-wood px-btn-small mt-6"
             >
               Zurück
