@@ -23,8 +23,114 @@ if (devTunnelHost) {
   allowedDevOrigins.push(devTunnelHost);
 }
 
+/**
+ * true nur bei `npm run dev`.
+ */
+const isDev = process.env.NODE_ENV === "development";
+
+/**
+ * Name des CSP-Headers.
+ *
+ * "Report-Only" meldet Verstöße nur in der Browser-Konsole und
+ * blockiert nichts. Nach erfolgreichem Test wird daraus
+ * "Content-Security-Policy".
+ */
+const CSP_HEADER_NAME = "Content-Security-Policy-Report-Only";
+
+/**
+ * Zusätzliche Skript-Quellen im Dev-Modus.
+ * React nutzt dort eval für bessere Fehlermeldungen.
+ */
+const devScriptSources = isDev ? ["'unsafe-eval'"] : [];
+
+/**
+ * Zusätzliche Verbindungen im Dev-Modus: WebSocket von Next.js
+ * für das automatische Neuladen. Bewusst nicht "ws:" und "wss:"
+ * allgemein, sonst blieben echte Verstöße im Dev-Modus unbemerkt.
+ */
+const devConnectSources = isDev
+  ? [
+      "ws://127.0.0.1:*",
+      "ws://localhost:*",
+      ...(devTunnelHost ? [`wss://${devTunnelHost}`] : []),
+    ]
+  : [];
+
+/**
+ * Regeln der Content-Security-Policy.
+ *
+ * script-src:  'unsafe-inline' ist nötig, weil Next.js eigene
+ *              Inline-Skripte in die Seite schreibt.
+ * style-src:   'unsafe-inline' ist nötig für style-Attribute
+ *              (z. B. Fortschrittsbalken, html5-qrcode).
+ * img-src:     Cover liegen bei Spotify auf i.scdn.co, mosaic.scdn.co
+ *              und weiteren Servern, eigene Playlist-Bilder auf
+ *              *.spotifycdn.com.
+ * connect-src: Die App selbst ruft nur die eigenen Routen und
+ *              api.spotify.com auf.
+ * frame-src:   Das Spotify SDK spielt die Musik in einem unsichtbaren
+ *              iframe von sdk.scdn.co ab. Dessen Verbindungen zu
+ *              weiteren Spotify-Diensten unterliegen den Regeln
+ *              von Spotify, nicht diesen hier.
+ *
+ * Das Kamerabild des Scanners braucht keine eigene CSP-Regel,
+ * es wird über die Permissions-Policy erlaubt.
+ */
+const cspDirectives: Record<string, string[]> = {
+  "default-src": ["'self'"],
+  "script-src": [
+    "'self'",
+    "'unsafe-inline'",
+    "https://sdk.scdn.co",
+    ...devScriptSources,
+  ],
+  "style-src": ["'self'", "'unsafe-inline'"],
+  "img-src": [
+    "'self'",
+    "data:",
+    "https://*.scdn.co",
+    "https://*.spotifycdn.com",
+  ],
+  "font-src": ["'self'"],
+  "connect-src": ["'self'", "https://api.spotify.com", ...devConnectSources],
+  "frame-src": ["https://sdk.scdn.co"],
+  "object-src": ["'none'"],
+  "base-uri": ["'self'"],
+  "form-action": ["'self'"],
+  "frame-ancestors": ["'none'"],
+};
+
+const contentSecurityPolicy = Object.entries(cspDirectives)
+  .map(([directive, sources]) => `${directive} ${sources.join(" ")}`)
+  .join("; ");
+
+/**
+ * Sicherheits-Header für alle Seiten und Routen.
+ *
+ * Permissions-Policy: Kamera nur für die eigene Seite (Scanner),
+ * Mikrofon und Standort für niemanden.
+ */
+const securityHeaders = [
+  { key: CSP_HEADER_NAME, value: contentSecurityPolicy },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(self), microphone=(), geolocation=()",
+  },
+];
+
 const nextConfig: NextConfig = {
   allowedDevOrigins,
+
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: securityHeaders,
+      },
+    ];
+  },
 
   turbopack: {
     rules: {
