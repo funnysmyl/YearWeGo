@@ -12,6 +12,8 @@ import GameScreen from "@/components/game/GameScreen";
 
 import PlaylistPicker from "@/components/playlists/PlaylistPicker";
 
+import YearReview from "@/components/playlists/YearReview";
+
 import QRScanner from "@/components/scanner/QRScanner";
 
 import FriendAccess from "@/components/setup/FriendAccess";
@@ -121,6 +123,7 @@ const IMPLEMENTED_VIEWS: readonly AppView[] = [
   "friends",
   "versions",
   "playlists",
+  "yearReview",
   "digital",
 ];
 
@@ -818,6 +821,17 @@ export default function Home() {
         )}
 
         {/**
+         * Jahre des geladenen Playlist-Stapels prüfen und korrigieren.
+         */}
+        {currentView === "yearReview" && (
+          <YearReview
+            songs={playlistDeck.deck}
+            onChoosePlaylists={() => setView("playlists")}
+            onExit={goBack}
+          />
+        )}
+
+        {/**
          * Digitales Spiel. Bleibt in anderen Ansichten versteckt
          * eingebunden, damit Stapel und Karte erhalten bleiben.
          * Ein neues Spiel bekommt über den key einen neuen Stapel.
@@ -1020,4 +1034,3 @@ export default function Home() {
     </main>
   );
 }
-

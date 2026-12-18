@@ -15,6 +15,8 @@ import {
 
 import { getSongsByVersions, getVersions } from "@/lib/game/songDatabase";
 
+import { getEffectiveYear } from "@/lib/game/yearCorrections";
+
 import type { Song, SpotifyTrackUri } from "@/types/song";
 
 /**
@@ -475,7 +477,11 @@ export default function DigitalGameScreen({
             className="mx-auto mt-6 w-full max-w-60 scroll-mt-[calc(env(safe-area-inset-top)+4.5rem)]"
           >
             {revealed ? (
-              <CardBack key={round} song={current} year={current.year} />
+              <CardBack
+                key={round}
+                song={current}
+                year={getEffectiveYear(current).year}
+              />
             ) : (
               <div className="px-slot flex aspect-square w-full items-center justify-center">
                 <p className="px-title text-5xl">????</p>
@@ -582,3 +588,4 @@ export default function DigitalGameScreen({
     </section>
   );
 }
+
