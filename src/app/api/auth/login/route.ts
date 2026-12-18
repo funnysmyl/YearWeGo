@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { checkRateLimit, rateLimitTextResponse } from "@/lib/server/rateLimit";
+
 import {
   PKCE_VERIFIER_COOKIE,
   SPOTIFY_CONFIG,
@@ -76,6 +78,12 @@ function configMissing(request: NextRequest, missing: string[]): NextResponse {
  * für den Callback in einem kurzlebigen Cookie gemerkt.
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const retryAfter = checkRateLimit(request, "login");
+
+  if (retryAfter !== null) {
+    return rateLimitTextResponse(retryAfter);
+  }
+
   let clientConfig: SpotifyClientConfig;
 
   /**
@@ -163,3 +171,4 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return redirectWithAuthError(request, "server_error");
   }
 }
+

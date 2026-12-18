@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { checkRateLimit, rateLimitResponse } from "@/lib/server/rateLimit";
+
 /**
  * Einzige Adresse, die diese Route abruft. Der geprüfte ISRC
  * wird angehängt, alles andere ist fest vorgegeben. So kann die
@@ -154,9 +156,15 @@ function findEarliestYear(data: unknown): number | null {
  * ISRC oder sein Jahr nicht kennt, oder { error: "…" }
  */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ isrc: string }> },
 ): Promise<NextResponse> {
+  const retryAfter = checkRateLimit(request, "year");
+
+  if (retryAfter !== null) {
+    return rateLimitResponse(retryAfter);
+  }
+
   const { isrc } = await params;
 
   if (!ISRC_PATTERN.test(isrc)) {
@@ -227,3 +235,4 @@ export async function GET(
       : jsonNoStore({ error: "MusicBrainz konnte nicht abgefragt werden." }, 502);
   }
 }
+

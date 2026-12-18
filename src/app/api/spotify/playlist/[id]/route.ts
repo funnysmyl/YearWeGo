@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { checkRateLimit, rateLimitResponse } from "@/lib/server/rateLimit";
+
 import { mapPlaylistItems } from "@/lib/spotify/playlistMapping";
 
 import {
@@ -119,6 +121,12 @@ export async function GET(
   request: NextRequest,
   context: RouteContext,
 ): Promise<NextResponse> {
+  const retryAfter = checkRateLimit(request, "playlist");
+
+  if (retryAfter !== null) {
+    return rateLimitResponse(retryAfter);
+  }
+
   const { id } = await context.params;
 
   if (!PLAYLIST_ID_PATTERN.test(id)) {
@@ -233,3 +241,4 @@ export async function GET(
     );
   }
 }
+

@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import {
+  checkRateLimit,
+  rateLimitResponse,
+  type RateLimitErrorResponse,
+} from "@/lib/server/rateLimit";
+
+import {
   CLIENT_ID_COOKIE,
   SCOPE_COOKIE,
   SPOTIFY_CONFIG,
@@ -53,7 +59,10 @@ type ClientIdErrorResponse = {
   error: string;
 };
 
-type ClientIdResponse = ClientIdSuccessResponse | ClientIdErrorResponse;
+type ClientIdResponse =
+  | ClientIdSuccessResponse
+  | ClientIdErrorResponse
+  | RateLimitErrorResponse;
 
 /**
  * Optionen für das Client-ID-Cookie.
@@ -194,6 +203,12 @@ function forbiddenOrigin(): NextResponse<ClientIdResponse> {
 export async function POST(
   request: NextRequest,
 ): Promise<NextResponse<ClientIdResponse>> {
+  const retryAfter = checkRateLimit(request, "client-id");
+
+  if (retryAfter !== null) {
+    return rateLimitResponse(retryAfter);
+  }
+
   if (!isSameOriginRequest(request)) {
     return forbiddenOrigin();
   }
@@ -275,6 +290,12 @@ export async function POST(
 export async function DELETE(
   request: NextRequest,
 ): Promise<NextResponse<ClientIdResponse>> {
+  const retryAfter = checkRateLimit(request, "client-id");
+
+  if (retryAfter !== null) {
+    return rateLimitResponse(retryAfter);
+  }
+
   if (!isSameOriginRequest(request)) {
     return forbiddenOrigin();
   }
