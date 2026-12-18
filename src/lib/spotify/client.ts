@@ -22,6 +22,11 @@ const PLAYLIST_PATH_PATTERN =
   /^\/(?:intl-[A-Za-z]{2}(?:-[A-Za-z]{2})?\/)?playlist\/([A-Za-z0-9]{22})\/?$/;
 
 /**
+ * Format eines ISRC, wie ihn /api/year/{isrc} erwartet.
+ */
+const ISRC_PATTERN = /^[A-Z0-9]{12}$/;
+
+/**
  * Größter erlaubter Offset für /api/spotify/playlist/{id}.
  */
 const MAX_PLAYLIST_OFFSET = 10_000;
@@ -556,6 +561,35 @@ export async function fetchPlaylistPage(
 }
 
 /**
+ * Fragt das früheste bekannte Erscheinungsjahr einer Aufnahme ab.
+ *
+ * GET /api/year/{isrc}
+ *
+ * Das Nachschlagen ist nur eine Verbesserung und darf das Spiel nie
+ * stören. Deshalb wirft die Funktion nicht: null bedeutet, dass das
+ * Jahr unbekannt ist oder die Abfrage fehlgeschlagen ist.
+ */
+export async function fetchOriginalYear(isrc: string): Promise<number | null> {
+  if (!ISRC_PATTERN.test(isrc)) {
+    return null;
+  }
+
+  try {
+    const response = await fetchOwnRoute(`/api/year/${isrc}`);
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data: unknown = await response.json();
+
+    return isRecord(data) && isCount(data.year) ? data.year : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Liest die Playlist-ID aus einem Link oder einer URI.
  *
  * Akzeptiert:
@@ -591,4 +625,3 @@ export function parsePlaylistLink(text: string): string | null {
 
   return pathMatch ? pathMatch[1] : null;
 }
-

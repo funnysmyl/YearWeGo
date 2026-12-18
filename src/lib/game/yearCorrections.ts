@@ -248,6 +248,51 @@ export function setManualYear(uri: SpotifyTrackUri, year: number): boolean {
 }
 
 /**
+ * Speichert ein bei MusicBrainz gefundenes Jahr, wenn es früher
+ * ist als das Jahr von Spotify.
+ *
+ * Eine vorhandene Korrektur bleibt immer bestehen. Geprüft wird
+ * das erst hier beim Speichern, weil während der Abfrage ein Jahr
+ * von Hand eingetragen worden sein kann.
+ *
+ * Liefert true, wenn das Jahr gespeichert wurde.
+ */
+export function setMusicBrainzYear(song: Song, year: number): boolean {
+  const uri = song.spotifyTrackUri;
+
+  if (
+    (song.editions && song.editions.length > 0) ||
+    !TRACK_URI_PATTERN.test(uri) ||
+    !isValidYear(year) ||
+    year >= song.year
+  ) {
+    return false;
+  }
+
+  const storage = getStorage();
+
+  if (!storage) {
+    return false;
+  }
+
+  try {
+    const corrections = new Map(loadCorrections(storage));
+
+    if (corrections.has(uri)) {
+      return false;
+    }
+
+    corrections.set(uri, { year, source: "musicbrainz", savedAt: Date.now() });
+
+    saveCorrections(storage, corrections);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Entfernt die Korrektur eines Songs. Danach gilt wieder
  * das Jahr von Spotify.
  *

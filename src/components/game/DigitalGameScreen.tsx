@@ -15,7 +15,14 @@ import {
 
 import { getSongsByVersions, getVersions } from "@/lib/game/songDatabase";
 
-import { getEffectiveYear } from "@/lib/game/yearCorrections";
+import {
+  getEffectiveYear,
+  setMusicBrainzYear,
+} from "@/lib/game/yearCorrections";
+
+import type { EffectiveYear } from "@/lib/game/yearCorrections";
+
+import { fetchOriginalYear } from "@/lib/spotify/client";
 
 import type { Song, SpotifyTrackUri } from "@/types/song";
 
@@ -163,6 +170,33 @@ function getCardNumbers(source: DigitalGameSource | null, song: Song): string {
 }
 
 /**
+ * Kleiner Text unter dem Jahr einer aufgedeckten Karte.
+ *
+ * korrigiert = das Jahr weicht von Spotify ab
+ * geprüft    = das Jahr von Spotify wurde bestätigt, von Hand
+ *              oder durch MusicBrainz
+ *
+ * Ohne Text: Hitster-Version oder nicht geprüft.
+ */
+function getYearHint(
+  song: Song,
+  effective: EffectiveYear,
+  originalYear: number | undefined,
+): string | undefined {
+  if (effective.source === "excel") {
+    return undefined;
+  }
+
+  if (effective.year !== song.year) {
+    return "korrigiert";
+  }
+
+  return effective.source === "manual" || originalYear === song.year
+    ? "geprüft"
+    : undefined;
+}
+
+/**
  * Spielbildschirm des digitalen Modus.
  *
  * Karte ziehen → Song startet → aufdecken → nächste Karte.
@@ -214,6 +248,15 @@ export default function DigitalGameScreen({
 
   const [isReshuffleOpen, setIsReshuffleOpen] = useState(false);
 
+  /**
+   * In diesem Spiel bei MusicBrainz gefundene Jahre je Track-URI.
+   * Jeder Song wird so höchstens einmal erfolgreich nachgeschlagen.
+   * Eine neue Antwort zeichnet außerdem die offene Karte neu.
+   */
+  const [originalYears, setOriginalYears] = useState<
+    ReadonlyMap<SpotifyTrackUri, number>
+  >(new Map());
+
   const { current, revealed, finished, position, round } = game;
 
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -259,6 +302,35 @@ export default function DigitalGameScreen({
   };
 
   /**
+   * Originaljahr eines Playlist-Songs im Hintergrund nachschlagen.
+   *
+   * Nur mit ISRC und ohne gespeicherte Korrektur. Schlägt die
+   * Abfrage fehl, bleibt es still beim Jahr von Spotify.
+   */
+  const lookUpOriginalYear = async (song: Song) => {
+    if (
+      source?.kind !== "playlist" ||
+      !song.isrc ||
+      originalYears.has(song.spotifyTrackUri) ||
+      getEffectiveYear(song).source !== "spotify"
+    ) {
+      return;
+    }
+
+    const year = await fetchOriginalYear(song.isrc);
+
+    if (year === null) {
+      return;
+    }
+
+    setMusicBrainzYear(song, year);
+
+    setOriginalYears((previous) =>
+      new Map(previous).set(song.spotifyTrackUri, year),
+    );
+  };
+
+  /**
    * „Karte ziehen“ und „Nächste Karte“. Das Freischalten der
    * Tonausgabe muss direkt im Tipp passieren (iPhone).
    */
@@ -275,6 +347,7 @@ export default function DigitalGameScreen({
 
     if (nextSong) {
       void startSong(nextSong);
+      void lookUpOriginalYear(nextSong);
     } else {
       setPlayback("idle");
       void onPause();
@@ -396,6 +469,8 @@ export default function DigitalGameScreen({
 
   const cardNumbers = current ? getCardNumbers(source, current) : "";
 
+  const effectiveYear = current ? getEffectiveYear(current) : null;
+
   return (
     <section className="px-panel p-6">
       <h2 className="px-heading text-center text-2xl break-words">{title}</h2>
@@ -476,11 +551,16 @@ export default function DigitalGameScreen({
             aria-live="polite"
             className="mx-auto mt-6 w-full max-w-60 scroll-mt-[calc(env(safe-area-inset-top)+4.5rem)]"
           >
-            {revealed ? (
+            {revealed && effectiveYear ? (
               <CardBack
                 key={round}
                 song={current}
-                year={getEffectiveYear(current).year}
+                year={effectiveYear.year}
+                yearHint={getYearHint(
+                  current,
+                  effectiveYear,
+                  originalYears.get(current.spotifyTrackUri),
+                )}
               />
             ) : (
               <div className="px-slot flex aspect-square w-full items-center justify-center">
@@ -588,4 +668,3 @@ export default function DigitalGameScreen({
     </section>
   );
 }
-
