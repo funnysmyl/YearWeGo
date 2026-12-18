@@ -25,15 +25,17 @@ Das Projekt besteht aus **zwei Teilen**:
 > Karten heißen jetzt z. B. **RT-7**, jede Version beginnt bei 1 und wird für sich gedruckt ([Abschnitt 1](#hitster-versionen)).
 > Neue Versionen entstehen aus Spotify-Playlists über das Import-Skript ([Abschnitt 8.3](#83-songs-aus-einer-spotify-playlist-importieren)).
 > Für die Songseite gibt es 11 Muster zur Auswahl ([Abschnitt 7.2](#72-muster-der-songseite)).
-> Grundlage ist das Gesamtkonzept „YearWeGo – Stufen, Playlists, eigener Spotify-Zugang“ (7. 12. 2026),
-> Stand der Umsetzung siehe [Abschnitt 13](#13-projektstand--offene-punkte).
+> Was schon funktioniert und was noch geplant ist, steht in [Abschnitt 13](#13-projektstand--offene-punkte).
+
+> **Zum ersten Mal hier?** [Abschnitt 2](#2-einmalige-einrichtung) erklärt Schritt für Schritt, wie du das Projekt
+> auf deinen Rechner holst, die Pakete installierst und typische Fehler behebst.
 
 ---
 
 ## Inhaltsverzeichnis
 
 1. [Projektstruktur](#1-projektstruktur) – Ordner, Hitster-Versionen, Aufbau der Excel, songs.json, versions.json
-2. [Neuer Rechner: einmalige Einrichtung](#2-einmalige-einrichtung)
+2. [Einrichtung: Projekt klonen, Pakete installieren, häufige Fehler](#2-einmalige-einrichtung)
 3. [Web-App lokal starten](#3-web-app-lokal-starten)
 4. [Web-App online & aufs Handy (Vercel)](#4-web-app-online--aufs-handy-vercel)
 5. [So funktioniert die App](#5-so-funktioniert-die-app) – Spielablauf, Zugangsstufen, Menü, eigener Spotify-Zugang, Playlists
@@ -125,14 +127,14 @@ hitster-diy/
 ### Hitster-Versionen
 
 Jedes Songblatt der Excel ist eine eigene **Hitster-Version** mit einem Kürzel aus zwei Buchstaben.
-Die Kartennummer ist **Kürzel + laufende Nummer ab 1**, z. B. `RT-7`. Sie steht klein unten auf der QR-Seite jeder neu gedruckten Karte.
+Die Kartennummer ist **Kürzel + laufende Nummer ab 1**, z. B. `RT-7`. Sie steht bewusst nicht auf der Karte, weil sie beim Spielen zu viel verraten würde. Welche Karte welche Nummer hat, zeigt die `_Inhalt.csv` neben jedem Druck-PDF.
 
 | Excel-Blatt | Kürzel | Nummern | Muster der Songseite |
 |---|---|---|---|
 | `Rock & Techno` | RT | RT-1, RT-2 … | bubbles |
 | `Guilty & Random` | GR | GR-1, GR-2 … | verlauf |
 | `Kurios` | KU | KU-1, KU-2 … | leder |
-| `Nuermi` | NU | NU-1, NU-2 … | tapete |
+| `Nuermi` | NU | NU-1, NU-2 … | streifen |
 | `Boomer` (vorbereitet, nicht aktiv) | BO | – | – |
 
 - Ein Song darf in **mehreren Versionen** vorkommen (z. B. RT-7 und NU-12). Jede Version wird immer **vollständig** gedruckt.
@@ -149,7 +151,7 @@ Die Kartennummer ist **Kürzel + laufende Nummer ab 1**, z. B. `RT-7`. Sie steht
 | Rock & Techno | RT | Rock & Techno | bubbles | | ja | 0 |
 | Guilty & Random | GR | Guilty & Random | verlauf | | ja | 1000 |
 | Kurios | KU | Kurios | leder | | ja | 2000 |
-| Nuermi | NU | Nuermi | tapete | | ja | |
+| Nuermi | NU | Nuermi | streifen | | ja | |
 | Boomer | BO | Boomer | | | nein | |
 
 - **Blatt:** Name des Songblatts, genau so geschrieben wie der Reiter.
@@ -218,6 +220,21 @@ Entsteht in Schritt 1 aus dem Blatt „Versionen“:
 
 ## 2. Einmalige Einrichtung
 
+Dieser Abschnitt ist für alle, die das Projekt zum ersten Mal auf ihren Rechner holen. Vorkenntnisse sind nicht nötig, wichtig ist nur die Reihenfolge: **2.1 → 2.2 → 2.3 → 2.4 → 2.5**.
+
+**Was brauche ich wofür?** Beide Teile des Projekts lassen sich getrennt nutzen:
+
+| Ich möchte … | Node.js | Python | Spotify |
+|---|---|---|---|
+| die Web-App starten | ✅ | – | eigene Spotify-App und Spotify Premium ([3.1](#31-spotify-app-anlegen-einmalig)) |
+| Karten als PDF erzeugen | – | ✅ | – |
+| Songs aus einer Playlist importieren | – | ✅ | eigene Spotify-App ([8.3](#83-songs-aus-einer-spotify-playlist-importieren)) |
+
+Außerdem: ein Rechner mit Windows oder macOS, eine Internetverbindung, das Recht, Programme zu installieren, und zum Bearbeiten der Songliste Excel (oder ein Programm, das `.xlsx` speichern kann).
+
+**Wo gebe ich die Befehle ein?** Im **Terminal**, also einem Fenster, in das man Befehle tippt und mit **Enter** abschickt. Am einfachsten geht das direkt in VS Code (Menü **Terminal → Neues Terminal**).
+Befehle wie `npm install` funktionieren erst, wenn die Programme aus 2.1 installiert sind **und** das Terminal im Projektordner steht. Das ist der Ordner, in dem die Datei `package.json` liegt.
+
 > Alle Befehle stehen in grauen Kästen und können 1:1 kopiert werden.
 > Sie funktionieren unter **Windows (PowerShell / VS-Code-Terminal)** und **macOS**.
 > **Mac:** Schreibe überall `python3` statt `python`.
@@ -227,7 +244,7 @@ Entsteht in Schritt 1 aus dem Blatt „Versionen“:
 | Programm | Download | Hinweis |
 |---|---|---|
 | **Git** | https://git-scm.com/downloads | Standard-Einstellungen sind ok |
-| **Node.js** (LTS, mind. 20.9) | https://nodejs.org | „LTS“-Version wählen |
+| **Node.js** (LTS, mind. 20.9) | https://nodejs.org | „LTS“-Version wählen. Der Befehl `npm` wird automatisch mitinstalliert |
 | **Python** (3.10 oder neuer) | https://www.python.org/downloads/ | ⚠️ Windows: Haken bei **„Add python.exe to PATH“** setzen |
 | **VS Code** | https://code.visualstudio.com | |
 
@@ -236,9 +253,16 @@ Danach den Rechner einmal neu starten (oder zumindest VS Code), damit alle Befeh
 ### 2.2 Projekt klonen und in VS Code öffnen
 
 1. VS Code öffnen → `Strg+Umschalt+P` (Mac: `Cmd+Shift+P`) → **„Git: Clone“** eintippen → Enter.
-2. Die Adresse deines Repositories einfügen (z. B. `https://github.com/<dein-name>/hitster-diy.git`) → Enter.
+2. Die Adresse des Repositories einfügen → Enter. Du findest sie auf der GitHub-Seite des Projekts über den grünen Button **„Code“ → „HTTPS“** (Form: `https://github.com/<name>/hitster-diy.git`).
 3. Einen Zielordner wählen → **„Öffnen“** klicken, wenn VS Code fragt.
 4. Terminal öffnen: Menü **Terminal → Neues Terminal**. Alle folgenden Befehle gibst du dort ein.
+
+**Andere Wege, falls das nicht klappt:**
+
+- **Im Terminal:** erst mit `cd` in den gewünschten Zielordner wechseln, dann `git clone <Adresse>` ausführen. Danach in VS Code **Datei → Ordner öffnen…** und den neuen Ordner `hitster-diy` wählen.
+- **Ohne Git:** auf GitHub **„Code“ → „Download ZIP“**, die Datei **entpacken** und den entpackten Ordner in VS Code öffnen. Spätere Änderungen musst du dann jedes Mal neu herunterladen.
+
+Lege das Projekt am besten in einen normalen Ordner deines Benutzers (z. B. `Dokumente/Projekte`), nicht in einen mit OneDrive oder iCloud synchronisierten. Die Synchronisierung kann die Installation der Pakete stören.
 
 Kontrolle – im Terminal eingeben:
 
@@ -246,7 +270,7 @@ Kontrolle – im Terminal eingeben:
 ls
 ```
 
-Erwartet: u. a. `package.json`, `scripts`, `src`, `Hitster.xlsx`.
+Erwartet: u. a. `package.json`, `scripts`, `src`, `Hitster.xlsx`. Dann bist du im richtigen Ordner. **Alle** folgenden Befehle werden hier ausgeführt.
 Siehst du stattdessen nur einen Ordner `hitster-diy`, wechsle hinein:
 
 ```
@@ -258,24 +282,31 @@ cd hitster-diy
 ```
 git --version
 node --version
+npm --version
 python --version
 ```
 
-Erwartet z. B.: `git version 2.x`, `v22.x.x` (mind. `v20.9.0`), `Python 3.12.x`.
+Erwartet z. B.: `git version 2.x`, `v22.x.x` (mind. `v20.9.0`), `10.x.x`, `Python 3.12.x`.
+Was du nach der Tabelle oben nicht brauchst, darf fehlen.
 Kommt „nicht gefunden“: Programm (neu) installieren und VS Code neu starten.
 Windows-Sonderfall: Klappt `python` nicht, probiere `py` und nutze das dann überall.
 
 ### 2.4 Pakete installieren
 
-Für die Web-App:
+Pakete sind fertige Bausteine, die das Projekt benutzt. Sie liegen nicht im Repository und müssen nach dem Klonen einmal heruntergeladen werden.
+
+**Für die Web-App** – im Terminal, im Projektordner:
 
 ```
 npm install
 ```
 
-Erwartet am Ende: `added … packages` (Warnungen „npm warn …“ sind normal).
+`npm` liest die Datei `package.json` und lädt alles in den neuen Ordner `node_modules`. Das kann ein paar Minuten dauern.
+Erwartet am Ende: `added … packages`. Warnungen („npm warn …“) und Hinweise auf „vulnerabilities“ sind kein Abbruch. Entscheidend ist, dass am Ende kein `npm error` steht.
 
-Für die Druck-Skripte:
+Den Befehl musst du nur wiederholen, wenn sich `package.json` geändert hat, z. B. nach einem `git pull`.
+
+**Für die Druck-Skripte** – ebenfalls im Projektordner:
 
 ```
 python -m pip install -r requirements.txt
@@ -289,11 +320,63 @@ Optional, aber empfohlen – damit Schritt 2 jeden erzeugten QR-Code automatisch
 python -m pip install opencv-contrib-python-headless
 ```
 
+### 2.5 Prüfen, ob alles funktioniert
+
+**Druck-Skripte** (geht sofort, ohne Spotify-Zugang):
+
+```
+python scripts/generate_print_sheets.py --test
+```
+
+Erwartet: ein PDF mit 20 Karten im Ordner `ausgabe/test/`.
+
+**Web-App:**
+
+```
+npm run dev
+```
+
+Erwartet: `✓ Ready`. Im Browser zeigt **http://127.0.0.1:3000** die Startseite. Beenden mit `Strg+C`.
+Für die Anmeldung und zum Abspielen fehlen jetzt noch die Spotify-Zugangsdaten. Sie sind aus Sicherheitsgründen nicht im Repository, jeder legt eigene an. Weiter mit [Abschnitt 3](#3-web-app-lokal-starten).
+
+### 2.6 Häufige Fehler bei der Einrichtung
+
+**Klonen und Node.js / npm**
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| `Repository not found` beim Klonen | Adresse falsch oder das Repository ist privat | Adresse von der GitHub-Seite kopieren. Bei einem privaten Repository Zugriff geben lassen und bei GitHub anmelden |
+| `npm` / `node` „wird nicht erkannt“ oder `command not found` | Node.js fehlt, oder das Terminal war bei der Installation schon offen | Node.js installieren ([2.1](#21-programme-installieren)), VS Code komplett schließen und neu öffnen |
+| Windows: `npm.ps1 kann nicht geladen werden, da die Ausführung von Skripts auf diesem System deaktiviert ist` | PowerShell blockiert Skripte | `npm.cmd install` statt `npm install` eingeben (ebenso `npm.cmd run dev`). Oder dauerhaft erlauben: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| `ENOENT … package.json` | Das Terminal steht im falschen Ordner | Mit `ls` prüfen, ob `package.json` zu sehen ist, sonst mit `cd hitster-diy` in den Projektordner wechseln |
+| `EBADENGINE` / `Unsupported engine` oder Next.js verlangt eine neuere Node-Version | Node.js ist zu alt | Aktuelle LTS-Version installieren, VS Code neu starten |
+| Windows: `EPERM` / `EBUSY` | Eine Datei ist gesperrt (laufende App, Virenscanner, OneDrive) | `npm run dev` mit `Strg+C` beenden, Projekt aus dem OneDrive-Ordner verschieben, erneut versuchen |
+| Mac: `EACCES` / `permission denied` | Keine Schreibrechte im Ordner | Projekt in den eigenen Benutzerordner legen. Nicht `sudo npm install` verwenden |
+| `ETIMEDOUT`, `ENOTFOUND`, `SELF_SIGNED_CERT_IN_CHAIN` | Keine Verbindung zum Paketserver, oft wegen VPN, Firmen- oder Schulnetz | Internet prüfen, VPN ausschalten oder ein anderes Netz nutzen |
+| `npm install` ist mittendrin abgebrochen | Installation unvollständig | Ordner `node_modules` löschen und `npm install` erneut ausführen. Die Datei `package-lock.json` behalten |
+| Hinweis auf „vulnerabilities“ | Automatische Sicherheitsprüfung von npm | Für den Start nicht nötig. Nicht `npm audit fix --force` ausführen, das kann Paketversionen unpassend ändern |
+| `next` „wird nicht erkannt“ bei `npm run dev` | Die Pakete fehlen | Zuerst `npm install` ausführen |
+| `npm run dev` startet auf Port 3001 | Port 3000 ist belegt, meist läuft die App schon in einem anderen Terminal | Das andere Terminal mit `Strg+C` beenden und neu starten. Die Spotify-Anmeldung ist auf Port 3000 eingestellt |
+
+**Python**
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| `python` „wird nicht erkannt“ | Haken „Add python.exe to PATH“ fehlte bei der Installation | `py` statt `python` probieren oder Python mit gesetztem Haken neu installieren. Mac: `python3` |
+| Windows: `python` öffnet den Microsoft Store | Python ist nicht installiert, Windows bietet nur den Store an | Python von python.org installieren, VS Code neu starten |
+| `pip` „wird nicht erkannt“ | `pip` ist nicht direkt erreichbar | Immer `python -m pip …` verwenden, wie oben angegeben |
+| Mac: `externally-managed-environment` | Das System schützt sein eigenes Python | Eine eigene Umgebung im Projektordner anlegen: `python3 -m venv .venv`, dann `source .venv/bin/activate`, danach den Installationsbefehl wiederholen. Das Aktivieren ist in jedem neuen Terminal nötig. Den Ordner `.venv` nicht ins Git aufnehmen |
+| `No module named 'openpyxl'` / `'reportlab'` | Pakete fehlen oder wurden für ein anderes Python installiert | `python -m pip install -r requirements.txt` mit demselben Befehl (`python`, `py` oder `python3`) ausführen, mit dem du auch die Skripte startest |
+
+Weitere Fehler beim Drucken, bei der Anmeldung und im Spiel stehen in [Abschnitt 12](#12-fehlerbehebung).
+
 ---
 
 ## 3. Web-App lokal starten
 
 ### 3.1 Spotify-App anlegen (einmalig)
+
+Wer das Projekt geklont hat, legt hier eine **eigene** Spotify-App an. Im Repository sind keine Zugangsdaten enthalten.
 
 Diese App ist **deine** App (Zugangsstufe 1). Ihre Zugangsdaten stehen in den Umgebungsvariablen.
 Weitere Personen brauchen das hier nicht, sie richten ihren Zugang später in der App selbst ein ([Abschnitt 5.4](#54-eigener-spotify-zugang-stufe-2)).
@@ -342,6 +425,8 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:3000/api/auth/callback
 Der Assistent zeigt genau diesen Wert zum Kopieren an. Wer lokal mit einer eigenen App testet, muss daher die `127.0.0.1`-Adresse in seiner App eintragen.
 
 ### 3.3 Starten
+
+Voraussetzung: `npm install` ist durchgelaufen ([2.4](#24-pakete-installieren)) und `.env.local` ist ausgefüllt (3.2). Dann im Terminal, im Projektordner:
 
 ```
 npm run dev
@@ -668,7 +753,7 @@ Du musst keine Webseite mehr benutzen, nichts herunterladen und nichts umbenenne
 Die Codes sind **statisch**: Im Code steht direkt `https://open.spotify.com/track/<ID>`, ohne Umweg über einen fremden Dienst.
 Sie können also nie ablaufen und brauchen kein Konto (siehe [Abschnitt 11.1](#111-qr-codes-statisch-oder-dynamisch)).
 
-Unter dem QR-Code steht klein grau die Kartennummer, z. B. **RT-7**. So lassen sich gemischte Stapel wieder nach Versionen sortieren.
+Auf der QR-Seite steht sonst nichts, auch keine Kartennummer. Gemischte Stapel lassen sich über das Muster der Songseite wieder nach Versionen sortieren.
 
 ### 7.2 Muster der Songseite
 
@@ -680,7 +765,7 @@ Das Muster kommt aus der Spalte **„Muster“** im Blatt „Versionen“ (in `v
 | RT – Rock & Techno | **bubbles** |
 | GR – Guilty & Random | **verlauf** – jede Karte verläuft anders (Richtung, Form, Lichtpunkt) |
 | KU – Kurios | **leder** |
-| NU – Nuermi | **tapete** – 70er-Tapete mit runden Ornamenten (Ringe, Blüten oder Bögen) |
+| NU – Nuermi | **streifen** – diagonale Retro-Streifen in 3–4 Tönen |
 | unbekanntes oder leeres Muster | **bubbles** (mit Hinweis beim Druck) |
 
 **Weitere Muster zur Auswahl für neue Versionen:**
@@ -691,7 +776,7 @@ Das Muster kommt aus der Spalte **„Muster“** im Blatt „Versionen“ (in `v
 | `konfetti` | Punkte, Papierstreifen, Kringel und Sternchen |
 | `vinyl` | Schallplatte mit Rillen, Etikett in einer Ecke |
 | `kassette` | Musikkassette mit Etikettstreifen, Spulen zwischen Jahr und Titel |
-| `streifen` | diagonale Retro-Streifen in 3–4 Tönen |
+| `tapete` | 70er-Tapete mit runden Ornamenten (Ringe, Blüten oder Bögen) |
 | `neon` | 80er-Synthwave: Sonne am Horizont, Neon-Gitter |
 | `sonne` | Sunburst-Strahlen von einem Punkt aus, 70er-Look |
 
@@ -735,7 +820,7 @@ QR-Selbsttest: alle 20 erzeugten Codes gelesen und mit dem Spotify-Link verglich
 
 Steht dort `QR-Selbsttest übersprungen`, ist das optionale Paket aus [Abschnitt 2.4](#24-pakete-installieren) nicht installiert. Das PDF ist trotzdem in Ordnung.
 
-Das PDF öffnen: **Seite 1 = QR-Seite (mit „RT-1“ usw.), Seite 2 = Songseite.** Ein paar Codes vom Bildschirm mit der App scannen.
+Das PDF öffnen: **Seite 1 = QR-Seite (ohne Nummer), Seite 2 = Songseite.** Ein paar Codes vom Bildschirm mit der App scannen.
 
 ### 7.4 Endgültige Druckdatei erzeugen
 
@@ -1182,71 +1267,34 @@ git status --ignored
 
 ## 13. Projektstand & offene Punkte
 
-Grundlage ist der Umsetzungsplan im Gesamtkonzept (5 Pflichtphasen, 2 optionale). Jede Phase endet mit einer Abnahme.
+Das Projekt entsteht Schritt für Schritt in Phasen.
 
 | Phase | Inhalt | Stand |
 |---|---|---|
-| 1 | Menü und Stufenlogik | ✅ umgesetzt und abgenommen |
-| 2 | Eigener Spotify-Zugang (PKCE, Assistent, Freunde) | ✅ umgesetzt und abgenommen |
-| 3 | Playlists laden | ✅ umgesetzt und abgenommen |
-| 4 | Digitaler Modus: Grundlagen (4.1–4.3) | ✅ umgesetzt |
-| 4A | Hitster-Versionen und Import | 🔶 fast fertig (A.2–A.8 erledigt, Abnahme offen) |
-| 4B | Digitaler Modus: Spiel und Jahre | offen |
-| 5 | Absicherung und Freigabe | offen |
-| 6 | Online-Räume (optional) | nur bei Bedarf |
-| 7 | Konten (optional) | nur bei Bedarf |
+| 1 | Seitenmenü und Zugangsstufen | ✅ fertig |
+| 2 | Eigener Spotify-Zugang mit Assistent | ✅ fertig |
+| 3 | Playlists laden | ✅ fertig |
+| 4 | Digitaler Modus: Grundlagen | ✅ fertig |
+| 4A | Hitster-Versionen und Import aus Spotify | 🔶 fast fertig |
+| 4B | Digitaler Modus: Spiel und Jahresprüfung | geplant |
+| 5 | Absicherung, Hilfe und Datenschutz | geplant |
+| 6 | Online-Räume | optional |
+| 7 | Konten | optional |
 
-**Fertig**
+**Was schon funktioniert**
 
-- Spotify-Login (OAuth, Tokens als HttpOnly-Cookies), Player verbindet sich automatisch
-- QR-Scanner: Spotify-Track-Links (auch `intl-xx`), Spotify-Kurzlinks, eigene Karten-IDs; verständliche Fehlermeldungen
-- Spielablauf: Scan → Song startet sofort → Play/Pause → „Nächste Karte“ öffnet direkt die Kamera
-- Online auf Vercel, als Home-Bildschirm-App auf dem iPhone nutzbar (Neuladen-Button, Safe-Area für Notch/Dynamic Island, ruhiger Hintergrund beim Scrollen)
-- Automatisches Zentrieren von Scanner und Rundenbildschirm
-- Songdatenbank-Pflege aus Excel (Schritt 1), Druck-PDF mit 11 Mustern und automatisch erzeugten, geprüften QR-Codes (Schritt 2)
-- Die ersten 500 Karten (alle Songs mit Link) sind gedruckt und mit der App getestet, alle stehen in `gedruckt.json`. Neue Karten gibt es ab jetzt mit `--nur-neue` ([Abschnitt 8](#8-neue-songs-und-neue-versionen-hinzufügen))
-- **Phase 1:** Seitenmenü mit vier Bereichen, Zugangsstufen 0/1/2 (`useAccessLevel`), Menüpunkte je Stufe, Ansicht im Adress-Anker, Tastaturbedienung, Escape, Fokusfalle, Safe-Area
-- **Phase 2:** PKCE in `auth.ts`, Client ID pro Anfrage; `login`, `callback`, `token` für beide Wege; Route `api/auth/client-id`; Assistent mit 7 Schritten, Kopier-Buttons und Sprung zum passenden Schritt bei Fehlern; Kontoprüfung nach der Anmeldung (403); „Client ID eines Freundes eingeben“; Anleitung „Freunde freischalten“; „Zugang zurücksetzen“ mit Bestätigung
-- **Phase 3:** Playlist-Rechte mit Hinweis zur einmaligen Neuanmeldung (`spotify_scope`, `canReadPlaylists`); serverseitiger Spotify-Abruf `serverApi.ts`; Routen `api/spotify/playlists` und `api/spotify/playlist/[id]` (je Seite 50, mit Name und `snapshot_id`, `not_owned` bei fremden Playlists); Umwandlung in `Song` (`playlistMapping.ts`, mit ISRC und Album-Art); Browser-Funktionen mit einmaliger Token-Erneuerung und 429-Wartezeit; Zwischenspeicher `deckCache.ts`; Hook `usePlaylistDeck` (Auswahl, Laden, Abbrechen, Doppelte entfernen); Ansicht „Playlists auswählen“ mit Fortschrittsbalken und Hinweis zum Kopieren fremder Playlists. Nebenbei behoben: Beim fehlgeschlagenen Token-Refresh wurden die Cookies nicht gelöscht
-- **Phase 4 (Grundlagen):** Spielzustand für den digitalen Modus (`digitalGameState.ts`: Mischen mit `crypto.getRandomValues`, Ziehen, Aufdecken, neu mischen), Jahresfarben aus dem Druckskript (`yearColors.ts`), digitale Kartenrückseite (`CardBack.tsx`)
-- **Phase 4A (bisher):**
-  - A.2: Excel einmalig umgestellt: Blatt „Versionen“, Spalte „Tags“, Nummern pro Version ab 1 (RT, GR, KU), `gedruckt.json` mit Kürzel-Nummern. Das einmalige Umstellungsskript wurde danach entfernt
-  - A.3: `excel_to_songs.py` liest das Blatt „Versionen“, baut `songs.json` (ein Eintrag pro Track mit `editions` und `tags`) und `versions.json` komplett neu, Prüfung auf Doppelungen (Fehler/Warnung), Änderungsübersicht statt `--aktualisieren`
-  - A.4: App an das neue Datenmodell angepasst: Typen `Edition` und `HitsterVersion`, `qrCodeId` nur noch für Playlist-Songs, `findSongByCardId("RT-7")`, `getVersions()`, `getSongsByVersion()`
-  - A.5: Druck pro Version: `--version` statt `--kategorie`, Muster aus `versions.json`, Kürzel-Nummer unten auf der QR-Seite, Dateinamen mit Kürzel, `--merken`/`--nur-neue` mit `RT-7`
-  - A.6: Muster `tapete` (70er-Tapete)
-  - A.7: Import-Skript `playlist_to_excel.py` (PKCE ohne Secret, nur `playlist-read-private`, Callback `127.0.0.1:8888`, Token nur im Arbeitsspeicher, Importliste mit Nummernvorschlag und Hinweisen; Hitster.xlsx wird nur gelesen)
-  - A.8: sieben weitere Muster zur Auswahl (polaroid, konfetti, vinyl, kassette, streifen, neon, sonne), Vorschau mit allen 11 Mustern; Palette: Sepia → Mokka, Oliv → Pflaume, Beere → Karmin, Mokka → Taubenblau (Druckskript und `yearColors.ts`)
-  - Version **NU – Nuermi** (Muster tapete) aus einer Spotify-Playlist mit über 500 Songs importiert, Jahre geprüft (Original-Erscheinungsjahr), in die Excel übernommen
-  - Korrekturen: RT-150 „Evanescence“, RT-179 „Mr. Brightside“, GR-7 Jahr 2009 – zum Nachdruck aus `gedruckt.json` entfernt
-  - Version **BO – Boomer** angelegt, aber nicht aktiv (Playlist wurde zu Nuermi umgebaut)
+- Karten scannen, Song startet sofort über Spotify, nächste Karte
+- Nutzung im Browser und als Home-Bildschirm-App auf dem iPhone
+- Seitenmenü mit Zugangsstufen und Assistent für einen eigenen Spotify-Zugang
+- Eigene Playlists zu einem Kartenstapel zusammenführen
+- Songliste in Excel pflegen, mit automatischer Prüfung auf Fehler und Doppelungen
+- Neue Songs aus einer Spotify-Playlist importieren
+- Druckfertige Karten pro Hitster-Version, mit 11 Mustern und automatisch erzeugten QR-Codes
+- Laufende Pflege: Fehler in der Songliste korrigiert, betroffene Karten neu gedruckt
 
-**Abnahmen (abgehakt)**
+**Was geplant ist**
 
-- [x] Phase 1: Basisversion (Scannen in Stufe 1) funktioniert unverändert; Menü auf dem iPhone als Home-Bildschirm-App getestet
-- [x] Phase 2: Zwei Testpersonen richten ohne Hilfe eine eigene App ein und scannen Karten; dein Zugang läuft parallel weiter
-- [x] Phase 3: 500-Song-Playlist lädt in unter 5 s, erneutes Öffnen in unter 1 s
-  - Gemessene Zeiten: erstes Laden und erneutes Öffnen in wenigen Sekunden.
-
-**Als Nächstes: Abschluss von Phase 4A**
-
-- Schritt 1 mit NU aktiv ausführen, Prüfliste abarbeiten
-- Nachdruck der korrigierten Karten: `python scripts/generate_print_sheets.py --version RT --version GR --nur-neue`, prüfen, dann mit `--merken`; alte Karten austauschen
-- NU drucken: Testbogen `--test --version NU`, dann `--version NU --merken`
-- Abnahme: Alle bisher gedruckten Karten scannen wie vorher; `songs.json` enthält alle Songs mit Kürzel-Nummern; NU-Testbogen mit Doppelungen (Songs, die auch in RT/GR/KU stehen) gedruckt und gescannt
-
-**Danach: Phase 4B – Digitaler Modus: Spiel und Jahre**
-
-- `DigitalGameScreen.tsx` mit zwei Quellen (Hitster-Version oder Playlist-Stapel); Menüpunkte „Hitster-Versionen“ und „Eigene Playlist spielen“; „37 von 412 gespielt“, „Stapel neu mischen“
-- Prüfregeln in `yearChecks.ts` (z. B. Compilations, Remaster, Neuauflagen) und Ansicht „Jahre prüfen“ mit Korrektur (nur Playlists, für Hitster-Versionen gilt immer das Jahr aus der Excel)
-- Route `api/year/[isrc]` mit MusicBrainz, Abruf beim Ziehen, Ergebnis speichern
-- Abnahme: Testspiel mit 20 Karten aus einer Hitster-Version und 20 Karten aus zwei Playlists; verdächtige Playlist-Jahre werden markiert und lassen sich korrigieren
-
-**Weitere offene Punkte**
-
-- Phase 5: Begrenzung der Anfragen pro Gerät auf Auth- und Playlist-Routen, Content-Security-Policy (dabei die Bild-Adressen von Spotify erlauben: `i.scdn.co`, `mosaic.scdn.co`, `image-cdn-*.spotifycdn.com`), Datenschutzseite unter „Hilfe“ (auch zum localStorage-Zwischenspeicher), Test auf iPhone und Android
-- Offene Entscheidungen aus dem Konzept: Wer bekommt die 4 Plätze der Stufe 1? Stufe 0b (Scan mit Übergabe an die Spotify-App) anbieten? Digitale Kartenrückseite: Muster der Hitster-Version übernehmen oder einheitlich (`CardBack.tsx` kennt bisher nur die ersten Muster)? Online-Räume und Konten bauen?
-- Muster für künftige Versionen (z. B. Boomer) aus der Vorschau wählen
-- Entschieden: Kürzel-Nummer steht auf der QR-Seite; Muster wird aus der Kartennummer (z. B. „RT-7“) berechnet; alte Nummern ohne Kürzel werden in der App nicht mehr erkannt; Nuermi nutzt `tapete`; alte Karten in Oliv/Sepia/Beere/Mokka werden nicht nachgedruckt
-- Neu: Sollen Playlists auch in Stufe 1 (Standard-App) verfügbar sein? Aktuell ab Stufe 2 (`menuItems.tsx`)
-- Idee: Excel-Spalte „geprüft“, mit der sich bekannte Warnungen in der Prüfliste abschalten lassen
+- Digital spielen, ohne gedruckte Karten: mit einer Hitster-Version oder eigenen Playlists
+- Erscheinungsjahre von Playlist-Songs prüfen und korrigieren
+- Zusätzliche Absicherung der App, Hilfe- und Datenschutzseite, Tests auf weiteren Geräten
+- Optional: Online-Räume und Konten

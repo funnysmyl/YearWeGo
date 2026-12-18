@@ -10,9 +10,10 @@ Beschnitt, außen sitzen Schnittmarken.
 
 Hitster-Versionen: Jede Karte ist ein Eintrag aus "editions" in songs.json,
 z. B. RT-7. Eine Version wird immer vollständig gedruckt, auch Songs, die in
-anderen Versionen ebenfalls vorkommen. Kürzel und Nummer stehen klein unten
-auf der QR-Seite. Ohne --version werden alle aktiven Versionen aus
-versions.json gedruckt.
+anderen Versionen ebenfalls vorkommen. Auf der Karte selbst steht keine
+Nummer, weil sie beim Spielen zu viel verraten würde. Welche Karte wo auf dem
+Bogen liegt, steht in der _Inhalt.csv neben dem PDF. Ohne --version werden
+alle aktiven Versionen aus versions.json gedruckt.
 
 QR-Codes (Option --qr):
   erzeugen (Standard)  Jeder QR-Code wird direkt aus dem Spotify-Link der Excel
@@ -1071,8 +1072,8 @@ def closest_png(song, index) -> str:
 # Kartenseiten
 # --------------------------------------------------------------------------
 
-def draw_front(c, x, y, card, song, fonts, qr_png):
-    regular, _ = fonts
+def draw_front(c, x, y, card, song, qr_png):
+    """QR-Seite: nur der QR-Code, bewusst ohne Kartennummer."""
     b = BLEED
     c.setFillColor(white)
     c.rect((x - b) * mm, (y - b) * mm, (card + 2 * b) * mm, (card + 2 * b) * mm, stroke=0, fill=1)
@@ -1085,9 +1086,6 @@ def draw_front(c, x, y, card, song, fonts, qr_png):
         inner = size * 0.9
         draw_qr_vector(c, qx + (size - inner) / 2, qy + (size - inner) / 2, inner,
                        qr_matrix(qr_text(song)))
-    c.setFillColor(HexColor("#999999"))
-    c.setFont(regular, 5.5)
-    c.drawCentredString((x + card / 2) * mm, (y + SAFE - 0.5) * mm, song["cardId"])
 
 
 def draw_back(c, x, y, card, song, fonts, style):
@@ -1329,7 +1327,7 @@ def main():
         for k, (song, png) in enumerate(chunk):
             col, row = k % cols, k // cols
             draw_front(c, x0 + col * (card + gutter), y0 + (rows - 1 - row) * (card + gutter),
-                       card, song, fonts, png)
+                       card, song, png)
         draw_crop_marks(c, cols, rows, x0, y0, card, gutter)
         draw_label(c, f"{out.name} – Bogen {n}/{len(chunks)} – VORDERSEITE (QR)", fonts)
         c.showPage()
