@@ -6,7 +6,7 @@
     "style": "bubbles",
     "description": "",
     "active": true,
-    "cardCount": 350
+    "cardCount": 358
   },
   {
     "code": "GR",
@@ -42,6 +42,6 @@
     "style": "streifen",
     "description": "",
     "active": true,
-    "cardCount": 685
+    "cardCount": 700
   }
 ]
