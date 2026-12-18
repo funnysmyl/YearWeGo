@@ -31,6 +31,9 @@ export type AuthStatusResponse = {
 /**
  * Ansichten der Startseite, erreichbar über das Seitenmenü.
  *
+ * versions     = Hitster-Version zum digitalen Spielen auswählen
+ * digital      = digitales Spiel (ohne eigenen Menüpunkt, wird aus
+ *                "versions" oder "playlists" geöffnet)
  * friendAccess = Client ID eines Freundes eingeben (ohne Assistent)
  */
 export type AppView =
@@ -38,9 +41,11 @@ export type AppView =
   | "setup"
   | "friendAccess"
   | "friends"
+  | "versions"
   | "playlists"
   | "yearReview"
   | "digital"
   | "help"
   | "privacy";
 
+  

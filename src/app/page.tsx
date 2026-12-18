@@ -26,6 +26,8 @@ import ReloadButton from "@/components/ui/ReloadButton";
 
 import SideMenu from "@/components/ui/SideMenu";
 
+import VersionPicker from "@/components/versions/VersionPicker";
+
 import {
   ACCESS_LEVEL_LABELS,
   MENU_SECTIONS,
@@ -55,7 +57,7 @@ import { SpotifyApiError, resolveShortLink } from "@/lib/spotify/client";
 
 import type { AppView } from "@/types/access";
 
-import type { SpotifyTrackUri } from "@/types/song";
+import type { HitsterVersion, SpotifyTrackUri } from "@/types/song";
 
 /**
  * Anzeige-Texte und Farben für den Player-Status.
@@ -89,6 +91,7 @@ const IMPLEMENTED_VIEWS: readonly AppView[] = [
   "setup",
   "friendAccess",
   "friends",
+  "versions",
   "playlists",
 ];
 
@@ -160,6 +163,14 @@ export default function Home() {
    * oder "?view=friendAccess" in eine Ansicht zurückleiten.
    */
   const [view, setView] = useAppView();
+
+  /**
+   * Gewählte Hitster-Version für das digitale Spiel.
+   * null = keine gewählt oder es wird mit Playlists gespielt.
+   */
+  const [selectedVersion, setSelectedVersion] = useState<HitsterVersion | null>(
+    null,
+  );
 
   /**
    * Menü-Button, der beim Schließen des Menüs
@@ -238,6 +249,27 @@ export default function Home() {
     },
     [setView],
   );
+
+  /**
+   * „Spielen“ in der Versionsliste: Version merken
+   * und das digitale Spiel öffnen.
+   */
+  const playVersion = useCallback(
+    (version: HitsterVersion) => {
+      setSelectedVersion(version);
+      setView("digital");
+    },
+    [setView],
+  );
+
+  /**
+   * „Digital spielen“ in der Playlist-Auswahl: Der Stapel
+   * kommt aus den Playlists, nicht aus einer Hitster-Version.
+   */
+  const playPlaylists = useCallback(() => {
+    setSelectedVersion(null);
+    setView("digital");
+  }, [setView]);
 
   /**
    * Menüpunkt mit Aktion gewählt: Menü schließen und Aktion starten.
@@ -616,12 +648,19 @@ export default function Home() {
         )}
 
         {/**
+         * Hitster-Version auswählen und digital spielen.
+         */}
+        {currentView === "versions" && (
+          <VersionPicker onPlay={playVersion} onExit={() => setView("home")} />
+        )}
+
+        {/**
          * Playlists auswählen und Kartenstapel laden.
          */}
         {currentView === "playlists" && (
           <PlaylistPicker
             deck={playlistDeck}
-            onPlayDigital={() => setView("digital")}
+            onPlayDigital={playPlaylists}
             onExit={() => setView("home")}
           />
         )}
@@ -632,6 +671,12 @@ export default function Home() {
         {!IMPLEMENTED_VIEWS.includes(currentView) && (
           <section className="px-panel p-6 text-center">
             <h2 className="px-heading text-xl">{getViewLabel(currentView)}</h2>
+
+            {currentView === "digital" && selectedVersion && (
+              <p className="mt-3 font-semibold text-white">
+                {selectedVersion.name}
+              </p>
+            )}
 
             <p className="mt-3 text-mist">Kommt bald.</p>
 
@@ -798,3 +843,4 @@ export default function Home() {
     </main>
   );
 }
+

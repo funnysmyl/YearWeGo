@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-import { MENU_ITEMS } from "@/components/ui/menuItems";
+import { isAppView } from "@/components/ui/menuItems";
 
 import { parseReturnTo } from "@/lib/spotify/returnTo";
 
@@ -19,14 +19,6 @@ const VIEW_CHANGE_EVENT = "yearwego:viewchange";
  * Anmeldung in eine Ansicht zurückleitet (z. B. "?view=setup").
  */
 const RETURN_VIEW_PARAM = "view";
-
-/**
- * Prüft, ob ein Wert eine bekannte Ansicht ist.
- * Alle Ansichten kommen in der Menüliste vor.
- */
-function isAppView(value: string): value is AppView {
-  return MENU_ITEMS.some((item) => item.view === value);
-}
 
 /**
  * Liest die Ansicht aus der Adresse.

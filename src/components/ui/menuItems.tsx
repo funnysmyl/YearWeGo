@@ -54,10 +54,14 @@ export type MenuItem = MenuViewItem | MenuActionItem;
 /**
  * Alle Menüpunkte gemäß Tabelle „Burger-Menü“ im Gesamtkonzept,
  * ergänzt um „Client ID eines Freundes eingeben“.
+ *
+ * „Eigene Playlist spielen“ und „Playlists auswählen“ führen
+ * beide zur Playlist-Auswahl. Von dort geht es ins Spiel.
  */
 export const MENU_ITEMS: readonly MenuItem[] = [
   { kind: "view", section: "Spiel-Modi", label: "Karten scannen", view: "home", minLevel: 0 },
-  { kind: "view", section: "Spiel-Modi", label: "Digital mit Playlist", view: "digital", minLevel: 2 },
+  { kind: "view", section: "Spiel-Modi", label: "Hitster-Versionen", view: "versions", minLevel: 1 },
+  { kind: "view", section: "Spiel-Modi", label: "Eigene Playlist spielen", view: "playlists", minLevel: 2 },
 
   { kind: "view", section: "Playlists", label: "Playlists auswählen", view: "playlists", minLevel: 2 },
   { kind: "view", section: "Playlists", label: "Jahre prüfen", view: "yearReview", minLevel: 2 },
@@ -90,6 +94,22 @@ export const MENU_ITEMS: readonly MenuItem[] = [
 ];
 
 /**
+ * Ansichten ohne eigenen Menüpunkt.
+ *
+ * Das digitale Spiel wird aus „Hitster-Versionen“ (ab Stufe 1)
+ * oder aus der Playlist-Auswahl (ab Stufe 2) geöffnet.
+ */
+const VIEWS_WITHOUT_MENU_ITEM: readonly Pick<
+  MenuViewItem,
+  "view" | "label" | "minLevel"
+>[] = [{ view: "digital", label: "Digital spielen", minLevel: 1 }];
+
+/**
+ * Alle bekannten Ansichten, mit und ohne Menüpunkt.
+ */
+const ALL_VIEWS = [...MENU_ITEMS, ...VIEWS_WITHOUT_MENU_ITEM];
+
+/**
  * Anzeigenamen der Zugangsstufen.
  */
 export const ACCESS_LEVEL_LABELS: Record<AccessLevel, string> = {
@@ -106,16 +126,22 @@ export function getVisibleMenuItems(level: AccessLevel): MenuItem[] {
 }
 
 /**
- * Mindeststufe einer Ansicht. Ansichten ohne Menüpunkt gelten ab Stufe 0.
+ * Prüft, ob ein Wert eine bekannte Ansicht ist.
  */
-export function getViewMinLevel(view: AppView): AccessLevel {
-  return MENU_ITEMS.find((item) => item.view === view)?.minLevel ?? 0;
+export function isAppView(value: string): value is AppView {
+  return ALL_VIEWS.some((item) => item.view === value);
 }
 
 /**
- * Überschrift einer Ansicht, entnommen aus dem Menüpunkt.
+ * Mindeststufe einer Ansicht. Unbekannte Ansichten gelten ab Stufe 0.
  */
-export function getViewLabel(view: AppView): string {
-  return MENU_ITEMS.find((item) => item.view === view)?.label ?? "";
+export function getViewMinLevel(view: AppView): AccessLevel {
+  return ALL_VIEWS.find((item) => item.view === view)?.minLevel ?? 0;
 }
 
+/**
+ * Überschrift einer Ansicht.
+ */
+export function getViewLabel(view: AppView): string {
+  return ALL_VIEWS.find((item) => item.view === view)?.label ?? "";
+}
