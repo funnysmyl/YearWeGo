@@ -9,18 +9,27 @@ import { clearAllCache } from "@/lib/game/deckCache";
  *
  * Bitte selbst eintragen, bevor andere Personen die App nutzen.
  * Solange hier noch eckige Klammern stehen, zeigt die Seite die
- * Platzhalter an.
+ * Platzhalter an. Eine Anschrift wird bewusst nicht angezeigt.
  */
-const RESPONSIBLE_NAME = "[Vor- und Nachname]";
+const RESPONSIBLE_NAME = "Laura Remmert";
 
-const RESPONSIBLE_ADDRESS = "[Straße Hausnummer, PLZ Ort]";
-
-const RESPONSIBLE_EMAIL = "[E-Mail-Adresse]";
+const RESPONSIBLE_EMAIL = "lremmert40@gmail.com";
 
 /**
  * Datum, an dem dieser Text zuletzt geändert wurde.
  */
 const LAST_UPDATED = "20. 12. 2026";
+
+/**
+ * true, solange der Quellcode öffentlich auf GitHub steht.
+ * Wird das Repository privat, auf false setzen.
+ */
+const IS_SOURCE_PUBLIC = true;
+
+/**
+ * Seite im Spotify-Konto, auf der man YearWeGo den Zugriff entzieht.
+ */
+const SPOTIFY_APPS_URL = "https://www.spotify.com/account/apps/";
 
 type PrivacyInfoProps = {
   /**
@@ -94,12 +103,14 @@ export default function PrivacyInfo({ onExit }: PrivacyInfoProps) {
         <p>
           <Term>{RESPONSIBLE_NAME}</Term>
           <br />
-          {RESPONSIBLE_ADDRESS}
-          <br />
           E-Mail: <span className="break-all">{RESPONSIBLE_EMAIL}</span>
         </p>
 
-        <p>An diese Adresse kannst du dich bei allen Fragen zu deinen Daten wenden.</p>
+        <p>
+          YearWeGo ist ein privates, nicht kommerzielles Projekt für einen
+          kleinen Kreis von Freunden und Familie. An diese E-Mail-Adresse
+          kannst du dich bei allen Fragen zu deinen Daten wenden.
+        </p>
       </Section>
 
       <Section title="Cookies auf deinem Gerät">
@@ -130,7 +141,8 @@ export default function PrivacyInfo({ onExit }: PrivacyInfoProps) {
 
         <p>
           YearWeGo sieht dabei dein Spotify-Passwort nie. Die Anmeldung läuft
-          direkt bei Spotify.
+          direkt bei Spotify. Auf dem Server von YearWeGo wird nichts davon
+          gespeichert: Die Cookies liegen nur auf deinem Gerät.
         </p>
       </Section>
 
@@ -164,8 +176,19 @@ export default function PrivacyInfo({ onExit }: PrivacyInfoProps) {
         </p>
 
         <p>
-          Dafür gilt die Datenschutzerklärung von Spotify. Deinen Zugriff
-          kannst du jederzeit in deinem Spotify-Konto unter „Apps“ entfernen.
+          Dafür gilt die Datenschutzerklärung von Spotify. Die Verbindung
+          trennst du jederzeit mit „Abmelden“ auf der Startseite. Den Zugriff
+          von YearWeGo auf dein Konto entziehst du zusätzlich in deinem
+          Spotify-Konto unter{" "}
+          <a
+            href={SPOTIFY_APPS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-white underline"
+          >
+            „Apps verwalten“
+          </a>
+          .
         </p>
       </Section>
 
@@ -180,10 +203,18 @@ export default function PrivacyInfo({ onExit }: PrivacyInfoProps) {
 
       <Section title="Hosting">
         <p>
-          YearWeGo läuft bei <Term>Vercel Inc.</Term> (USA). Beim Aufruf der
-          Seite verarbeitet Vercel technisch notwendige Daten wie IP-Adresse,
-          Uhrzeit und aufgerufene Adresse und speichert sie für kurze Zeit in
-          Protokollen.
+          YearWeGo läuft im kostenlosen Tarif bei <Term>Vercel Inc.</Term>{" "}
+          (USA). Beim Aufruf der Seite verarbeitet Vercel technisch notwendige
+          Daten wie IP-Adresse, Uhrzeit, Browser und aufgerufene Adresse. Die
+          Protokolle, die YearWeGo einsehen kann, löscht Vercel nach etwa
+          einer Stunde. Daten, die Vercel zum Betrieb seines Dienstes selbst
+          erhebt, verarbeitet Vercel nach seiner eigenen Datenschutzerklärung.
+        </p>
+
+        <p>
+          Vercel ist nach dem EU-US Data Privacy Framework zertifiziert. Für
+          die Übermittlung in die USA gilt deshalb der
+          Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO).
         </p>
 
         <p>
@@ -194,11 +225,69 @@ export default function PrivacyInfo({ onExit }: PrivacyInfoProps) {
         </p>
       </Section>
 
+      <Section title="Rechtsgrundlagen">
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <Term>Anmeldung, Abspielen, Playlists, Jahressuche:</Term> Du
+            nutzt diese Funktionen, weil du sie willst. Ohne die Daten
+            funktionieren sie nicht (Art. 6 Abs. 1 lit. b DSGVO).
+          </li>
+          <li>
+            <Term>Protokolle und Begrenzung der Anfragen:</Term> berechtigtes
+            Interesse an einem sicheren und stabilen Betrieb (Art. 6 Abs. 1
+            lit. f DSGVO).
+          </li>
+          <li>
+            <Term>Cookies und Browser-Speicher:</Term> Sie sind für die
+            Funktionen, die du nutzt, unbedingt erforderlich. Eine
+            Einwilligung ist dafür nicht nötig (§ 25 Abs. 2 Nr. 2 TDDDG).
+          </li>
+        </ul>
+
+        <p>
+          Du musst keine Daten angeben. Ohne Spotify-Anmeldung kann YearWeGo
+          aber keine Musik abspielen.
+        </p>
+      </Section>
+
       <Section title="Keine Weitergabe">
         <p>
           Deine Daten werden nicht verkauft, nicht für Werbung genutzt und an
           niemanden außer den oben genannten Diensten weitergegeben.
         </p>
+      </Section>
+
+      <Section title="Was bewusst nicht geregelt ist">
+        <p>
+          YearWeGo ist ein privates Projekt. Damit du weißt, woran du bist,
+          steht hier offen, was anders ist als bei einem gewerblichen Angebot:
+        </p>
+
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            Ob die Datenschutz-Grundverordnung für ein Projekt im Freundes- und
+            Familienkreis überhaupt gilt, ist rechtlich nicht abschließend
+            geklärt. Diese Erklärung informiert dich trotzdem so vollständig
+            wie möglich.
+          </li>
+          <li>
+            Mit Vercel gibt es keinen Vertrag zur Auftragsverarbeitung (Art. 28
+            DSGVO). Im kostenlosen Tarif bietet Vercel keinen an. Es gelten die
+            allgemeinen Nutzungsbedingungen und die Datenschutzerklärung von
+            Vercel.
+          </li>
+          <li>
+            Eine Postanschrift wird nicht genannt, weil das Projekt
+            ausschließlich privat genutzt wird. Erreichbar bin ich über die
+            oben genannte E-Mail-Adresse.
+          </li>
+          {IS_SOURCE_PUBLIC && (
+            <li>
+              Der Quellcode von YearWeGo ist öffentlich auf GitHub einsehbar.
+              Er enthält keine Daten von Mitspielerinnen und Mitspielern.
+            </li>
+          )}
+        </ul>
       </Section>
 
       <Section title="Daten löschen">
@@ -238,10 +327,15 @@ export default function PrivacyInfo({ onExit }: PrivacyInfoProps) {
 
       <Section title="Deine Rechte">
         <p>
-          Du kannst jederzeit Auskunft über deine Daten verlangen und ihre
-          Berichtigung oder Löschung fordern. Wende dich dazu an die oben
-          genannte Adresse. Außerdem kannst du dich bei einer
-          Datenschutz-Aufsichtsbehörde beschweren.
+          Du hast das Recht auf Auskunft, Berichtigung, Löschung,
+          Einschränkung der Verarbeitung und Datenübertragbarkeit. Gegen die
+          Verarbeitung aus berechtigtem Interesse kannst du widersprechen.
+          Schreib dazu an die oben genannte E-Mail-Adresse.
+        </p>
+
+        <p>
+          Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde
+          beschweren, zum Beispiel bei der Behörde deines Wohnorts.
         </p>
       </Section>
 

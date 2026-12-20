@@ -752,7 +752,10 @@ Gut zu wissen:
 **Menü → „Datenschutz“** erklärt in einfacher Sprache, welche Daten anfallen: Cookies der Spotify-Anmeldung und die Client ID, Playlists und Jahreskorrekturen im Browser-Speicher, ISRC-Anfragen an MusicBrainz, Hosting bei Vercel.
 
 - Der Button **„Gespeicherte Playlists löschen“** entfernt alle gespeicherten Playlists und die Auswahl (`clearAllCache()` in `deckCache.ts`). Jahreskorrekturen bleiben erhalten. Ein schon geladener Stapel ist bis zum Neuladen der Seite noch spielbar.
-- ⚠️ Name, Anschrift und E-Mail stehen als Platzhalter oben in `src/components/info/PrivacyInfo.tsx` (`RESPONSIBLE_NAME`, `RESPONSIBLE_ADDRESS`, `RESPONSIBLE_EMAIL`). Vor der Weitergabe an andere selbst eintragen und bei Änderungen `LAST_UPDATED` anpassen.
+- ⚠️ Name und E-Mail stehen oben in `src/components/info/PrivacyInfo.tsx` (`RESPONSIBLE_NAME`, `RESPONSIBLE_EMAIL`). Vor der Weitergabe an andere selbst eintragen und bei Änderungen `LAST_UPDATED` anpassen. Eine Anschrift wird bewusst nicht angezeigt. Steht der Quellcode nicht mehr öffentlich auf GitHub, `IS_SOURCE_PUBLIC` auf `false` setzen.
+- Der Abschnitt „Was bewusst nicht geregelt ist“ nennt offen: ungeklärte Anwendbarkeit der DSGVO im privaten Kreis, kein Vertrag zur Auftragsverarbeitung mit Vercel (gibt es im Tarif Hobby nicht), keine Postanschrift, öffentlicher Quellcode.
+- Der Text nennt die Rechtsgrundlagen, die Übermittlung an Vercel in die USA (EU-US Data Privacy Framework) und die Protokolle im Vercel-Tarif Hobby (etwa 1 Stunde). Wechselt das Projekt den Tarif oder kommen Dienste wie Analyse-Werkzeuge dazu, muss der Text angepasst werden.
+- „Abmelden“ trennt die Verbindung zu Spotify. Der Server speichert keine Spotify-Daten, deshalb gibt es dort nichts nachträglich zu löschen (Spotify Developer Policy: Löschung spätestens 5 Tage nach dem Trennen).
 - Ändert sich, welche Daten die App speichert oder an wen sie gehen, muss der Text in `PrivacyInfo.tsx` mitgeändert werden.
 
 **Menü → „Hilfe“** fasst für Spieler zusammen: Anmeldung, Karten scannen, Hitster-Versionen, eigene Playlists und typische Fehlermeldungen mit Lösung.
