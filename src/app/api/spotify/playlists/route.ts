@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { checkRateLimit, rateLimitResponse } from "@/lib/server/rateLimit";
+
 import {
   jsonNoStore,
   spotifyErrorResponse,
@@ -24,9 +26,10 @@ const PAGE_LIMIT = 50;
 const MAX_PLAYLISTS = 500;
 
 /**
- * Erlaubtes Format einer Playlist-ID (Base62).
+ * Erlaubtes Format einer Playlist-ID: genau 22 Zeichen Base62,
+ * wie in /api/spotify/playlist/[id].
  */
-const PLAYLIST_ID_PATTERN = /^[A-Za-z0-9]{1,64}$/;
+const PLAYLIST_ID_PATTERN = /^[A-Za-z0-9]{22}$/;
 
 /**
  * Prüft, ob ein Wert ein einfaches Objekt ist.
@@ -131,8 +134,17 @@ function toPlaylistSummary(
  * Antwort: { playlists: PlaylistSummary[] }
  * Fehler:  { code, error } mit 401 "token_expired", 429
  *          "rate_limited" (mit Retry-After), 502/504 sonst.
+ *
+ * Ein Aufruf löst bis zu 11 Anfragen an Spotify aus. Deshalb
+ * gilt eine eigene, niedrigere Grenze als für einzelne Playlists.
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const retryAfter = checkRateLimit(request, "playlists");
+
+  if (retryAfter !== null) {
+    return rateLimitResponse(retryAfter);
+  }
+
   try {
     /**
      * Eigenes Konto und erste Seite gleichzeitig abfragen.

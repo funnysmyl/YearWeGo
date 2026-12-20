@@ -31,11 +31,13 @@ const isDev = process.env.NODE_ENV === "development";
 /**
  * Name des CSP-Headers.
  *
- * "Report-Only" meldet Verstöße nur in der Browser-Konsole und
- * blockiert nichts. Nach erfolgreichem Test wird daraus
- * "Content-Security-Policy".
+ * Die Regeln sind scharf geschaltet: Der Browser blockiert
+ * alles, was nicht erlaubt ist, und meldet es in der Konsole.
+ * Zum Suchen eines Fehlers vorübergehend wieder
+ * "Content-Security-Policy-Report-Only" eintragen. Dann wird
+ * nur gemeldet und nichts blockiert.
  */
-const CSP_HEADER_NAME = "Content-Security-Policy-Report-Only";
+const CSP_HEADER_NAME = "Content-Security-Policy";
 
 /**
  * Zusätzliche Skript-Quellen im Dev-Modus.
@@ -60,7 +62,13 @@ const devConnectSources = isDev
  * Regeln der Content-Security-Policy.
  *
  * script-src:  'unsafe-inline' ist nötig, weil Next.js eigene
- *              Inline-Skripte in die Seite schreibt.
+ *              Inline-Skripte in die Seite schreibt. Bekannte
+ *              Grenze: Damit würde auch ein eingeschleustes
+ *              Inline-Skript laufen. Schutz davor ist, dass alle
+ *              Ausgaben über React laufen (kein
+ *              dangerouslySetInnerHTML). Der strengere Weg mit
+ *              Nonces bräuchte eine proxy.ts und dynamisch
+ *              gerenderte Seiten.
  * style-src:   'unsafe-inline' ist nötig für style-Attribute
  *              (z. B. Fortschrittsbalken, html5-qrcode).
  * img-src:     Cover liegen bei Spotify auf i.scdn.co, mosaic.scdn.co
@@ -107,11 +115,18 @@ const contentSecurityPolicy = Object.entries(cspDirectives)
 /**
  * Sicherheits-Header für alle Seiten und Routen.
  *
+ * X-Frame-Options: Die Seite darf nicht in fremde Seiten
+ * eingebettet werden (Schutz vor Clickjacking). Wirkt wie
+ * frame-ancestors 'none', auch in älteren Browsern.
+ *
  * Permissions-Policy: Kamera nur für die eigene Seite (Scanner),
  * Mikrofon und Standort für niemanden.
+ *
+ * HSTS setzt Vercel selbst, dafür ist hier nichts nötig.
  */
 const securityHeaders = [
   { key: CSP_HEADER_NAME, value: contentSecurityPolicy },
+  { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {

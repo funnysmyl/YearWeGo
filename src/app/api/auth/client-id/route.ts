@@ -6,10 +6,11 @@ import {
   type RateLimitErrorResponse,
 } from "@/lib/server/rateLimit";
 
+import { isSameOriginRequest } from "@/lib/server/sameOrigin";
+
 import {
   CLIENT_ID_COOKIE,
   SCOPE_COOKIE,
-  SPOTIFY_CONFIG,
   isValidClientId,
 } from "@/lib/spotify/auth";
 
@@ -125,59 +126,6 @@ function clearSpotifyTokenCookies(response: NextResponse): void {
   for (const name of SPOTIFY_TOKEN_COOKIES) {
     response.cookies.set(name, "", expiredCookieOptions());
   }
-}
-
-/**
- * Prüft, ob die Anfrage von der eigenen Seite kommt.
- *
- * Der Host aus dem Origin-Header muss zum Host der Anfrage,
- * zum weitergeleiteten Host (z. B. Tunnel) oder zum Host der
- * Redirect-URI passen. request.nextUrl ist dafür ungeeignet,
- * weil dort im Dev-Modus "localhost" statt 127.0.0.1 steht.
- * Ohne Origin-Header wird die Anfrage abgelehnt.
- */
-function isSameOriginRequest(request: NextRequest): boolean {
-  const origin = request.headers.get("origin");
-
-  if (!origin) {
-    return false;
-  }
-
-  let originUrl: URL;
-
-  try {
-    originUrl = new URL(origin);
-  } catch {
-    return false;
-  }
-
-  if (originUrl.protocol !== "https:" && originUrl.protocol !== "http:") {
-    return false;
-  }
-
-  const allowedHosts = new Set<string>();
-
-  const host = request.headers.get("host");
-
-  if (host) {
-    allowedHosts.add(host.toLowerCase());
-  }
-
-  const forwardedHost = request.headers.get("x-forwarded-host");
-
-  if (forwardedHost) {
-    allowedHosts.add(forwardedHost.split(",")[0].trim().toLowerCase());
-  }
-
-  if (SPOTIFY_CONFIG.redirectUri) {
-    try {
-      allowedHosts.add(new URL(SPOTIFY_CONFIG.redirectUri).host.toLowerCase());
-    } catch {
-      // Ungültige Redirect-URI: wird hier nicht berücksichtigt.
-    }
-  }
-
-  return allowedHosts.has(originUrl.host.toLowerCase());
 }
 
 /**

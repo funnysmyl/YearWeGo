@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { checkRateLimit, rateLimitResponse } from "@/lib/server/rateLimit";
+
 import {
   SCOPE_COOKIE,
   SPOTIFY_CONFIG,
@@ -93,6 +95,16 @@ function refreshAccessToken(
  * wird automatisch ein neuer angefordert.
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  /**
+   * Grenze vor allem gegen Schleifen: Jeder Aufruf mit
+   * abgelaufenem Token löst eine Erneuerung bei Spotify aus.
+   */
+  const retryAfter = checkRateLimit(request, "token");
+
+  if (retryAfter !== null) {
+    return rateLimitResponse(retryAfter);
+  }
+
   let clientConfig: SpotifyClientConfig;
 
   /**
@@ -121,7 +133,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    console.error("Spotify Token Route Fehler:", error);
+    /**
+     * Nur die Art des Fehlers loggen, keine Inhalte.
+     */
+    console.error(
+      "Spotify Token Route Fehler:",
+      error instanceof Error ? error.name : "unbekannt",
+    );
 
     return jsonNoStore(
       {
@@ -272,7 +290,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     return response;
   } catch (error) {
-    console.error("Spotify Token Route Fehler:", error);
+    /**
+     * Nur die Art des Fehlers loggen, keine Inhalte.
+     */
+    console.error(
+      "Spotify Token Route Fehler:",
+      error instanceof Error ? error.name : "unbekannt",
+    );
 
     return jsonNoStore(
       {

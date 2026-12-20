@@ -25,11 +25,21 @@ const MAX_ENTRIES = 10_000;
 
 /**
  * Erlaubte Anfragen pro Zeitfenster und IP-Adresse.
+ *
+ * playlists: Liste der eigenen Playlists. Ein Aufruf löst bis
+ *            zu 11 Anfragen an Spotify aus, deshalb niedriger
+ *            als "playlist".
+ * resolve:   Auflösen von Spotify-Kurzlinks beim Scannen.
+ * token:     Access Token für das SDK. Ein Aufruf kann eine
+ *            Erneuerung bei Spotify auslösen.
  */
 const RATE_LIMITS = {
   "client-id": 10,
   login: 20,
   playlist: 120,
+  playlists: 20,
+  resolve: 30,
+  token: 60,
   year: 60,
 } as const;
 

@@ -623,7 +623,7 @@ Die App kennt zwei Anmeldewege. Welcher gilt, entscheidet der Server bei **jeder
 | Token-Tausch / Erneuerung | Authorization-Header mit Secret | `client_id` und `code_verifier` im Body |
 | nach dem Token-Tausch | – | Kontoprüfung `GET /v1/me` (bei 403 keine Tokens) |
 
-**Berechtigungen (Scopes):** `streaming`, `user-read-email`, `user-read-private`, `user-modify-playback-state`, `user-read-playback-state` und seit Phase 3 `playlist-read-private`, `playlist-read-collaborative`.
+**Berechtigungen (Scopes):** `streaming`, `user-read-email`, `user-read-private` (verlangt das Web Playback SDK), `user-modify-playback-state` (Song starten) und seit Phase 3 `playlist-read-private`, `playlist-read-collaborative`. `user-read-playback-state` fragt die App seit Phase 5 nicht mehr an, weil sie es nicht braucht. Bestehende Anmeldungen laufen unverändert weiter.
 Wer sich vor Phase 3 angemeldet hat, sieht im Spotify-Panel den Hinweis **„Für Playlists bitte einmal neu anmelden“** mit Button. Spotify zeigt bei der Neuanmeldung die neuen Rechte an.
 
 **Cookies** (alle HttpOnly, SameSite=Lax, in Produktion Secure):
@@ -647,12 +647,13 @@ Schlägt die Erneuerung des Tokens fehl, löscht `/api/auth/token` alle Token-Co
 | `GET /api/auth/login` (`?returnTo=setup`) | startet die Anmeldung über den passenden Weg |
 | `GET /api/auth/callback` | Rückkehr von Spotify, prüft State, tauscht den Code, setzt Cookies (inkl. `spotify_scope`), leitet nach `/` bzw. `/?view=setup` |
 | `GET /api/auth/token` | gültiger Access Token, erneuert bei Bedarf |
-| `POST /api/auth/logout` | löscht die Token-Cookies |
+| `POST /api/auth/logout` | löscht die Token-Cookies und `spotify_scope`, nur von der eigenen Seite aus (Origin-Prüfung) |
 | `GET /api/auth/status` | `{ authenticated, canReadPlaylists, clientSource: "default" \| "custom", redirectUri }` – nie Tokens oder die Client ID selbst |
 | `POST /api/auth/client-id` | Body `{ "clientId": "…" }`: prüft das Format, setzt das Cookie, löscht alte Tokens |
 | `DELETE /api/auth/client-id` | Zugang zurücksetzen: Client ID und Tokens löschen |
 | `GET /api/spotify/playlists` | `{ playlists: PlaylistSummary[] }` – alle eigenen und gefolgten Playlists (höchstens 500) mit `ownedOrCollaborative` |
 | `GET /api/spotify/playlist/{id}?offset=0` | eine Seite (50 Einträge) als `PlaylistPage`: Songs, `nextOffset`, `total`, `snapshotId`, `name`, `skipped`. Fremde Playlist: 403 `not_owned` |
+| `GET /api/spotify/resolve?url=…` | `{ trackId }` zu einem Kurzlink von `spotify.link` oder `spotify.app.link`. Folgt höchstens 5 Weiterleitungen und prüft bei jeder den Host |
 | `GET /api/year/{isrc}` | `{ year: 1982 }` oder `{ year: null }` – frühestes Jahr laut MusicBrainz. Höchstens etwa eine Anfrage pro Sekunde an MusicBrainz (je Server-Instanz), gefundene Songs bleiben 30 Tage zwischengespeichert. Fehler: 400 (ISRC ungültig), 502, 503 (ausgelastet oder `MUSICBRAINZ_CONTACT` fehlt), 504 |
 
 Die Playlist-Routen fragen Spotify nur serverseitig ab (`src/lib/spotify/serverApi.ts`): Token aus dem Cookie, nur Pfade unter `https://api.spotify.com/v1/`, Zeitlimit 8 s.
@@ -675,11 +676,20 @@ Sicherheitsregeln, die schon umgesetzt sind:
 
 - Nutzer geben **nie** ein Client Secret ein; Stufe 2 läuft nur über PKCE.
 - Die Redirect URI baut der Server immer aus `SPOTIFY_REDIRECT_URI`, nie aus Eingaben. Rücksprungziele nur aus einer festen Liste (`src/lib/spotify/returnTo.ts`).
-- `/api/auth/client-id` nimmt nur Anfragen von der eigenen Seite an (Origin-Prüfung), nur JSON, höchstens 1 KB.
+- `/api/auth/client-id` und `/api/auth/logout` nehmen nur Anfragen von der eigenen Seite an (Origin-Prüfung, `src/lib/server/sameOrigin.ts`). `client-id` nimmt nur JSON bis höchstens 1 KB an.
+- `/api/auth/callback` gibt nur bekannte Fehlercodes von Spotify an die App weiter und prüft die Token-Antwort, bevor Cookies gesetzt werden. Unbekannte Codes in `?authError=…` zeigt die App nicht an.
 - Die Playlist-Routen sind **kein offener Proxy**: feste Spotify-Adresse, geprüfte Playlist-ID (22 Zeichen) und `offset` (0–10.000), alle Antworten mit `Cache-Control: no-store`.
 - Logs enthalten nur Statuscodes und Fehlercodes, keine Tokens, keine Playlist-Namen und keine vollständigen Spotify-Antworten.
-- Die Jahressuche ruft nur eine feste MusicBrainz-Adresse mit geprüftem ISRC (12 Zeichen) ab. Spotify-Tokens und Nutzerdaten gehen nicht an MusicBrainz. Die Route verlangt bisher keine Anmeldung, Anfragelimits folgen in Phase 5.
+- Die Jahressuche ruft nur eine feste MusicBrainz-Adresse mit geprüftem ISRC (12 Zeichen) ab. Spotify-Tokens und Nutzerdaten gehen nicht an MusicBrainz. Die Route verlangt keine Anmeldung, ist aber begrenzt (siehe unten).
+- Die Kurzlink-Auflösung ist **kein offener Proxy**: Sie verfolgt Weiterleitungen von Hand und ruft nur `spotify.link` und `spotify.app.link` ab. Führt eine Weiterleitung auf einen anderen Host, bricht sie ab.
+- **Anfragegrenzen** pro IP-Adresse und Minute (`src/lib/server/rateLimit.ts`): `client-id` 10, `login` 20, `playlists` 20, `resolve` 30, `token` 60, `year` 60, `playlist/{id}` 120. Darüber antwortet die Route mit 429 und `Retry-After`. Die Zähler liegen im Arbeitsspeicher jeder Server-Instanz, das ist nur eine Grundsicherung.
+- **Sicherheits-Header** (`next.config.ts`): Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` (Kamera nur für die eigene Seite). HSTS setzt Vercel selbst.
 - Links im Assistenten gehen nur auf `developer.spotify.com`. Playlist-Bilder werden nur von `https://`-Adressen übernommen.
+
+Bekannte Grenzen, bewusst so gelassen:
+
+- **Access Token im Browser:** `/api/auth/token` gibt den Access Token an JavaScript im Browser, weil das Web Playback SDK ihn verlangt. Er gilt höchstens eine Stunde. Nur der Refresh Token bleibt ausschließlich im HttpOnly-Cookie.
+- **`'unsafe-inline'` bei `script-src`:** Next.js schreibt eigene Inline-Skripte in die Seite. Mit einer CSP in `next.config.ts` geht es deshalb nicht ohne `'unsafe-inline'`. Ein eingeschleustes Inline-Skript würde die CSP also nicht aufhalten. Schutz davor ist, dass alle Ausgaben über React laufen und es kein `dangerouslySetInnerHTML` gibt. Der strengere Weg mit Nonces bräuchte eine `proxy.ts` und dynamisch gerenderte Seiten.
 
 ### 5.8 Playlists laden (Stufe 2)
 
@@ -1234,7 +1244,7 @@ Nach einer Änderung immer zuerst mit `--test` prüfen, ob lange Titel noch Abst
 | `Hitster.xlsx`, `src/data/songs.json`, `src/data/versions.json`, `gedruckt.json` | `.env.local` und alle anderen `.env*`-Dateien (Zugangsdaten!) |
 | `.env.example` (nur Platzhalter, keine echten Werte) | `node_modules/`, `.next/`, `out/`, `build/`, `coverage/` |
 | alle Skripte und der App-Code, `requirements.txt`, `.gitignore` | `.vercel/`, `*.tsbuildinfo`, `next-env.d.ts` (werden automatisch erzeugt) |
-| `README.md`, `AGENTS.md` | den ganzen Ordner `ausgabe/`, `__pycache__/`, `*.pem`, Debug-Logs, Excel-Sperrdateien `~$*` |
+| `README.md`, `AGENTS.md` | den ganzen Ordner `ausgabe/`, `__pycache__/`, `.venv/`, `*.pem`, Debug-Logs, Excel-Sperrdateien `~$*` |
 
 Das alles regelt die Datei **`.gitignore`** im Hauptordner. Drei Zeilen darin sind wichtig:
 

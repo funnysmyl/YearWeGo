@@ -1,14 +1,22 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+
+import { isSameOriginRequest } from "@/lib/server/sameOrigin";
+
+import { SCOPE_COOKIE } from "@/lib/spotify/auth";
 
 const isProduction = process.env.NODE_ENV === "production";
 
 /**
  * Namen aller Auth-Cookies, die /api/auth/callback setzt.
+ * Dazu zählt auch die Liste der erteilten Rechte (scope).
+ * Die eigene Client ID bleibt erhalten, sie gehört zum
+ * Gerät und nicht zur Anmeldung.
  */
 const AUTH_COOKIE_NAMES = [
   "spotify_access_token",
   "spotify_refresh_token",
   "spotify_token_expires_at",
+  SCOPE_COOKIE,
 ] as const;
 
 /**
@@ -19,9 +27,11 @@ type LogoutResponse = {
 };
 
 /**
- * Fehlerantwort bei nicht erlaubter HTTP-Methode.
+ * Fehlerantwort, z. B. bei nicht erlaubter HTTP-Methode
+ * oder fremder Herkunft.
  */
-type MethodNotAllowedResponse = {
+type LogoutErrorResponse = {
+  code?: "forbidden_origin";
   error: string;
 };
 
@@ -47,8 +57,28 @@ function expiredCookieOptions() {
  * gelöscht werden.
  *
  * POST /api/auth/logout
+ *
+ * Nur von der eigenen Seite aus erlaubt. Sonst könnte eine
+ * fremde Seite die Person unbemerkt abmelden.
  */
-export async function POST(): Promise<NextResponse<LogoutResponse>> {
+export async function POST(
+  request: NextRequest,
+): Promise<NextResponse<LogoutResponse | LogoutErrorResponse>> {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json<LogoutErrorResponse>(
+      {
+        code: "forbidden_origin",
+        error: "Diese Anfrage ist nur von der YearWeGo-Seite aus erlaubt.",
+      },
+      {
+        status: 403,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      },
+    );
+  }
+
   const response = NextResponse.json<LogoutResponse>(
     { ok: true },
     {
@@ -68,8 +98,8 @@ export async function POST(): Promise<NextResponse<LogoutResponse>> {
 /**
  * Einheitliche Antwort für alle anderen Methoden.
  */
-function methodNotAllowed(): NextResponse<MethodNotAllowedResponse> {
-  return NextResponse.json<MethodNotAllowedResponse>(
+function methodNotAllowed(): NextResponse<LogoutErrorResponse> {
+  return NextResponse.json<LogoutErrorResponse>(
     { error: "Methode nicht erlaubt. Bitte POST verwenden." },
     {
       status: 405,
@@ -81,18 +111,18 @@ function methodNotAllowed(): NextResponse<MethodNotAllowedResponse> {
   );
 }
 
-export async function GET(): Promise<NextResponse<MethodNotAllowedResponse>> {
+export async function GET(): Promise<NextResponse<LogoutErrorResponse>> {
   return methodNotAllowed();
 }
 
-export async function PUT(): Promise<NextResponse<MethodNotAllowedResponse>> {
+export async function PUT(): Promise<NextResponse<LogoutErrorResponse>> {
   return methodNotAllowed();
 }
 
-export async function PATCH(): Promise<NextResponse<MethodNotAllowedResponse>> {
+export async function PATCH(): Promise<NextResponse<LogoutErrorResponse>> {
   return methodNotAllowed();
 }
 
-export async function DELETE(): Promise<NextResponse<MethodNotAllowedResponse>> {
+export async function DELETE(): Promise<NextResponse<LogoutErrorResponse>> {
   return methodNotAllowed();
 }

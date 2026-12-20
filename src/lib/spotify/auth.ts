@@ -17,12 +17,23 @@ export const SPOTIFY_CONFIG = {
   authorizeUrl: "https://accounts.spotify.com/authorize",
   tokenUrl: "https://accounts.spotify.com/api/token",
 
+  /**
+   * Nur die nötigen Rechte:
+   * streaming, user-read-email, user-read-private
+   *   verlangt das Web Playback SDK.
+   * user-modify-playback-state
+   *   Song auf dem Player starten (PUT /me/player/play).
+   * playlist-read-private, playlist-read-collaborative
+   *   eigene und gemeinsame Playlists lesen (Phase 3).
+   *
+   * Keine Schreibrechte auf Playlists. Den Wiedergabezustand
+   * liefert das SDK selbst, dafür ist kein Recht nötig.
+   */
   scopes: [
     "streaming",
     "user-read-email",
     "user-read-private",
     "user-modify-playback-state",
-    "user-read-playback-state",
     "playlist-read-private",
     "playlist-read-collaborative",
   ],

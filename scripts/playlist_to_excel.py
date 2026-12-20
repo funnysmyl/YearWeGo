@@ -500,7 +500,7 @@ def fetch_playlist(token: str, playlist_id: str, get=api_get) -> tuple[str, list
                    {"limit": PAGE_SIZE, "offset": offset}, "Playlist lesen")
         items = page.get("items") or []
         for entry in items:
-            track = entry.get("item") or entry.get("track") if isinstance(entry, dict) else None
+            track = (entry.get("item") or entry.get("track")) if isinstance(entry, dict) else None
             if (not isinstance(track, dict) or track.get("type") != "track"
                     or track.get("is_local") or entry.get("is_local")):
                 skipped += 1

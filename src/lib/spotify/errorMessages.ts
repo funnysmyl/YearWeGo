@@ -149,12 +149,37 @@ const AUTH_ERROR_MESSAGES: Partial<Record<string, string>> = {
 };
 
 /**
+ * Weitere Fehlercodes des OAuth-Standards (RFC 6749), die
+ * /api/auth/callback von Spotify übernimmt. Sie werden mit
+ * ihrem Code angezeigt, weil es keinen eigenen Text gibt.
+ */
+const OAUTH_ERROR_CODES: ReadonlySet<string> = new Set([
+  "invalid_request",
+  "invalid_scope",
+  "temporarily_unavailable",
+  "unauthorized_client",
+  "unsupported_response_type",
+]);
+
+/**
  * Lesbare Meldung zu einem Fehlercode aus der Anmeldung.
+ *
+ * Der Code steht in der Adresse (?authError=...) und kann von
+ * jedem gesetzt werden. Unbekannte Codes werden deshalb nie
+ * angezeigt, sondern ergeben eine allgemeine Meldung.
  */
 export function getAuthErrorMessage(code: string): string {
-  return (
-    AUTH_ERROR_MESSAGES[code] ?? `Spotify-Anmeldung fehlgeschlagen (${code}).`
-  );
+  const message = AUTH_ERROR_MESSAGES[code];
+
+  if (message) {
+    return message;
+  }
+
+  if (OAUTH_ERROR_CODES.has(code)) {
+    return `Spotify-Anmeldung fehlgeschlagen (${code}).`;
+  }
+
+  return OTHER_ERROR_MESSAGES.authUnknown;
 }
 
 /**

@@ -54,7 +54,68 @@ const ACCOUNT_CHECK_TIMEOUT_MS = 5000;
  */
 const LOGGABLE_ERROR_CODE_PATTERN = /^[a-z_]{1,40}$/;
 
+/**
+ * Fehlercodes, die Spotify laut OAuth-Standard (RFC 6749)
+ * an den Callback anhängen kann. Nur diese werden an die App
+ * weitergegeben. Alles andere wird zu "invalid_callback",
+ * damit ein präparierter Link keinen eigenen Text in die
+ * Fehlermeldung schreiben kann.
+ */
+const SPOTIFY_OAUTH_ERRORS = new Set([
+  "access_denied",
+  "invalid_request",
+  "invalid_scope",
+  "server_error",
+  "temporarily_unavailable",
+  "unauthorized_client",
+  "unsupported_response_type",
+]);
+
+/**
+ * Höchste Laufzeit eines Access Tokens, die übernommen wird
+ * (Spotify: 3600 Sekunden). Schützt vor unsinnigen Werten.
+ */
+const MAX_EXPIRES_IN_SECONDS = 24 * 60 * 60;
+
 const isProduction = process.env.NODE_ENV === "production";
+
+/**
+ * Prüft die Token-Antwort von Spotify.
+ *
+ * Gibt die Tokens nur zurück, wenn access_token und
+ * refresh_token nicht leer sind und expires_in eine positive
+ * ganze Zahl ist. Sonst null, dann werden keine Cookies gesetzt.
+ */
+function readTokenResponse(data: unknown): SpotifyTokenResponse | null {
+  if (typeof data !== "object" || data === null) {
+    return null;
+  }
+
+  const record = data as Record<string, unknown>;
+
+  const { access_token, refresh_token, expires_in, token_type, scope } = record;
+
+  if (
+    typeof access_token !== "string" ||
+    access_token === "" ||
+    typeof refresh_token !== "string" ||
+    refresh_token === "" ||
+    typeof expires_in !== "number" ||
+    !Number.isInteger(expires_in) ||
+    expires_in <= 0 ||
+    expires_in > MAX_EXPIRES_IN_SECONDS
+  ) {
+    return null;
+  }
+
+  return {
+    access_token,
+    refresh_token,
+    expires_in,
+    token_type: typeof token_type === "string" ? token_type : "",
+    scope: typeof scope === "string" ? scope : "",
+  };
+}
 
 /**
  * Einheitliche Optionen für alle Auth-Cookies.
@@ -317,7 +378,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return redirectWithAuthError(request, "config_missing", returnTo);
     }
 
-    console.error("Spotify Callback Fehler:", error);
+    console.error(
+      "Spotify Callback Fehler:",
+      error instanceof Error ? error.name : "unbekannt",
+    );
 
     return redirectWithAuthError(request, "server_error", returnTo);
   }
@@ -349,9 +413,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     /**
      * Spotify hat einen Fehler zurückgegeben,
      * z. B. "access_denied" bei Abbruch durch die Person.
+     * Nur bekannte Codes werden weitergegeben.
      */
     if (spotifyError) {
-      return redirectWithAuthError(request, spotifyError, returnTo);
+      return redirectWithAuthError(
+        request,
+        SPOTIFY_OAUTH_ERRORS.has(spotifyError) ? spotifyError : "invalid_callback",
+        returnTo,
+      );
     }
 
     /**
@@ -403,7 +472,18 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const tokens = (await tokenResponse.json()) as SpotifyTokenResponse;
+    const tokens = readTokenResponse(
+      await tokenResponse.json().catch(() => null),
+    );
+
+    if (!tokens) {
+      console.error(
+        "Spotify Token Exchange: Antwort hat ein unerwartetes Format.",
+        clientConfig.mode,
+      );
+
+      return redirectWithAuthError(request, "server_error", returnTo);
+    }
 
     /**
      * Eigene App: Darf dieses Konto die App nutzen?
@@ -448,7 +528,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
      */
     response.cookies.set(
       SCOPE_COOKIE,
-      typeof tokens.scope === "string" ? tokens.scope : "",
+      tokens.scope,
       cookieOptions(365 * 24 * 60 * 60),
     );
 
@@ -462,7 +542,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     return response;
   } catch (error) {
-    console.error("Spotify Callback Fehler:", error);
+    /**
+     * Nur die Art des Fehlers loggen, keine Inhalte.
+     */
+    console.error(
+      "Spotify Callback Fehler:",
+      error instanceof Error ? error.name : "unbekannt",
+    );
 
     return redirectWithAuthError(request, "server_error", returnTo);
   }
