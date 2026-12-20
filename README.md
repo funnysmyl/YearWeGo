@@ -40,7 +40,7 @@ Das Projekt besteht aus **zwei Teilen**:
 2. [Einrichtung: Projekt klonen, Pakete installieren, häufige Fehler](#2-einmalige-einrichtung)
 3. [Web-App lokal starten](#3-web-app-lokal-starten)
 4. [Web-App online & aufs Handy (Vercel)](#4-web-app-online--aufs-handy-vercel)
-5. [So funktioniert die App](#5-so-funktioniert-die-app) – Spielablauf, Zugangsstufen, Menü, eigener Spotify-Zugang, Playlists, digital spielen, Jahre prüfen
+5. [So funktioniert die App](#5-so-funktioniert-die-app) – Spielablauf, Zugangsstufen, Menü, eigener Spotify-Zugang, Playlists, digital spielen, Jahre prüfen, Datenschutz
 6. [Karten erstellen – Schritt 1: Excel → songs.json](#6-karten-erstellen--schritt-1-excel--songsjson)
 7. [Karten erstellen – Schritt 2: Druck-PDF](#7-karten-erstellen--schritt-2-druck-pdf)
 8. [Neue Songs und neue Versionen hinzufügen](#8-neue-songs-und-neue-versionen-hinzufügen)
@@ -94,6 +94,9 @@ hitster-diy/
    │     └─ year/[isrc]/        ← frühestes Erscheinungsjahr eines Songs laut MusicBrainz
    ├─ components/
    │  ├─ auth/SpotifyAuth.tsx   ← Spotify-Panel (Anmelden/Abmelden, Hinweis „neu anmelden“ für Playlists)
+   │  ├─ info/
+   │  │  ├─ HelpInfo.tsx        ← Ansicht „Hilfe“ für Spieler (Ablauf, typische Fehler)
+   │  │  └─ PrivacyInfo.tsx     ← Ansicht „Datenschutz“ mit Button „Gespeicherte Playlists löschen“
    │  ├─ scanner/QRScanner.tsx  ← Kamera + QR-Erkennung
    │  ├─ game/
    │  │  ├─ GameScreen.tsx      ← Rundenbildschirm (Play/Pause, Nächste Karte)
@@ -556,8 +559,8 @@ Das Menü zeigt nur, was auf der aktuellen Stufe nutzbar ist:
 | Nutzung & Rechte | Client ID eines Freundes eingeben | 0 | ✅ ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
 | Nutzung & Rechte | Freunde freischalten | 2 | ✅ Anleitung ([5.5](#55-freunde-freischalten-und-client-id-eines-freundes)) |
 | Nutzung & Rechte | Zugang zurücksetzen | 1 | ✅ ([5.6](#56-zugang-zurücksetzen)) |
-| Hilfe | Hilfe | 0 | „Kommt bald“ (Phase 5) |
-| Hilfe | Datenschutz | 0 | „Kommt bald“ (Phase 5) |
+| Hilfe | Hilfe | 0 | ✅ Spielablauf und typische Fehler für Spieler |
+| Hilfe | Datenschutz | 0 | ✅ Datenschutzerklärung, „Gespeicherte Playlists löschen“ ([5.11](#511-datenschutz)) |
 
 **„Zurück“** führt zur vorher geöffneten Ansicht, ein Tipp auf den Titel **YearWeGo** immer zur Startseite. Nach dem Neuladen der Seite führt „Zurück“ zur Startseite.
 
@@ -743,6 +746,16 @@ Gut zu wissen:
 - Korrekturen liegen im localStorage (`yearwego:years:v1`) und gelten nur **auf diesem Gerät**. Sie ändern weder `Hitster.xlsx` noch `songs.json`.
 - Deckst du auf, bevor MusicBrainz geantwortet hat, kann das Jahr auf der offenen Karte noch auf das frühere springen.
 - Hat ein Remaster einen eigenen ISRC, kennt MusicBrainz darunter oft nur das spätere Jahr. Dann hilft nur die Korrektur von Hand.
+
+### 5.11 Datenschutz
+
+**Menü → „Datenschutz“** erklärt in einfacher Sprache, welche Daten anfallen: Cookies der Spotify-Anmeldung und die Client ID, Playlists und Jahreskorrekturen im Browser-Speicher, ISRC-Anfragen an MusicBrainz, Hosting bei Vercel.
+
+- Der Button **„Gespeicherte Playlists löschen“** entfernt alle gespeicherten Playlists und die Auswahl (`clearAllCache()` in `deckCache.ts`). Jahreskorrekturen bleiben erhalten. Ein schon geladener Stapel ist bis zum Neuladen der Seite noch spielbar.
+- ⚠️ Name, Anschrift und E-Mail stehen als Platzhalter oben in `src/components/info/PrivacyInfo.tsx` (`RESPONSIBLE_NAME`, `RESPONSIBLE_ADDRESS`, `RESPONSIBLE_EMAIL`). Vor der Weitergabe an andere selbst eintragen und bei Änderungen `LAST_UPDATED` anpassen.
+- Ändert sich, welche Daten die App speichert oder an wen sie gehen, muss der Text in `PrivacyInfo.tsx` mitgeändert werden.
+
+**Menü → „Hilfe“** fasst für Spieler zusammen: Anmeldung, Karten scannen, Hitster-Versionen, eigene Playlists und typische Fehlermeldungen mit Lösung.
 
 ---
 
@@ -1292,7 +1305,6 @@ git status --ignored
 | Freund: Anmeldung klappt nicht | Er muss im User Management **deiner** App stehen (max. 5) und Premium haben. Seine Client ID muss deine sein, nicht die eines anderen |
 | Eigener Zugang in der Home-Bildschirm-App weg | Home-Bildschirm-App und Safari haben getrennte Cookies. In der Home-Bildschirm-App erneut einrichten |
 | Menüpunkt fehlt | Das Menü zeigt nur Punkte der aktuellen Stufe (Tabelle in 5.3). Stufe steht oben im Menü |
-| Menüpunkt zeigt „Kommt bald“ | Noch nicht gebaut (Hilfe, Datenschutz – siehe Abschnitt 13) |
 | Alles durcheinander, neu anfangen | Menü → „Zugang zurücksetzen“, dann Assistent neu starten |
 
 ### 12.4 Playlists (Stufe 2)
@@ -1366,6 +1378,7 @@ Das Projekt entsteht Schritt für Schritt in Phasen.
 - Eigene Playlists zu einem Kartenstapel zusammenführen
 - Digital spielen, ohne gedruckte Karten: mit einer oder mehreren Hitster-Versionen oder eigenen Playlists
 - Erscheinungsjahre von Playlist-Songs prüfen und korrigieren, von Hand und über MusicBrainz
+- Hilfe für Spieler und Datenschutzerklärung in der App
 - Songliste in Excel pflegen, mit automatischer Prüfung auf Fehler und Doppelungen
 - Neue Songs aus einer Spotify-Playlist importieren
 - Druckfertige Karten pro Hitster-Version, mit 11 Mustern und automatisch erzeugten QR-Codes
@@ -1373,5 +1386,5 @@ Das Projekt entsteht Schritt für Schritt in Phasen.
 
 **Was geplant ist**
 
-- Zusätzliche Absicherung der App, Hilfe- und Datenschutzseite, Tests auf weiteren Geräten
+- Zusätzliche Absicherung der App, Tests auf weiteren Geräten
 - Optional: Online-Räume und Konten

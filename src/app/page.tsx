@@ -10,6 +10,10 @@ import DigitalGameScreen, {
 
 import GameScreen from "@/components/game/GameScreen";
 
+import HelpInfo from "@/components/info/HelpInfo";
+
+import PrivacyInfo from "@/components/info/PrivacyInfo";
+
 import PlaylistPicker from "@/components/playlists/PlaylistPicker";
 
 import YearReview from "@/components/playlists/YearReview";
@@ -133,6 +137,8 @@ const IMPLEMENTED_VIEWS: readonly AppView[] = [
   "playlists",
   "yearReview",
   "digital",
+  "help",
+  "privacy",
 ];
 
 /**
@@ -852,6 +858,16 @@ export default function Home() {
             onExit={goBack}
           />
         )}
+
+        {/**
+         * Hilfe für Spieler.
+         */}
+        {currentView === "help" && <HelpInfo onExit={goBack} />}
+
+        {/**
+         * Datenschutzerklärung mit Löschen der gespeicherten Playlists.
+         */}
+        {currentView === "privacy" && <PrivacyInfo onExit={goBack} />}
 
         {/**
          * Digitales Spiel. Bleibt in anderen Ansichten versteckt
