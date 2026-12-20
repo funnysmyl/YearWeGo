@@ -6,6 +6,8 @@ import CardBack from "@/components/game/CardBack";
 
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
+import SpotifyErrorNotice from "@/components/ui/SpotifyErrorNotice";
+
 import {
   digitalGameReducer,
   initialDigitalGameState,
@@ -23,6 +25,8 @@ import {
 import type { EffectiveYear } from "@/lib/game/yearCorrections";
 
 import { fetchOriginalYear } from "@/lib/spotify/client";
+
+import type { SpotifyErrorInfo } from "@/lib/spotify/errorMessages";
 
 import type { Song, SpotifyTrackUri } from "@/types/song";
 
@@ -75,9 +79,9 @@ type DigitalGameScreenProps = {
   isPlaybackOwner: boolean;
 
   /**
-   * Fehlermeldung des Players, z. B. bei Wiedergabeproblemen.
+   * Fehler des Players, z. B. bei Wiedergabeproblemen.
    */
-  errorMessage: string | null;
+  error: SpotifyErrorInfo | null;
 
   /**
    * Schaltet die Tonausgabe frei. Muss direkt im Tipp passieren.
@@ -210,7 +214,7 @@ export default function DigitalGameScreen({
   isPlayerReady,
   isPlaying,
   isPlaybackOwner,
-  errorMessage,
+  error,
   onPrimePlayback,
   onPlay,
   onPause,
@@ -502,6 +506,13 @@ export default function DigitalGameScreen({
         </div>
       )}
 
+      {/**
+       * Mit gezogener Karte steht der Fehler unter der Karte.
+       */}
+      {error && !current && (
+        <SpotifyErrorNotice error={error} className="mt-5" />
+      )}
+
       {finished && (
         <div className="mt-6 flex flex-col gap-5">
           <div role="status" className="px-success p-4 text-center">
@@ -583,11 +594,7 @@ export default function DigitalGameScreen({
             <span aria-live="polite">{statusLabel}</span>
           </div>
 
-          {errorMessage && (
-            <div role="alert" className="px-alert mt-5 p-4 text-sm">
-              {errorMessage}
-            </div>
-          )}
+          {error && <SpotifyErrorNotice error={error} className="mt-5" />}
 
           <div className="mt-6 flex flex-col gap-5">
             <button

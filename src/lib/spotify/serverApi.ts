@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import {
+  ERROR_MESSAGES,
+  OTHER_ERROR_MESSAGES,
+  getForbiddenKind,
+  getRateLimitMessage,
+} from "@/lib/spotify/errorMessages";
+
 /**
  * Basisadresse der Spotify Web API. Andere Ziele sind nicht erlaubt.
  */
@@ -43,12 +50,18 @@ export type SpotifyQueryParams = Record<string, string | number>;
  * token_expired  = Access Token fehlt oder ist abgelaufen. Der Browser
  *                  ruft /api/auth/token auf und versucht es einmal erneut.
  * rate_limited   = Spotify meldet zu viele Anfragen (429).
+ * premium_required = Spotify Premium fehlt (403).
+ * user_not_registered = Konto fehlt im „User Management“ (403).
+ * forbidden      = Spotify verweigert den Zugriff aus anderem Grund (403).
  * spotify_timeout = Spotify hat nicht rechtzeitig geantwortet.
  * spotify_error  = sonstiger Fehler von Spotify oder keine Verbindung.
  */
 export type SpotifyApiErrorCode =
   | "token_expired"
   | "rate_limited"
+  | "premium_required"
+  | "user_not_registered"
+  | "forbidden"
   | "spotify_timeout"
   | "spotify_error";
 
@@ -189,7 +202,7 @@ export async function spotifyGet(
     return failure(
       401,
       "token_expired",
-      "Spotify-Sitzung muss erneuert werden.",
+      ERROR_MESSAGES.login_required,
     );
   }
 
@@ -212,7 +225,7 @@ export async function spotifyGet(
       return failure(
         504,
         "spotify_timeout",
-        "Spotify antwortet gerade nicht. Bitte versuche es gleich noch einmal.",
+        OTHER_ERROR_MESSAGES.spotifyTimeout,
       );
     }
 
@@ -221,7 +234,7 @@ export async function spotifyGet(
     return failure(
       502,
       "spotify_error",
-      "Spotify ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
+      OTHER_ERROR_MESSAGES.spotifyUnavailable,
     );
   }
 
@@ -233,7 +246,7 @@ export async function spotifyGet(
     return failure(
       401,
       "token_expired",
-      "Spotify-Sitzung muss erneuert werden.",
+      ERROR_MESSAGES.login_required,
     );
   }
 
@@ -249,9 +262,23 @@ export async function spotifyGet(
     return failure(
       429,
       "rate_limited",
-      "Zu viele Anfragen an Spotify. Bitte warte kurz und versuche es erneut.",
+      getRateLimitMessage(retryAfter === null ? null : Number(retryAfter)),
       retryAfter,
     );
+  }
+
+  /**
+   * Zugriff verweigert: Der Grund steht nur im Text der Antwort.
+   * Der Text wird ausgewertet, aber weder geloggt noch weitergegeben.
+   */
+  if (response.status === 403) {
+    const detail = await response.text().catch(() => "");
+
+    const code = getForbiddenKind(detail) ?? "forbidden";
+
+    console.error("Spotify API: Zugriff verweigert (HTTP 403):", code);
+
+    return failure(403, code, ERROR_MESSAGES[code]);
   }
 
   if (!response.ok) {
@@ -260,7 +287,7 @@ export async function spotifyGet(
     return failure(
       502,
       "spotify_error",
-      "Spotify hat die Anfrage abgelehnt. Bitte versuche es gleich noch einmal.",
+      OTHER_ERROR_MESSAGES.spotifyRejected,
     );
   }
 
@@ -274,7 +301,7 @@ export async function spotifyGet(
     return failure(
       502,
       "spotify_error",
-      "Spotify hat eine unerwartete Antwort geschickt.",
+      OTHER_ERROR_MESSAGES.spotifyFormat,
     );
   }
 }

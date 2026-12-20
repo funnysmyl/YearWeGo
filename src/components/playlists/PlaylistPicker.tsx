@@ -4,6 +4,8 @@ import Image from "next/image";
 
 import { useEffect } from "react";
 
+import SpotifyErrorNotice from "@/components/ui/SpotifyErrorNotice";
+
 import type { UsePlaylistDeckReturn } from "@/hooks/usePlaylistDeck";
 
 import type { PlaylistSummary } from "@/types/playlist";
@@ -305,11 +307,7 @@ export default function PlaylistPicker({
           </>
         )}
 
-        {error && (
-          <div role="alert" className="px-alert p-4 text-sm">
-            {error}
-          </div>
-        )}
+        {error && <SpotifyErrorNotice error={error} />}
 
         {status === "error" && !hasPlaylists && (
           <button

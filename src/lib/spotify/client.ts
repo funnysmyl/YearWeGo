@@ -1,3 +1,13 @@
+import {
+  OTHER_ERROR_MESSAGES,
+  createError,
+  createOtherError,
+  createRateLimitError,
+  getForbiddenKind,
+  withDetail,
+  type SpotifyErrorInfo,
+} from "@/lib/spotify/errorMessages";
+
 import type { PlaylistPage, PlaylistSummary } from "@/types/playlist";
 
 import type { Song, SpotifyTrackUri } from "@/types/song";
@@ -36,20 +46,69 @@ const MAX_PLAYLIST_OFFSET = 10_000;
  * Die message ist bereits eine verständliche deutsche Meldung.
  */
 export class SpotifyApiError extends Error {
+  /**
+   * HTTP-Status, 0 ohne Verbindung.
+   */
   readonly status: number;
 
   /**
-   * Wartezeit in Sekunden bei zu vielen Anfragen (429), sonst null.
+   * Art und Text des Fehlers für die Anzeige.
    */
-  readonly retryAfter: number | null;
+  readonly info: SpotifyErrorInfo;
 
-  constructor(status: number, message: string, retryAfter: number | null = null) {
-    super(message);
+  /**
+   * Ein einfacher Text ergibt einen Fehler der Art "other".
+   */
+  constructor(status: number, error: SpotifyErrorInfo | string) {
+    const info = typeof error === "string" ? createOtherError(error) : error;
+
+    super(info.message);
 
     this.name = "SpotifyApiError";
     this.status = status;
-    this.retryAfter = retryAfter;
+    this.info = info;
   }
+}
+
+/**
+ * Wandelt einen beliebigen Fehler für die Anzeige um.
+ *
+ * fallback ist der Text, wenn die Ursache unbekannt ist. Ohne
+ * Internetverbindung heißt es immer „Keine Verbindung“.
+ */
+export function toErrorInfo(error: unknown, fallback: string): SpotifyErrorInfo {
+  if (error instanceof SpotifyApiError) {
+    return error.info;
+  }
+
+  return navigator.onLine ? createOtherError(fallback) : createError("offline");
+}
+
+/**
+ * Wartezeit nach der Rückkehr der Verbindung. Das Gerät meldet
+ * sie oft etwas früher, als Anfragen wirklich durchkommen.
+ */
+const BACK_ONLINE_DELAY_MS = 1000;
+
+/**
+ * Ruft callback auf, sobald die Verbindung wieder da ist.
+ * Liefert eine Funktion zum Abmelden, passend für useEffect.
+ */
+export function onBackOnline(callback: () => void): () => void {
+  let timer: number | undefined;
+
+  const handleOnline = () => {
+    window.clearTimeout(timer);
+
+    timer = window.setTimeout(callback, BACK_ONLINE_DELAY_MS);
+  };
+
+  window.addEventListener("online", handleOnline);
+
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("online", handleOnline);
+  };
 }
 
 /**
@@ -79,33 +138,39 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
+ * Wie fetch, meldet aber eine fehlende Verbindung als
+ * SpotifyApiError mit status 0.
+ */
+async function fetchOrOffline(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new SpotifyApiError(0, createError("offline"));
+  }
+}
+
+/**
  * Holt einen gültigen Access Token vom eigenen Backend.
  * Das Backend erneuert abgelaufene Tokens automatisch.
  */
 export async function fetchAccessToken(): Promise<string> {
-  const response = await fetch("/api/auth/token", {
-    credentials: "same-origin",
-    cache: "no-store",
-  });
+  const response = await fetchOwnRoute("/api/auth/token");
 
   if (!response.ok) {
     if (response.status === 401) {
-      throw new SpotifyApiError(
-        401,
-        "Spotify-Sitzung abgelaufen. Bitte melde dich erneut an.",
-      );
+      throw new SpotifyApiError(401, createError("login_required"));
     }
 
     throw new SpotifyApiError(
       response.status,
-      "Der Server ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
+      OTHER_ERROR_MESSAGES.serverUnavailable,
     );
   }
 
   const data = (await response.json()) as { access_token?: string };
 
   if (!data.access_token) {
-    throw new SpotifyApiError(500, "Kein gültiger Spotify-Token erhalten.");
+    throw new SpotifyApiError(500, OTHER_ERROR_MESSAGES.noToken);
   }
 
   return data.access_token;
@@ -121,7 +186,7 @@ async function spotifyFetch(
 ): Promise<Response> {
   const token = await fetchAccessToken();
 
-  return fetch(`${SPOTIFY_API_URL}${path}`, {
+  return fetchOrOffline(`${SPOTIFY_API_URL}${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -169,63 +234,50 @@ async function readSpotifyErrorDetail(response: Response): Promise<string> {
 }
 
 /**
- * Hängt die Originalmeldung von Spotify an, falls vorhanden.
- */
-function withDetail(message: string, detail: string): string {
-  return detail ? `${message} (Spotify: ${detail})` : message;
-}
-
-/**
  * Übersetzt Fehler der Wiedergabe in verständliche Meldungen.
  */
-function describePlaybackError(status: number, detail: string): string {
-  /**
-   * Development Mode: Konto ist nicht im Spotify-Dashboard
-   * unter "User Management" eingetragen.
-   */
-  if (/not be registered|not registered|user management/i.test(detail)) {
-    return "Dieses Spotify-Konto ist für die App nicht freigeschaltet. Es muss im Spotify-Dashboard unter „User Management“ eingetragen werden.";
-  }
+function describePlaybackError(
+  status: number,
+  detail: string,
+  retryAfter: number | null,
+): SpotifyErrorInfo {
+  const forbiddenKind = getForbiddenKind(detail);
 
-  if (/premium/i.test(detail)) {
-    return "Für die Wiedergabe wird ein Spotify-Premium-Konto benötigt.";
+  if (forbiddenKind) {
+    return createError(forbiddenKind);
   }
 
   if (status === 400) {
-    return withDetail(
-      "Spotify konnte den Song nicht laden. Prüfe den Link auf dieser Karte.",
-      detail,
+    return createOtherError(
+      withDetail(OTHER_ERROR_MESSAGES.songNotLoaded, detail),
     );
   }
 
   if (status === 401) {
-    return "Spotify-Sitzung abgelaufen. Bitte melde dich erneut an.";
+    return createError("login_required");
   }
 
   if (status === 403) {
-    if (/restriction/i.test(detail)) {
-      return "Spotify hat den Befehl blockiert. Lade die Seite neu und versuche es erneut.";
-    }
-
-    return withDetail(
-      "Spotify erlaubt die Wiedergabe dieses Songs gerade nicht.",
-      detail,
+    return createOtherError(
+      /restriction/i.test(detail)
+        ? OTHER_ERROR_MESSAGES.commandBlocked
+        : withDetail(OTHER_ERROR_MESSAGES.songNotAllowed, detail),
     );
   }
 
   if (status === 404) {
-    return "Spotify findet den Player nicht. Lade die Seite neu.";
+    return createOtherError(OTHER_ERROR_MESSAGES.playerNotFound);
   }
 
   if (status === 429) {
-    return "Zu viele Anfragen an Spotify. Bitte kurz warten.";
+    return createRateLimitError(retryAfter);
   }
 
   if (status >= 500) {
-    return "Spotify hat gerade technische Probleme. Bitte gleich noch einmal versuchen.";
+    return createOtherError(OTHER_ERROR_MESSAGES.spotifyProblems);
   }
 
-  return withDetail(`Spotify-Fehler (HTTP ${status}).`, detail);
+  return createOtherError(withDetail(`Spotify-Fehler (HTTP ${status}).`, detail));
 }
 
 async function throwPlaybackError(response: Response): Promise<never> {
@@ -235,7 +287,11 @@ async function throwPlaybackError(response: Response): Promise<never> {
 
   throw new SpotifyApiError(
     response.status,
-    describePlaybackError(response.status, detail),
+    describePlaybackError(
+      response.status,
+      detail,
+      toRetryAfter(response.headers.get("Retry-After")),
+    ),
   );
 }
 
@@ -295,9 +351,8 @@ export async function playTrackOnDevice(
  * eigene Backend in eine Track-URI auf.
  */
 export async function resolveShortLink(shortUrl: string): Promise<SpotifyTrackUri> {
-  const response = await fetch(
+  const response = await fetchOwnRoute(
     `/api/spotify/resolve?url=${encodeURIComponent(shortUrl)}`,
-    { cache: "no-store" },
   );
 
   const data = (await response.json().catch(() => ({}))) as {
@@ -308,7 +363,7 @@ export async function resolveShortLink(shortUrl: string): Promise<SpotifyTrackUr
   if (!response.ok || !data.trackId || !/^[A-Za-z0-9]{22}$/.test(data.trackId)) {
     throw new SpotifyApiError(
       response.ok ? 422 : response.status,
-      data.error ?? "Der Spotify-Kurzlink konnte nicht geöffnet werden.",
+      data.error ?? OTHER_ERROR_MESSAGES.shortLinkFailed,
     );
   }
 
@@ -360,45 +415,40 @@ async function readOwnApiError(response: Response): Promise<OwnApiError> {
  */
 function toOwnApiError(status: number, apiError: OwnApiError): SpotifyApiError {
   if (status === 429) {
-    const message =
-      apiError.retryAfter !== null
-        ? `Zu viele Anfragen an Spotify. Bitte warte ${apiError.retryAfter} Sekunden und versuche es dann erneut.`
-        : "Zu viele Anfragen an Spotify. Bitte warte kurz und versuche es dann erneut.";
-
-    return new SpotifyApiError(429, message, apiError.retryAfter);
+    return new SpotifyApiError(429, createRateLimitError(apiError.retryAfter));
   }
 
   if (status === 401) {
-    return new SpotifyApiError(
-      401,
-      "Spotify-Sitzung abgelaufen. Bitte melde dich erneut an.",
-    );
+    return new SpotifyApiError(401, createError("login_required"));
   }
 
-  return new SpotifyApiError(
-    status,
-    apiError.error ??
-      "Spotify ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
-  );
+  switch (apiError.code) {
+    case "premium_required":
+    case "user_not_registered":
+    case "forbidden":
+      return new SpotifyApiError(status, createError(apiError.code));
+
+    case "not_owned":
+      return new SpotifyApiError(status, createError("playlist_not_owned"));
+
+    default:
+      return new SpotifyApiError(
+        status,
+        apiError.error ?? OTHER_ERROR_MESSAGES.spotifyUnavailable,
+      );
+  }
 }
 
 /**
  * Ruft eine eigene Route auf. Netzwerkfehler werden zu
  * einer verständlichen Meldung.
  */
-async function fetchOwnRoute(url: string): Promise<Response> {
-  try {
-    return await fetch(url, {
-      method: "GET",
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-  } catch {
-    throw new SpotifyApiError(
-      0,
-      "Keine Verbindung zum Server. Prüfe deine Internetverbindung.",
-    );
-  }
+function fetchOwnRoute(url: string): Promise<Response> {
+  return fetchOrOffline(url, {
+    method: "GET",
+    credentials: "same-origin",
+    cache: "no-store",
+  });
 }
 
 /**
@@ -407,7 +457,7 @@ async function fetchOwnRoute(url: string): Promise<Response> {
  * Bei 401 "token_expired" wird genau einmal refreshToken()
  * aufgerufen und die Anfrage wiederholt. Bei 429 wird nicht
  * automatisch wiederholt, sondern ein Fehler mit Wartezeit
- * (retryAfter) geworfen.
+ * (info.retryAt) geworfen.
  */
 async function requestOwnApi(
   url: string,
@@ -425,6 +475,14 @@ async function requestOwnApi(
     const token = await refreshToken();
 
     if (!token) {
+      /**
+       * Ohne Verbindung konnte der Token nicht erneuert werden.
+       * Eine neue Anmeldung ist dann nicht nötig.
+       */
+      if (!navigator.onLine) {
+        throw new SpotifyApiError(0, createError("offline"));
+      }
+
       throw toOwnApiError(401, apiError);
     }
 
@@ -438,10 +496,7 @@ async function requestOwnApi(
   try {
     return (await response.json()) as unknown;
   } catch {
-    throw new SpotifyApiError(
-      502,
-      "Der Server hat eine unerwartete Antwort geschickt.",
-    );
+    throw unexpectedFormat();
   }
 }
 
@@ -449,10 +504,7 @@ async function requestOwnApi(
  * Fehler für eine Antwort im falschen Format.
  */
 function unexpectedFormat(): SpotifyApiError {
-  return new SpotifyApiError(
-    502,
-    "Der Server hat eine unerwartete Antwort geschickt.",
-  );
+  return new SpotifyApiError(502, OTHER_ERROR_MESSAGES.serverFormat);
 }
 
 /**
@@ -518,7 +570,7 @@ export async function fetchPlaylists(
  * GET /api/spotify/playlist/{id}?offset=…
  *
  * Bei einer fremden Playlist wirft die Funktion einen
- * SpotifyApiError mit status 403 und der Erklärung des Servers.
+ * SpotifyApiError der Art "playlist_not_owned".
  */
 export async function fetchPlaylistPage(
   id: string,
@@ -526,11 +578,11 @@ export async function fetchPlaylistPage(
   refreshToken: RefreshTokenFn,
 ): Promise<PlaylistPage> {
   if (!SPOTIFY_ID_PATTERN.test(id)) {
-    throw new SpotifyApiError(400, "Ungültige Playlist-ID.");
+    throw new SpotifyApiError(400, OTHER_ERROR_MESSAGES.invalidPlaylistId);
   }
 
   if (!Number.isInteger(offset) || offset < 0 || offset > MAX_PLAYLIST_OFFSET) {
-    throw new SpotifyApiError(400, "Ungültige Position in der Playlist.");
+    throw new SpotifyApiError(400, OTHER_ERROR_MESSAGES.invalidPlaylistOffset);
   }
 
   const data = await requestOwnApi(

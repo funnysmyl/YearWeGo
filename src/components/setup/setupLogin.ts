@@ -6,6 +6,8 @@
  * Nur im Browser verwenden.
  */
 
+import { ERROR_MESSAGES } from "@/lib/spotify/errorMessages";
+
 import type { ReturnTo } from "@/lib/spotify/returnTo";
 
 /**
@@ -172,6 +174,6 @@ export async function saveClientIdAndLogin(
 
     return null;
   } catch {
-    return "Keine Verbindung zum Server. Prüfe deine Internetverbindung.";
+    return ERROR_MESSAGES.offline;
   }
 }

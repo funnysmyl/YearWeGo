@@ -5,8 +5,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   SpotifyApiError,
   fetchAccessToken,
+  onBackOnline,
   playTrackOnDevice,
+  toErrorInfo,
 } from "@/lib/spotify/client";
+
+import {
+  OTHER_ERROR_MESSAGES,
+  createError,
+  createOtherError,
+  withDetail,
+  type SpotifyErrorInfo,
+} from "@/lib/spotify/errorMessages";
 
 import type { SpotifyTrackUri } from "@/types/song";
 
@@ -16,7 +26,7 @@ type UseSpotifyPlayerReturn = {
   player: SpotifyWebPlaybackPlayer | null;
   deviceId: string | null;
   status: PlayerStatus;
-  error: string | null;
+  error: SpotifyErrorInfo | null;
 
   /**
    * Läuft gerade Musik?
@@ -53,31 +63,62 @@ type UseSpotifyPlayerReturn = {
 const SDK_URL = "https://sdk.scdn.co/spotify-player.js";
 
 /**
- * Verständliche Meldungen für die Fehler-Ereignisse des SDK.
- * Die technische Originalmeldung wird zur Fehlersuche angehängt.
+ * So lange darf das SDK nach einer Unterbrechung selbst wieder
+ * verbinden. Danach wird der Player neu aufgebaut.
  */
-const PLAYER_ERROR_MESSAGES: Record<SpotifyPlayerErrorEvent, string> = {
-  initialization_error:
-    "Der Spotify-Player konnte in diesem Browser nicht gestartet werden.",
-  authentication_error:
-    "Spotify hat den Player nicht zugelassen. Bitte melde dich ab und erneut an.",
-  account_error: "Für die Wiedergabe wird ein Spotify-Premium-Konto benötigt.",
-  playback_error: "Der Song konnte nicht abgespielt werden.",
-};
+const RECONNECT_DELAY_MS = 10_000;
 
 /**
- * Wandelt Fehler beim Abspielen in eine verständliche Meldung um.
+ * Längste Wartezeit auf eine Antwort des SDK. Ohne Verbindung
+ * kann sie ausbleiben, das Spiel darf dann nicht hängen bleiben.
  */
-function getPlaybackErrorMessage(err: unknown): string {
-  if (err instanceof SpotifyApiError) {
-    return err.message;
+const SDK_TIMEOUT_MS = 3000;
+
+/**
+ * Bricht das Warten auf das SDK nach SDK_TIMEOUT_MS ab.
+ */
+function withTimeout<T>(promise: Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(
+      () => reject(new Error("Der Spotify-Player antwortet nicht.")),
+      SDK_TIMEOUT_MS,
+    );
+
+    promise.then(resolve, reject).finally(() => window.clearTimeout(timer));
+  });
+}
+
+/**
+ * Verständliche Meldung zu einem Fehler-Ereignis des SDK.
+ *
+ * Bei unklaren Ursachen wird die Originalmeldung von Spotify
+ * zur Fehlersuche angehängt.
+ */
+function describePlayerEvent(
+  eventName: SpotifyPlayerErrorEvent,
+  detail: string,
+): SpotifyErrorInfo {
+  if (!navigator.onLine) {
+    return createError("offline");
   }
 
-  if (err instanceof TypeError) {
-    return "Keine Verbindung. Prüfe deine Internetverbindung.";
-  }
+  switch (eventName) {
+    case "authentication_error":
+      return createError("login_required");
 
-  return "Der Song konnte nicht gestartet werden.";
+    case "account_error":
+      return createError("premium_required");
+
+    case "initialization_error":
+      return createOtherError(
+        withDetail(OTHER_ERROR_MESSAGES.playerUnsupported, detail),
+      );
+
+    case "playback_error":
+      return createOtherError(
+        withDetail(OTHER_ERROR_MESSAGES.songNotPlayed, detail),
+      );
+  }
 }
 
 export function useSpotifyPlayer(
@@ -87,13 +128,19 @@ export function useSpotifyPlayer(
 
   const deviceIdRef = useRef<string | null>(null);
 
+  /**
+   * Zuletzt gestarteter Song. Nach einem Neuaufbau kennt der
+   * Player ihn nicht mehr, „Abspielen“ startet ihn dann neu.
+   */
+  const lastTrackUriRef = useRef<SpotifyTrackUri | null>(null);
+
   const [player, setPlayer] = useState<SpotifyWebPlaybackPlayer | null>(null);
 
   const [deviceId, setDeviceId] = useState<string | null>(null);
 
   const [status, setStatus] = useState<PlayerStatus>("idle");
 
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SpotifyErrorInfo | null>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -109,6 +156,14 @@ export function useSpotifyPlayer(
     }
 
     await new Promise<void>((resolve, reject) => {
+      const loadError = () =>
+        new SpotifyApiError(
+          0,
+          navigator.onLine
+            ? OTHER_ERROR_MESSAGES.playerLoadFailed
+            : createError("offline"),
+        );
+
       const existingScript = document.querySelector<HTMLScriptElement>(
         `script[src="${SDK_URL}"]`,
       );
@@ -121,11 +176,9 @@ export function useSpotifyPlayer(
           resolve();
         };
 
-        existingScript.addEventListener(
-          "error",
-          () => reject(new Error("Spotify SDK konnte nicht geladen werden.")),
-          { once: true },
-        );
+        existingScript.addEventListener("error", () => reject(loadError()), {
+          once: true,
+        });
 
         return;
       }
@@ -140,11 +193,13 @@ export function useSpotifyPlayer(
       script.async = true;
 
       script.onerror = () => {
-        reject(
-          new Error(
-            "Spotify-Player konnte nicht geladen werden. Prüfe deine Internetverbindung.",
-          ),
-        );
+        /**
+         * Fehlgeschlagenes Skript entfernen, sonst würde der
+         * nächste Versuch endlos darauf warten.
+         */
+        script.remove();
+
+        reject(loadError());
       };
 
       document.body.appendChild(script);
@@ -156,7 +211,7 @@ export function useSpotifyPlayer(
    */
   const initializePlayer = useCallback(async (): Promise<void> => {
     if (!accessToken) {
-      setError("Bitte melde dich zuerst bei Spotify an.");
+      setError(createError("login_required"));
       setStatus("error");
       return;
     }
@@ -172,7 +227,7 @@ export function useSpotifyPlayer(
       await loadSpotifySDK();
 
       if (!window.Spotify) {
-        throw new Error("Spotify-Player ist nicht verfügbar.");
+        throw new SpotifyApiError(0, OTHER_ERROR_MESSAGES.playerLoadFailed);
       }
 
       const newPlayer = new window.Spotify.Player({
@@ -196,7 +251,7 @@ export function useSpotifyPlayer(
              */
             console.error("Spotify Token Fehler:", err);
 
-            setError("Spotify-Sitzung abgelaufen. Bitte melde dich erneut an.");
+            setError(toErrorInfo(err, OTHER_ERROR_MESSAGES.noToken));
             setStatus("error");
           }
         },
@@ -253,15 +308,7 @@ export function useSpotifyPlayer(
         newPlayer.addListener(eventName, ({ message }) => {
           console.error(`Spotify ${eventName}:`, message);
 
-          /**
-           * Originalmeldung von Spotify anhängen,
-           * damit sich Ursachen eindeutig erkennen lassen.
-           */
-          setError(
-            message
-              ? `${PLAYER_ERROR_MESSAGES[eventName]} (Spotify: ${message})`
-              : PLAYER_ERROR_MESSAGES[eventName],
-          );
+          setError(describePlayerEvent(eventName, message));
 
           /**
            * Ein Wiedergabefehler betrifft nur den einzelnen Song,
@@ -274,9 +321,7 @@ export function useSpotifyPlayer(
       }
 
       newPlayer.addListener("autoplay_failed", () => {
-        setError(
-          "Der Browser hat den automatischen Start blockiert. Tippe auf „Abspielen“.",
-        );
+        setError(createOtherError(OTHER_ERROR_MESSAGES.autoplayBlocked));
       });
 
       playerRef.current = newPlayer;
@@ -286,18 +331,20 @@ export function useSpotifyPlayer(
       const connected = await newPlayer.connect();
 
       if (!connected) {
-        throw new Error("Verbindung zum Spotify-Player fehlgeschlagen.");
+        throw new SpotifyApiError(
+          0,
+          navigator.onLine
+            ? OTHER_ERROR_MESSAGES.playerConnectFailed
+            : createError("offline"),
+        );
       }
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Unbekannter Fehler im Spotify-Player.";
-
       playerRef.current?.disconnect();
       playerRef.current = null;
       deviceIdRef.current = null;
 
       setPlayer(null);
-      setError(message);
+      setError(toErrorInfo(err, OTHER_ERROR_MESSAGES.playerUnknown));
       setStatus("error");
     }
   }, [accessToken, loadSpotifySDK]);
@@ -323,8 +370,14 @@ export function useSpotifyPlayer(
       const activePlayer = playerRef.current;
       const activeDeviceId = deviceIdRef.current;
 
+      lastTrackUriRef.current = trackUri;
+
       if (!activePlayer || !activeDeviceId) {
-        setError("Der Spotify-Player ist noch nicht bereit.");
+        setError(
+          navigator.onLine
+            ? createOtherError(OTHER_ERROR_MESSAGES.playerNotReady)
+            : createError("offline"),
+        );
         return false;
       }
 
@@ -344,7 +397,7 @@ export function useSpotifyPlayer(
       } catch (err) {
         console.error("Wiedergabe fehlgeschlagen:", err);
 
-        setError(getPlaybackErrorMessage(err));
+        setError(toErrorInfo(err, OTHER_ERROR_MESSAGES.songNotStarted));
 
         return false;
       }
@@ -366,13 +419,13 @@ export function useSpotifyPlayer(
     }
 
     try {
-      const state = await activePlayer.getCurrentState();
+      const state = await withTimeout(activePlayer.getCurrentState());
 
       if (!state || state.paused) {
         return;
       }
 
-      await activePlayer.pause();
+      await withTimeout(activePlayer.pause());
     } catch (err) {
       console.error("Pause fehlgeschlagen:", err);
     }
@@ -380,6 +433,9 @@ export function useSpotifyPlayer(
 
   /**
    * Wiedergabe fortsetzen.
+   *
+   * Kennt der Player den Song nicht mehr (z. B. nach einem
+   * Neuaufbau), beginnt der zuletzt gestartete Song von vorn.
    */
   const resumePlayback = useCallback(async (): Promise<void> => {
     const activePlayer = playerRef.current;
@@ -393,13 +449,21 @@ export function useSpotifyPlayer(
     try {
       setError(null);
 
-      await activePlayer.resume();
+      const state = await withTimeout(activePlayer.getCurrentState());
+
+      if (!state && lastTrackUriRef.current) {
+        await playTrack(lastTrackUriRef.current);
+
+        return;
+      }
+
+      await withTimeout(activePlayer.resume());
     } catch (err) {
       console.error("Fortsetzen fehlgeschlagen:", err);
 
-      setError("Die Wiedergabe konnte nicht fortgesetzt werden.");
+      setError(toErrorInfo(err, OTHER_ERROR_MESSAGES.resumeFailed));
     }
-  }, []);
+  }, [playTrack]);
 
   /**
    * Player sauber trennen.
@@ -439,6 +503,73 @@ export function useSpotifyPlayer(
       disconnectPlayer();
     }
   }, [accessToken, disconnectPlayer]);
+
+  /**
+   * Verbindung weg: sofort melden. Eine andere, noch offene
+   * Fehlermeldung bleibt stehen.
+   */
+  useEffect(() => {
+    const handleOffline = () => {
+      if (playerRef.current) {
+        setError((current) => current ?? createError("offline"));
+      }
+    };
+
+    window.addEventListener("offline", handleOffline);
+
+    return () => window.removeEventListener("offline", handleOffline);
+  }, []);
+
+  const isOfflineError = error?.kind === "offline";
+
+  /**
+   * Verbindung wieder da und der Player lief durch:
+   * Es genügt, die Meldung zu entfernen.
+   */
+  useEffect(() => {
+    if (!isOfflineError || status !== "ready") {
+      return;
+    }
+
+    return onBackOnline(() => setError(null));
+  }, [isOfflineError, status]);
+
+  /**
+   * Player hat die Verbindung verloren: Meldet er sich nicht von
+   * selbst zurück, wird er getrennt. Der Status "idle" löst in
+   * page.tsx den Neuaufbau aus.
+   */
+  const needsReconnect =
+    status === "not_ready" || (status === "error" && isOfflineError);
+
+  useEffect(() => {
+    if (!needsReconnect) {
+      return;
+    }
+
+    let timer: number | undefined;
+
+    const scheduleReconnect = () => {
+      window.clearTimeout(timer);
+
+      timer = window.setTimeout(() => {
+        if (navigator.onLine) {
+          disconnectPlayer();
+        }
+      }, RECONNECT_DELAY_MS);
+    };
+
+    if (navigator.onLine) {
+      scheduleReconnect();
+    }
+
+    window.addEventListener("online", scheduleReconnect);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("online", scheduleReconnect);
+    };
+  }, [needsReconnect, disconnectPlayer]);
 
   return {
     player,

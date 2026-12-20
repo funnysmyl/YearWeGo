@@ -10,12 +10,19 @@ import {
 } from "@/lib/game/deckCache";
 
 import {
-  SpotifyApiError,
   fetchPlaylistPage,
   fetchPlaylists,
+  onBackOnline,
   parsePlaylistLink,
+  toErrorInfo,
   type RefreshTokenFn,
 } from "@/lib/spotify/client";
+
+import {
+  OTHER_ERROR_MESSAGES,
+  createOtherError,
+  type SpotifyErrorInfo,
+} from "@/lib/spotify/errorMessages";
 
 import type { PlaylistSummary } from "@/types/playlist";
 
@@ -74,7 +81,7 @@ export type UsePlaylistDeckReturn = {
   deck: Song[];
   progress: PlaylistDeckProgress;
   status: PlaylistDeckStatus;
-  error: string | null;
+  error: SpotifyErrorInfo | null;
 
   /**
    * Anzahl der beim Zusammenführen entfernten Doppelten.
@@ -179,17 +186,6 @@ function uniqueSongs(songs: Song[]): Song[] {
 }
 
 /**
- * Verständliche Meldung zu einem Fehler.
- */
-function toMessage(error: unknown, fallback: string): string {
-  if (error instanceof SpotifyApiError) {
-    return error.message;
-  }
-
-  return fallback;
-}
-
-/**
  * Playlists laden, auswählen und zu einem Kartenstapel
  * ohne Doppelte zusammenführen.
  *
@@ -209,7 +205,7 @@ export function usePlaylistDeck(
 
   const [status, setStatus] = useState<PlaylistDeckStatus>("idle");
 
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SpotifyErrorInfo | null>(null);
 
   const [duplicatesRemoved, setDuplicatesRemoved] = useState(0);
 
@@ -293,14 +289,35 @@ export function usePlaylistDeck(
         return;
       }
 
-      setError(
-        toMessage(err, "Die Playlists konnten nicht geladen werden."),
-      );
+      setError(toErrorInfo(err, OTHER_ERROR_MESSAGES.playlistsNotLoaded));
       setStatus("error");
     } finally {
       isBusyRef.current = false;
     }
   }, [refreshToken]);
+
+  const isOfflineError = error?.kind === "offline";
+
+  /**
+   * Verbindung wieder da: Fehlt die Übersicht noch, wird sie
+   * geladen. Sonst verschwindet nur die Meldung.
+   */
+  useEffect(() => {
+    if (!isOfflineError) {
+      return;
+    }
+
+    return onBackOnline(() => {
+      if (playlistsRef.current.length === 0) {
+        void loadOverview();
+
+        return;
+      }
+
+      setError(null);
+      setStatus(deckRef.current.length > 0 ? "ready" : "idle");
+    });
+  }, [isOfflineError, loadOverview]);
 
   const toggleSelection = useCallback(
     (id: string): void => {
@@ -317,7 +334,11 @@ export function usePlaylistDeck(
       }
 
       if (current.length >= MAX_SELECTION) {
-        setError(`Es können höchstens ${MAX_SELECTION} Playlists gewählt werden.`);
+        setError(
+          createOtherError(
+            `Es können höchstens ${MAX_SELECTION} Playlists gewählt werden.`,
+          ),
+        );
 
         return;
       }
@@ -333,7 +354,9 @@ export function usePlaylistDeck(
 
       if (!id) {
         setError(
-          "Das ist kein gültiger Playlist-Link. Kopiere in Spotify bei der Playlist „Teilen“ → „Link kopieren“.",
+          createOtherError(
+            "Das ist kein gültiger Playlist-Link. Kopiere in Spotify bei der Playlist „Teilen“ → „Link kopieren“.",
+          ),
         );
 
         return false;
@@ -348,7 +371,11 @@ export function usePlaylistDeck(
       }
 
       if (current.length >= MAX_SELECTION) {
-        setError(`Es können höchstens ${MAX_SELECTION} Playlists gewählt werden.`);
+        setError(
+          createOtherError(
+            `Es können höchstens ${MAX_SELECTION} Playlists gewählt werden.`,
+          ),
+        );
 
         return false;
       }
@@ -372,7 +399,7 @@ export function usePlaylistDeck(
     const ids = [...selectedIdsRef.current];
 
     if (ids.length === 0) {
-      setError("Bitte wähle mindestens eine Playlist aus.");
+      setError(createOtherError("Bitte wähle mindestens eine Playlist aus."));
 
       return;
     }
@@ -540,12 +567,10 @@ export function usePlaylistDeck(
         return;
       }
 
-      const message = toMessage(
-        err,
-        "Der Kartenstapel konnte nicht gebaut werden.",
-      );
-
-      setError(currentName ? `„${currentName}“: ${message}` : message);
+      setError({
+        ...toErrorInfo(err, OTHER_ERROR_MESSAGES.deckNotBuilt),
+        subject: currentName,
+      });
       setProgress(EMPTY_PROGRESS);
       setStatus("error");
     } finally {
@@ -573,4 +598,3 @@ export function usePlaylistDeck(
     cancelBuild,
   };
 }
-

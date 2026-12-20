@@ -2,15 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import SpotifyErrorNotice from "@/components/ui/SpotifyErrorNotice";
+
+import type { SpotifyErrorInfo } from "@/lib/spotify/errorMessages";
+
 type PlaybackPhase = "starting" | "started" | "failed";
 
 type GameScreenProps = {
   isPlaying: boolean;
 
   /**
-   * Fehlermeldung des Players, z. B. bei Wiedergabeproblemen.
+   * Fehler des Players, z. B. bei Wiedergabeproblemen.
    */
-  errorMessage: string | null;
+  error: SpotifyErrorInfo | null;
 
   /**
    * Startet den Song der Karte von Anfang an.
@@ -36,7 +40,7 @@ type GameScreenProps = {
  */
 export default function GameScreen({
   isPlaying,
-  errorMessage,
+  error,
   onPlay,
   onPause,
   onResume,
@@ -160,11 +164,7 @@ export default function GameScreen({
         </p>
       </div>
 
-      {errorMessage && (
-        <div role="alert" className="px-alert mt-5 p-4 text-sm">
-          {errorMessage}
-        </div>
-      )}
+      {error && <SpotifyErrorNotice error={error} className="mt-5" />}
 
       <div className="mt-7 flex flex-col gap-5">
         <button

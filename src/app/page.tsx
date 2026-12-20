@@ -32,6 +32,8 @@ import ReloadButton from "@/components/ui/ReloadButton";
 
 import SideMenu from "@/components/ui/SideMenu";
 
+import SpotifyErrorNotice from "@/components/ui/SpotifyErrorNotice";
+
 import VersionPicker from "@/components/versions/VersionPicker";
 
 import {
@@ -59,7 +61,13 @@ import { findSongByCardId } from "@/lib/game/songDatabase";
 
 import { parseQRCode } from "@/lib/scanner/parseQR";
 
-import { SpotifyApiError, resolveShortLink } from "@/lib/spotify/client";
+import {
+  SpotifyApiError,
+  resolveShortLink,
+  toErrorInfo,
+} from "@/lib/spotify/client";
+
+import { ERROR_MESSAGES, OTHER_ERROR_MESSAGES } from "@/lib/spotify/errorMessages";
 
 import type { AppView } from "@/types/access";
 
@@ -146,6 +154,20 @@ function shortenScannedText(text: string): string {
  */
 function hasSameCodes(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((code) => b.includes(code));
+}
+
+/**
+ * Prüft, ob ein Fehler beim Öffnen eines Kurzlinks dauerhaft ist.
+ * Fehlende Verbindung, Serverfehler und zu viele Anfragen (429)
+ * sind es nicht, der Code darf dann erneut gescannt werden.
+ */
+function isPermanentLinkError(err: unknown): boolean {
+  return (
+    err instanceof SpotifyApiError &&
+    err.status >= 400 &&
+    err.status < 500 &&
+    err.status !== 429
+  );
 }
 
 export default function Home() {
@@ -458,7 +480,7 @@ export default function Home() {
       setIsResetDialogOpen(false);
       setIsResetting(false);
     } catch {
-      setResetError("Keine Verbindung zum Server. Prüfe deine Internetverbindung.");
+      setResetError(ERROR_MESSAGES.offline);
       setIsResetting(false);
     }
   };
@@ -597,15 +619,15 @@ export default function Home() {
         void resolveShortLink(parsed.url)
           .then((trackUri) => startRound(trackUri, null))
           .catch((err: unknown) => {
-            const message =
-              err instanceof SpotifyApiError
-                ? err.message
-                : "Der Spotify-Kurzlink konnte nicht geöffnet werden.";
+            const { message } = toErrorInfo(
+              err,
+              OTHER_ERROR_MESSAGES.shortLinkFailed,
+            );
 
             /**
              * Nur dauerhafte Fehler merken, keine Netzwerkprobleme.
              */
-            if (err instanceof SpotifyApiError && err.status < 500) {
+            if (isPermanentLinkError(err)) {
               rejectedCodesRef.current.set(decodedText, message);
             }
 
@@ -846,7 +868,7 @@ export default function Home() {
             isPlayerReady={isPlayerReady}
             isPlaying={isPlaying && playbackOwner === "digital"}
             isPlaybackOwner={playbackOwner === "digital"}
-            errorMessage={playerError}
+            error={playerError}
             onPrimePlayback={primePlayback}
             onPlay={playDigitalTrack}
             onPause={pausePlayback}
@@ -931,9 +953,7 @@ export default function Home() {
                   </div>
 
                   {playerError && game.phase !== "round" && (
-                    <p role="alert" className="px-alert mt-5 p-4 text-sm">
-                      {playerError}
-                    </p>
+                    <SpotifyErrorNotice error={playerError} className="mt-5" />
                   )}
 
                   {(playerStatus === "error" || playerStatus === "not_ready") && (
@@ -946,6 +966,17 @@ export default function Home() {
                   )}
                 </section>
               ))}
+
+            {/**
+             * Der Player meldet eine fehlende Verbindung oft erst
+             * spät. Bis dahin steht der Hinweis hier.
+             */}
+            {auth.isAuthenticated &&
+              isPlayerReady &&
+              game.phase !== "round" &&
+              playerError?.kind === "offline" && (
+                <SpotifyErrorNotice error={playerError} />
+              )}
 
             {auth.isAuthenticated && game.phase === "idle" && (
               <button
@@ -997,7 +1028,7 @@ export default function Home() {
                 <GameScreen
                   key={game.round}
                   isPlaying={isPlaying && playbackOwner === "scan"}
-                  errorMessage={playerError}
+                  error={playerError}
                   onPlay={() => playScannedTrack(game.card!.spotifyTrackUri)}
                   onPause={pausePlayback}
                   onResume={() => resumeScannedTrack(game.card!.spotifyTrackUri)}
