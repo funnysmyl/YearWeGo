@@ -57,7 +57,7 @@ Das Projekt besteht aus **zwei Teilen**:
 ```
 hitster-diy/
 ├─ Hitster.xlsx                 ← Songliste (Quelle der Wahrheit), ein Blatt pro Hitster-Version
-├─ gedruckt.json                ← welche Karten schon gedruckt wurden, z. B. "RT-7" (automatisch, ins Git!)
+├─ gedruckt.json                ← welche Karten schon gedruckt wurden, z. B. "RT-7" (automatisch, bleibt lokal, nicht im Git)
 ├─ requirements.txt             ← Python-Pakete für die Druck-Skripte
 ├─ AGENTS.md                    ← Hinweise für KI-Assistenten (wird von `next dev` gepflegt)
 ├─ ausgabe/                     ← ALLES, was die Skripte erzeugen (darf jederzeit gelöscht werden)
@@ -978,7 +978,7 @@ Alles Erzeugte landet in `ausgabe/`. **Nichts wird überschrieben:** Gibt es den
 
 Unten auf jedem Bogen steht klein der Dateiname. So weißt du auch beim ausgedruckten Bogen, aus welcher Datei er stammt.
 
-Den Ordner `ausgabe/` darfst du jederzeit ganz löschen. Wichtig ist nur `gedruckt.json` im Hauptordner.
+Den Ordner `ausgabe/` darfst du jederzeit ganz löschen. Wichtig ist nur `gedruckt.json` im Hauptordner. Sie liegt nur auf deinem Rechner und ist nicht im Git (Abschnitt 11.6).
 
 ### 7.6 QR-Codes zusätzlich als Bilder (optional)
 
@@ -1103,7 +1103,7 @@ Das Skript `scripts/playlist_to_excel.py` liest eine **eigene** Spotify-Playlist
 2. Eigene Spotify-App wie in [Abschnitt 3](#3-web-app-lokal-starten) (jeder braucht seine eigene Client ID).
 3. Für die Nutzung am Handy: eigenes Vercel-Projekt wie in [Abschnitt 4](#4-web-app-online--aufs-handy-vercel).
 4. Eigene Songliste: `Hitster.xlsx` übernehmen oder mit gleichem Aufbau neu anlegen, also Blatt „Versionen“ plus ein Songblatt pro Version ([Abschnitt 1](#aufbau-der-excel-hitsterxlsx)).
-5. `gedruckt.json` leeren: den Inhalt komplett durch `[]` ersetzen. `songs.json` und `versions.json` baut Schritt 1 ohnehin neu.
+5. `gedruckt.json` ist nicht im Repository. Das Druck-Skript startet ohne sie mit „noch nichts gedruckt“ und legt sie mit `--merken` selbst an. `songs.json` und `versions.json` baut Schritt 1 ohnehin neu.
 6. Schritt 1 und Schritt 2 wie oben ausführen. QR-Codes entstehen automatisch.
 
 ---
@@ -1241,16 +1241,16 @@ Nach einer Änderung immer zuerst mit `--test` prüfen, ob lange Titel noch Abst
 
 | Ins Git ✅ | Nicht ins Git ❌ |
 |---|---|
-| `Hitster.xlsx`, `src/data/songs.json`, `src/data/versions.json`, `gedruckt.json` | `.env.local` und alle anderen `.env*`-Dateien (Zugangsdaten!) |
+| `Hitster.xlsx`, `src/data/songs.json`, `src/data/versions.json` | `.env.local` und alle anderen `.env*`-Dateien (Zugangsdaten!) |
 | `.env.example` (nur Platzhalter, keine echten Werte) | `node_modules/`, `.next/`, `out/`, `build/`, `coverage/` |
 | alle Skripte und der App-Code, `requirements.txt`, `.gitignore` | `.vercel/`, `*.tsbuildinfo`, `next-env.d.ts` (werden automatisch erzeugt) |
-| `README.md`, `AGENTS.md` | den ganzen Ordner `ausgabe/`, `__pycache__/`, `.venv/`, `*.pem`, Debug-Logs, Excel-Sperrdateien `~$*` |
+| `README.md`, `AGENTS.md` | den ganzen Ordner `ausgabe/`, `gedruckt.json`, `__pycache__/`, `.venv/`, `*.pem`, Debug-Logs, Excel-Sperrdateien `~$*` |
 
 Das alles regelt die Datei **`.gitignore`** im Hauptordner. Drei Zeilen darin sind wichtig:
 
 - `!.env.example` direkt unter `.env*`: Die Regel `.env*` würde sonst auch die harmlose Vorlage ausschließen. Dann fehlt sie nach einem neuen Klonen.
 - `~$*`: schließt die Sperrdatei aus, die Excel anlegt, solange eine Mappe geöffnet ist (z. B. `~$Hitster.xlsx`).
-- `gedruckt.json` darf **nicht** in der `.gitignore` stehen. Sonst geht auf einem anderen Rechner verloren, welche Karten schon gedruckt sind, und `--nur-neue` würde alles noch einmal drucken.
+- `gedruckt.json` steht bewusst in der `.gitignore`. Für das öffentliche Repository hat sie keinen Nutzen. Folge: Auf einem anderen Rechner fehlt der Druckstand, und `--nur-neue` würde dort alle Karten als neu ansehen. Wer auf mehreren Rechnern druckt, kopiert die Datei von Hand mit.
 
 Prüfen, was Git gerade ignoriert bzw. übernimmt:
 
@@ -1285,7 +1285,8 @@ git status --ignored
 | `gedruckt.json enthält Einträge ohne Kürzel` | Die Datei hat noch alte Nummern (z. B. `"7"`). Einträge auf das Format `"RT-7"` umstellen |
 | `Keine Karten zum Drucken.` | Mit `--nur-neue` ist alles schon gedruckt, oder die Version hat keine Karten (Schritt 1 ausführen) |
 | Karte hat „falsches“ Muster | Das Muster kommt aus der Spalte „Muster“ im Blatt „Versionen“ (Abschnitt 7.2) |
-| Nach neuem Klonen fehlt `gedruckt.json` oder `.env.example` | Beide waren früher in der `.gitignore`. Datei auf dem alten Rechner ins Git übernehmen (Abschnitt 11.6) |
+| Nach neuem Klonen fehlt `gedruckt.json` | Gewollt, sie ist nicht im Git (Abschnitt 11.6). Datei vom alten Rechner kopieren. Ohne sie gilt jede Karte als noch nicht gedruckt |
+| Nach neuem Klonen fehlt `.env.example` | Sie war früher durch `.env*` ausgeschlossen. Prüfen, ob `!.env.example` in der `.gitignore` steht, dann auf dem alten Rechner `git add .env.example` |
 | Karte falsch gedruckt, soll neu | Ihre Nummer (z. B. `"RT-7"`) aus `gedruckt.json` löschen, dann `--version RT --nur-neue --merken` |
 | `npm run dev` meckert über die Node-Version | Node.js LTS neu installieren (mind. 20.9) |
 | Vercel-Deploy schlägt fehl | Lokal `npm run build` ausführen. Die Fehlermeldung zeigt die Datei und Zeile |
