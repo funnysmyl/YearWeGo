@@ -177,27 +177,33 @@ function getCardNumbers(source: DigitalGameSource | null, song: Song): string {
  * Kleiner Text unter dem Jahr einer aufgedeckten Karte.
  *
  * korrigiert = das Jahr weicht von Spotify ab
- * geprüft    = das Jahr von Spotify wurde bestätigt, von Hand
- *              oder durch MusicBrainz
  *
- * Ohne Text: Hitster-Version oder nicht geprüft.
+ * Ohne Text: Hitster-Version oder Jahr wie bei Spotify.
  */
-function getYearHint(
-  song: Song,
-  effective: EffectiveYear,
-  originalYear: number | undefined,
-): string | undefined {
+function getYearHint(song: Song, effective: EffectiveYear): string | undefined {
   if (effective.source === "excel") {
     return undefined;
   }
 
-  if (effective.year !== song.year) {
-    return "korrigiert";
+  return effective.year !== song.year ? "korrigiert" : undefined;
+}
+
+/**
+ * Bekommt die aufgedeckte Karte den kleinen Haken in der Ecke?
+ *
+ * Ja, wenn das Jahr von Spotify bestätigt wurde, von Hand oder
+ * durch MusicBrainz. Nie bei Hitster-Versionen.
+ */
+function isYearChecked(
+  song: Song,
+  effective: EffectiveYear,
+  originalYear: number | undefined,
+): boolean {
+  if (effective.source === "excel" || effective.year !== song.year) {
+    return false;
   }
 
-  return effective.source === "manual" || originalYear === song.year
-    ? "geprüft"
-    : undefined;
+  return effective.source === "manual" || originalYear === song.year;
 }
 
 /**
@@ -567,7 +573,8 @@ export default function DigitalGameScreen({
                 key={round}
                 song={current}
                 year={effectiveYear.year}
-                yearHint={getYearHint(
+                yearHint={getYearHint(current, effectiveYear)}
+                isYearChecked={isYearChecked(
                   current,
                   effectiveYear,
                   originalYears.get(current.spotifyTrackUri),

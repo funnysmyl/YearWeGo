@@ -2,6 +2,8 @@
 
 import { useCallback } from "react";
 
+import PixelCheck from "@/components/ui/PixelCheck";
+
 import { getYearColor } from "@/lib/game/yearColors";
 import type { Song } from "@/types/song";
 
@@ -52,9 +54,15 @@ type CardBackProps = {
   year: number;
 
   /**
-   * Optionaler kleiner Text unter dem Jahr, z. B. "geprüft".
+   * Optionaler kleiner Text unter dem Jahr, z. B. "korrigiert".
    */
   yearHint?: string;
+
+  /**
+   * Zeigt einen kleinen Haken unten rechts in der Ecke:
+   * Das Jahr wurde bestätigt.
+   */
+  isYearChecked?: boolean;
 };
 
 /**
@@ -139,7 +147,12 @@ function useFitText(startSize: number, minSize: number, maxLines: number) {
  *
  * Alle Texte werden über React ausgegeben, nie als HTML.
  */
-export default function CardBack({ song, year, yearHint }: CardBackProps) {
+export default function CardBack({
+  song,
+  year,
+  yearHint,
+  isYearChecked = false,
+}: CardBackProps) {
   const color = getYearColor(year);
 
   const fitArtist = useFitText(ARTIST_SIZE, ARTIST_MIN_SIZE, ARTIST_MAX_LINES);
@@ -202,6 +215,21 @@ export default function CardBack({ song, year, yearHint }: CardBackProps) {
       >
         {song.title}
       </p>
+
+      {/**
+       * Haken in Weiß statt Grün, damit er auf jeder Jahresfarbe
+       * lesbar ist. Er liegt unterhalb des Titels in der Ecke.
+       */}
+      {isYearChecked && (
+        <span
+          role="img"
+          aria-label="Jahr geprüft"
+          title="Jahr geprüft"
+          className="absolute right-[3.5%] bottom-[3.5%] h-[7cqw] w-[7cqw] opacity-85 [&_rect]:fill-white [&_svg]:h-full [&_svg]:w-full"
+        >
+          <PixelCheck />
+        </span>
+      )}
     </div>
   );
 }
